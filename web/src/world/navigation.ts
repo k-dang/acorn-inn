@@ -3,7 +3,6 @@ import {
   bridge,
   dock,
   inn,
-  mailbox,
   bakery,
   picnic,
   point,
@@ -17,6 +16,7 @@ import {
   start,
   snowBase,
   scopeBase,
+  visitorBase,
   lanternBases,
 } from './layout'
 
@@ -44,8 +44,8 @@ export function walkable(p: Point) {
     return false
   if (Math.abs(x - bakery.x) < 2.62 && Math.abs(z - bakery.z) < 1.79) return false
   if (distance(p, point(picnic.x + 0.99, picnic.z - 0.3)) < 0.66) return false
-  if (distance(p, mailbox) < 0.72 || distance(p, point(picnic.x - 0.7, picnic.z - 0.3)) < 0.53) return false
-  if (distance(p, snowBase) < 0.94 || distance(p, scopeBase) < 0.9) return false
+  if (distance(p, point(picnic.x - 0.7, picnic.z - 0.3)) < 0.53) return false
+  if (distance(p, snowBase) < 0.94 || distance(p, scopeBase) < 0.9 || distance(p, visitorBase) < 1) return false
   for (const lamp of lanternBases) if (distance(p, lamp) < 0.55) return false
   for (const [tx, tz, s] of trees) if (Math.hypot(x - tx, z - tz) < 0.44 + s * 0.39) return false
   for (const [sx, sz, r] of stones) if (Math.hypot(x - sx, z - sz) < 0.3 + r) return false

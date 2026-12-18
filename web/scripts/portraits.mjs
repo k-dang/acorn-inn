@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import sets from '../data/outfits.json'
 
 const here = import.meta.dir
 const output = resolve(here, '../assets/portraits')
@@ -32,7 +33,7 @@ try {
   const page = await browser.newPage({ offline: true })
   await page.addScriptTag({ content: await bundle.outputs[0].text() })
   const portraits = await page.evaluate(
-    async ({ keeper, hats }) => {
+    async ({ keeper, hats, sets }) => {
       const { T, makeKeeper } = window.kit
       const actor = await makeKeeper('data:model/gltf-binary;base64,' + keeper)
       actor.root.getObjectByName('Tail').visible = false
@@ -77,8 +78,13 @@ try {
         snow: [-0.15, 0.045, 1.197, false],
         moon: [0.08, -0.03, 1.125, true],
       }
-      for (const id of ['keeper', ...hats]) {
-        const [angle, roll, y, smile] = poses[id]
+      for (const id of ['keeper', ...hats, ...sets.map((set) => set.id)]) {
+        const [angle, roll, y, smile] = poses[id] ?? [-0.13, 0.048, 1.1, false]
+        const radius = poses[id] ? 0.715 : 1.22
+        if (!poses[id]) {
+          camera.position.set(0, 2.8, 9)
+          camera.lookAt(0, 0, 0)
+        }
         actor.dress(id === 'keeper' ? '' : id)
         actor.update(0, 1, 0, angle)
         actor.update(0, 0, 0, angle)
@@ -89,10 +95,10 @@ try {
         eyes.morphTargetInfluences[0] = Number(smile)
         actor.root.getObjectByName('PawL').rotation.set(-1.28, 0, -0.32)
         actor.root.getObjectByName('PawR').rotation.set(-0.73, 0, 0.18)
-        camera.left = -0.715 + 0.075 * angle
-        camera.right = 0.715 + 0.075 * angle
-        camera.top = y + 0.715
-        camera.bottom = y - 0.715
+        camera.left = -radius + 0.075 * angle
+        camera.right = radius + 0.075 * angle
+        camera.top = y + radius
+        camera.bottom = y - radius
         camera.updateProjectionMatrix()
         renderer.render(scene, camera)
         context.clearRect(0, 0, 512, 512)
@@ -101,7 +107,7 @@ try {
       }
       return results
     },
-    { keeper, hats },
+    { keeper, hats, sets },
   )
   for (const [id, data] of Object.entries(portraits)) {
     writeFileSync(resolve(output, id + '.webp'), Buffer.from(data, 'base64'))

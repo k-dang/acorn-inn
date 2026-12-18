@@ -2,7 +2,7 @@
 
 Run `bun run build:prototype` from the repository root and open `dist/First-Stay.html`. Use `bun run test:prototype` to check both lamp choices in Chromium.
 
-The prototype uses the room data in `web/data/wings.json` and art, fonts and keeper model in `web/assets/`. Edit the dialogue and tasks in `play.html`, the directory and wardrobe in `hotel.js`, and movement and projection in `engine.js`.
+The prototype uses its own room data in `wings.json` and art, fonts and keeper model in `web/assets/`. Edit the dialogue and tasks in `play.html`, the directory and wardrobe in `hotel.js`, and movement and projection in `engine.js`.
 
 ## Re-render a scene
 

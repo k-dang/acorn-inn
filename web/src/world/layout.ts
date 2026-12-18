@@ -14,16 +14,17 @@ export function randomSequence(seed: number) {
   }
 }
 
+export const roomExit = point(0, 4.15)
+export const runnerHalfWidth = 1.28
+
 export const inn = point(-5.15, -5.95)
 export const bakery = point(6.63, -5.9)
-export const mailbox = point(-2.38, -3.34)
 export const start = point(-0.7, 2.15)
 export const bridge = point(2.1, -1.65)
 export const dock = point(3.35, 12.6)
 export const picnic = point(2.0, 6.3)
 export const stops = {
   inn: point(inn.x + 0.47, inn.z + 3.67),
-  mail: point(mailbox.x, mailbox.z + 1.04),
   bakery: point(bakery.x, bakery.z + 2.1),
   picnic: point(picnic.x - 0.9, picnic.z - 0.94),
   dock: point(dock.x, dock.z + 1.1),
@@ -31,18 +32,10 @@ export const stops = {
 export type Stop = keyof typeof stops
 export const names: Record<Stop, string> = {
   inn: 'Acorn Inn',
-  mail: 'Mailbox',
   bakery: 'Strawberry Bakery',
   picnic: 'Picnic lawn',
   dock: 'Shell pier',
 }
-export const finds = [
-  { id: 'berry', name: 'Wild strawberry', at: point(-5.47, 2.81) },
-  { id: 'flower', name: 'Golden daisy', at: point(10.45, -1.25) },
-  { id: 'mushroom', name: 'Button mushroom', at: point(-5.55, 7.62) },
-  { id: 'shell', name: 'Pink shell', at: point(-0.45, 11.15) },
-] as const
-export type Find = (typeof finds)[number]['id']
 export function river(z: number) {
   return (
     bridge.x +
@@ -136,13 +129,13 @@ export const fence = [
 ]
 export const snowBase = point(9.46, -2.72)
 export const scopeBase = point(4.15, 8.38)
+export const visitorBase = point(-4.78, 3.28)
 export const lanternBases = [point(-3.15, 4.8), point(-2.9, 7.46), point(0.03, 6.83), point(1.92, 7.94)]
-export const pedestals = [snowBase, scopeBase, ...lanternBases]
+export const pedestals = [snowBase, scopeBase, visitorBase, ...lanternBases]
 export const stones = [
   [-5.7, 4.61, 0.58],
   [-4.93, 4.95, 0.38],
   [-4.46, 8.05, 0.5],
-  [-0.1, 8.59, 0.46],
   [5.48, 7.5, 0.67],
   [5.12, 7.94, 0.42],
   [11.4, -5.07, 0.64],

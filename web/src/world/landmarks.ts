@@ -391,21 +391,14 @@ export function makeInn(): T.Group {
   return weld(inn, 'inn')
 }
 
-export function makeMailbox(): T.Group {
-  const post = new T.Group()
-  box(post, wood, 0, 0.437, -0.053, 0.212, 0.884, 0.246)
-  box(post, 0x9a5d2c, 0, 0.082, -0.053, 0.324, 0.164, 0.356)
-  box(post, honey, 0, 0.715, -0.015, 0.69, 0.123, 0.886)
-  arch(post, 0xeb4934, 0.766, -0.462, 0.713, 0.622, 0.926, 0.045)
-  arch(post, 0xff9062, 0.77, 0.397, 0.716, 0.623, 0.13, 0.037)
-  arch(post, 0xb73527, 0.79, 0.496, 0.666, 0.572, 0.055, 0.02)
-  arch(post, 0xec5038, 0.796, 0.532, 0.621, 0.523, 0.052, 0.023)
-  box(post, 0x7d3526, 0, 1.209, 0.588, 0.327, 0.047, 0.022)
-  paw(post, 0, 0.998, 0.588, 0.326)
-  box(post, 0xfdd378, 0.371, 1.179, 0.036, 0.064, 0.443, 0.069)
-  box(post, 0xfca131, 0.457, 1.36, 0.034, 0.236, 0.143, 0.075)
-  oval(post, 0xffcd65, 0.384, 0.981, 0.041, 0.054, 0.089, 0.089)
-  return weld(post, 'post')
+export function makeWindowLight() {
+  const group = new T.Group()
+  group.position.set(-1.566, 0.756, 1.824)
+  group.rotation.y = -0.581
+  const pane = arch(group, 0xffdf84, 0.117, 0.262, 1.14, 1.55, 0.01, 0.004)
+  const light = new T.MeshStandardMaterial({ color: 0x000000, emissive: 0xffdf84 })
+  pane.material = light
+  return { group, light }
 }
 
 function stall() {
@@ -538,87 +531,13 @@ function pastries() {
   return weld(tray, 'tray')
 }
 
-function makeBaker() {
-  const baker = new T.Group()
-  const fur = 0xf19a45,
-    stripe = 0xac5227,
-    milk = 0xffebbf,
-    ink = 0x593522
-  const apron = frame(baker, 0, 0, 0)
-  oval(apron, fur, 0, 1.261, 0.548, 0.446, 0.544, 0.409)
-  oval(apron, 0x558661, 0, 1.259, 0.761, 0.424, 0.446, 0.272)
-  line(
-    apron,
-    fur,
-    0.092,
-    [0.314, 1.196, 0.415],
-    [0.705, 1.231, 0.352],
-    [0.946, 1.445, 0.329],
-    [0.9, 1.742, 0.355],
-  )
-  oval(apron, milk, 0.9, 1.743, 0.352, 0.096, 0.117, 0.097)
-  for (const side of [-1, 1]) {
-    oval(apron, gold, side * 0.169, 1.423, 0.992, 0.046, 0.046, 0.023)
-    oval(apron, fur, side * 0.321, 1.334, 0.881, 0.119, 0.133, 0.25).rotation.x = 0.52
-  }
-  weld(apron, 'apron')
-  const face = new T.Group()
-  oval(face, fur, 0, 0, 0, 0.626, 0.509, 0.477)
-  oval(face, milk, 0, -0.152, 0.172, 0.596, 0.339, 0.346)
-  for (const side of [-1, 1]) {
-    const ear = frame(face, side * 0.428, 0.331, 0.021)
-    ear.rotation.z = -0.427 * side
-    oval(ear, fur, 0, 0, 0, 0.177, 0.287, 0.155)
-    oval(ear, 0xf3907b, 0, 0.035, 0.084, 0.101, 0.191, 0.08)
-    oval(face, 0xffaf91, side * 0.39, -0.104, 0.437, 0.109, 0.056, 0.018)
-    for (let j = 0; j < 2; j++)
-      oval(face, stripe, side * 0.507, 0.063 + j * 0.119, 0.215, 0.137, 0.034, 0.058).rotation.z =
-        side * 0.218
-    line(
-      face,
-      ink,
-      0.023,
-      [0.126 * side, 0.023, 0.48],
-      [0.226 * side, 0.107, 0.439],
-      [0.342 * side, 0.049, 0.394],
-    )
-    line(face, ink, 0.014, [0, -0.103, 0.52], [0.082 * side, -0.155, 0.521], [0.153 * side, -0.116, 0.5])
-    for (let j = 0; j < 2; j++)
-      line(
-        face,
-        cocoa,
-        0.01,
-        [side * 0.431, -0.149 - j * 0.059, 0.39],
-        [side * 0.67, -0.123 - j * 0.113, 0.311],
-      )
-  }
-  oval(face, stripe, 0, 0.32, 0.356, 0.044, 0.124, 0.045).rotation.x = -0.727
-  for (const side of [-1, 1])
-    oval(face, stripe, side * 0.148, 0.318, 0.341, 0.039, 0.101, 0.046).rotation.x = -0.751
-  oval(face, 0xae5434, 0, -0.072, 0.515, 0.054, 0.04, 0.027)
-  weld(face, 'face')
-  const paws = [-1, 1].map((side) => {
-    const wrist = new T.Group()
-    oval(wrist, milk, 0, 0, 0, 0.125, 0.106, 0.142)
-    for (const x of [-0.037, 0.037]) oval(wrist, 0xd39c69, x, -0.014, 0.136, 0.007, 0.044, 0.009)
-    weld(wrist, side > 0 ? 'pawR' : 'pawL')
-    wrist.position.set(side * 0.326, 1.226, 1.083)
-    baker.add(wrist)
-    return wrist
-  })
-  baker.add(face)
-  face.position.set(0, 1.946, 0.917)
-  baker.position.x = 0.584
-  return { baker, face, paws }
-}
-
 export function makeBakery() {
   const root = new T.Group()
   const { roof, roll, trim } = canopy()
-  const { baker, face, paws } = makeBaker()
+  const baker = frame(root, 0.584, 0, 0.79)
   const shutter = blinds(),
     goods = pastries()
-  root.add(stall(), roof, roll, trim, shutter, goods, baker)
+  root.add(stall(), roof, roll, trim, shutter, goods)
   shutter.position.set(0, 3.213, 0.945)
 
   let target: boolean | undefined,
@@ -642,17 +561,7 @@ export function makeBakery() {
     baker.visible = reveal > 0.48
     const greet = T.MathUtils.smoothstep(reveal, 0.48, 1)
     baker.scale.y = max(0.001, greet)
-    baker.position.y = 0.524 * (1 - greet)
-    if (baker.visible) {
-      face.rotation.set(
-        -0.367 + 0.053 * sin(seconds * 1.9),
-        0.105 * sin(seconds * 1.16),
-        0.046 * sin(seconds * 1.85),
-      )
-      face.position.y = 1.946 + 0.016 * sin(seconds * 3.8)
-      const wave = max(0, sin(seconds * 1.03)) ** 6
-      paws[0]!.position.y = 1.226 + wave * (0.089 + 0.081 * sin(seconds * 23))
-    }
+    baker.position.y = 0.524 + 0.26 * greet
     return reveal !== before && (reveal === 1 || reveal === 0)
   }
   function setOpen(open: boolean) {
@@ -661,5 +570,5 @@ export function makeBakery() {
     update(previous)
   }
   update(0)
-  return { root, setOpen, update }
+  return { root, baker, setOpen, update }
 }

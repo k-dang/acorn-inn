@@ -3,23 +3,25 @@ import { softLight } from './light'
 import { waterfall } from './spring'
 import { gardenBreeze } from './effects'
 import { makeGifts } from '../game/gifts'
-import { makePip } from '../characters/pip'
+import { makeFable } from '../characters/fable'
+import { makeResident, preloadResidents } from '../characters/residents'
 import { makeHotel } from './hotel'
-import type { Save } from '../game/progress'
+import { fableArrived, fableSettled, type Save, wings, type Wing } from '../game/progress'
 import { makeKeeper } from '../characters/keeper'
-import { makeInn, makeMailbox, makeBakery } from './landmarks'
+import { makeInn, makeBakery, makeWindowLight } from './landmarks'
 import { garden } from './garden'
 import { cullScenery } from './shapes'
 import { riverbank } from './river'
 import { makeTerrain, Shade } from './terrain'
-import { blanket, collectibles, softShadow } from './props'
-import { clamp, inn, mailbox, bakery, start, Point, ground, point, smooth } from './layout'
+import { makeSuitcase } from './interior'
+import { blanket, softShadow } from './props'
+import { clamp, inn, bakery, start, roomExit, Point, ground, point, smooth, visitorBase } from './layout'
 
 const angle = T.MathUtils.degToRad(37)
 const normal = new T.Vector3(0, Math.sin(angle), Math.cos(angle))
 export type Grounds = Awaited<ReturnType<typeof makeScene>>
 
-export async function makeScene(canvas: HTMLCanvasElement, model: string) {
+export async function makeScene(canvas: HTMLCanvasElement, model: string, residents: string) {
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: false,
@@ -59,27 +61,20 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string) {
     [inn.x, inn.z, 4.3, 3.86, 0.83],
     [inn.x, inn.z + 1.7, 3.3, 1.55, 0.57],
     [bakery.x, bakery.z, 3.57, 2.5, 0.8],
-    [mailbox.x, mailbox.z, 0.68, 0.61, 0.57],
   ]
   const house = makeInn(),
-    post = makeMailbox(),
     shop = makeBakery()
   house.position.set(inn.x, 0, inn.z)
-  post.position.set(mailbox.x, 0, mailbox.z)
-  post.rotation.y = -0.32
   shop.root.position.set(bakery.x, 0, bakery.z)
   shop.root.rotation.y = -0.12
   const water = riverbank(shades)
-  const items = collectibles(shades)
   const plantings = garden(shades)
   scene.add(
     ...plantings,
     house,
-    post,
     shop.root,
     ...water.pieces,
     blanket(shades),
-    ...items.map((i) => i.art),
   )
   // Remove foreground leaves and roof sections between the camera and the keeper.
   const focus = new T.Vector3()
@@ -110,7 +105,7 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string) {
   const falls = waterfall()
   scene.add(...falls.pieces)
   const fitScenery = cullScenery([...plantings, ...falls.pieces])
-  const player = await makeKeeper(model)
+  const [player] = await Promise.all([makeKeeper(model), preloadResidents(residents)])
   const shadow = softShadow()
   player.root.add(shadow)
   // Keep moving pieces out of the baked sunlight pass.
@@ -118,13 +113,30 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string) {
     node.castShadow = false
     node.receiveShadow = false
   }
-  for (const item of items) item.art.traverse(exclude)
+  const suitcase = makeSuitcase()
+  suitcase.position.set(-0.93, 0, 3.09)
+  suitcase.rotation.y = -0.25
+  suitcase.scale.setScalar(1.23)
+  const windowLight = makeWindowLight()
+  house.add(suitcase, windowLight.group)
   water.pieces.at(-1)!.traverse(exclude)
-  const pip = makePip()
-  pip.root.traverse(exclude)
+  const fable = makeFable()
+  const maple = makeResident('bakery')
+  shop.baker.add(maple.root)
+  fable.root.traverse(exclude)
+  const visitors = wings.map((wing) => {
+    const cat = makeResident(wing.id)
+    cat.root.traverse(exclude)
+    cat.root.position.set(visitorBase.x, 0.119, visitorBase.z)
+    cat.root.rotation.y = 0.42
+    cat.root.visible = false
+    scene.add(cat.root)
+    return { wing, ...cat }
+  })
+  let visitor: (typeof visitors)[number] | undefined
   const gifts = makeGifts()
   const air = gardenBreeze()
-  scene.add(player.root, pip.root, gifts.root, air.petals, air.wings)
+  scene.add(player.root, fable.root, gifts.root, air.petals, air.wings)
   let width = 1,
     height = 1,
     zoom = 1,
@@ -146,14 +158,17 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string) {
     const ratio = canvas.clientWidth / canvas.clientHeight
     const portrait = smooth(1.15, 0.68, ratio)
     framing += ((bakeryReveal ? 1.45 : zoom) - framing) * k
-    const baseWidth = room ? clamp(9.35 * ratio, 8.67, 30) : clamp(18.6 * ratio, 19.34, 42)
+    const baseWidth = room ? clamp(10.55 * ratio, 8.67, 30) : clamp(18.6 * ratio, 19.34, 42)
     width = baseWidth / framing
     height = width / ratio
     let x: number, z: number
     if (room) {
       const follow = smooth(14, 5, width)
       x = target.x * follow
-      z = target.z - (3.19 + 0.48 * portrait) / framing
+      // Keep the runner above the dock at normal zoom. Follow the keeper when zoomed in.
+      const followZ = target.z - (3.19 + 0.48 * portrait) / framing
+      const exitView = roomExit.z - 0.35 * height
+      z = followZ + Math.max(0, exitView - followZ) * smooth(1.5, 1, framing)
       player.root.scale.setScalar(1.05)
     } else {
       const centerBias = (1 - smooth(0, 6, Math.abs(target.x - start.x))) * (1 - smooth(1, 1.6, framing))
@@ -206,9 +221,11 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string) {
     current(t)
     water.update(t)
     falls.update(t)
-    pip.update(t)
+    fable.update(t)
+    visitor?.update(t)
     air.update(t)
     if (shop.update(t)) renderer.shadowMap.needsUpdate = true
+    if (shop.baker.visible && maple.root.visible) maple.update(t)
     fitScenery(camera, renderer.shadowMap.needsUpdate)
     draw(scene, camera)
   }
@@ -230,13 +247,23 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string) {
     },
     furnish: (state: Save) => {
       player.root.traverse(exclude)
+      const arriving = fableArrived(state) && !fableSettled(state)
+      if (suitcase.visible !== arriving) renderer.shadowMap.needsUpdate = true
+      suitcase.visible = arriving
+      windowLight.group.visible = fableSettled(state)
+      windowLight.light.emissive.set(state.lamp === 'rose' ? 0xff9179 : 0xffdf84)
       if (room && hotel?.refresh(state)) renderer.shadowMap.needsUpdate = true
     },
     player,
     shop,
-    pip,
+    fable,
+    showVisitor(wing?: Wing) {
+      maple.root.visible = wing?.id !== 'bakery'
+      if (visitor) visitor.root.visible = false
+      visitor = visitors.find((cat) => cat.wing === wing)
+      if (visitor) visitor.root.visible = true
+    },
     gifts,
-    items,
     position,
     frame,
     render,

@@ -75,7 +75,7 @@ export function gardenBreeze() {
 
 export function earn(celebrate: boolean) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const wallet = document.querySelector('#hud .counters [data-act=bag]')!
+  const wallet = document.querySelector('#hud .counters [data-act=wallet]')!
   const box = wallet.getBoundingClientRect()
   const x = box.x + box.width * 0.31,
     y = box.y + box.height * 0.48

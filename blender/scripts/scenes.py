@@ -1296,7 +1296,6 @@ def wings():
                 x=-.506+k*.526;y=1.326+j*.376
                 ell((x,y,1.198),(.263,.177,.151),'bd672a')
                 for d in [-1,0,1]:ell((x+.115*d,y,1.331-.018*abs(d)),(.018,.094,.012),'ffe6ac',(0,0,.435))
-        cat((1.761,1.364,.03),.571,-24,True,-.248)
         shelf(3.832,1.864,.781,1.87)
         cake(3.562,1.842,.781,.374);pot((4.378,1.952,.781),.302,flowers=True)
     elif shot=='baths':
@@ -1377,4 +1376,19 @@ def wings():
         pot((3.712,1.454,0),.586,shade='746ca2',flowers=True)
 if shot in ['bakery','baths','hollow','tea','snow','moon']:
     wings()
+    with bpy.data.libraries.load(str(ROOT/'blender/models/Residents.blend'),link=False) as (src,dst):
+        dst.objects=[name for name in src.objects if name.startswith(shot)]
+    for obj in dst.objects:
+        objects.link(obj)
+    head=bpy.data.objects[shot+'Head']
+    eyes=bpy.data.objects[shot+'Eyes']
+    host=head.parent
+    objects.link(host)
+    side=-1 if shot=='snow' else 1
+    host.location=(side*1.9,.66 if shot in ('bakery','moon') else .28,.03)
+    host.rotation_euler.z=-side*.35
+    host.scale=(.833,)*3
+    eyes.parent=head
+    eyes.location-=head.location
+    head.rotation_euler.x=-.25
     write_frame(shot)

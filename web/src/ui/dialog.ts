@@ -1,3 +1,4 @@
+import { keepFocus } from '@ui-sdk/core'
 import { icon } from './icons'
 
 export const sheet = document.querySelector<HTMLDialogElement>('#sheet')!
@@ -17,13 +18,19 @@ export function card(action: string, image: string, title: string, detail: strin
     'card',
   )
 }
-export function show(key: string, tag: string, title: string, html: string) {
+export function show(key: string, tag: string, title: string, html: string, focusSelector?: string) {
+  const previousAction = sheet.open && sheet.dataset.panel === key
+    ? document.activeElement?.getAttribute('data-do')
+    : null
   sheet.dataset.panel = key
   sheet.innerHTML = `<button class="close" aria-label="Close" data-do="close">${icon('close')}</button>
     <div class="eyebrow">${tag}</div><h2 id="title" tabindex="-1">${title}</h2>${html}`
   if (!sheet.open) sheet.showModal()
   sheet.scrollTop = 0
-  sheet.querySelector<HTMLElement>('#title')!.focus({ preventScroll: true })
+  const selector = focusSelector ?? (previousAction && `[data-do="${CSS.escape(previousAction)}"]`)
+  const target = selector && sheet.querySelector<HTMLElement>(selector)
+  if (target) keepFocus(() => (sheet.open && target.isConnected ? target : undefined))
+  else sheet.querySelector<HTMLElement>('#title')!.focus({ preventScroll: true })
 }
 sheet.addEventListener('click', (e) => {
   const rect = sheet.getBoundingClientRect()

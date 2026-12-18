@@ -1,20 +1,20 @@
 import * as T from 'three'
 import { makeInterior } from './interior'
-import { makeSuite } from './suites'
-import { makePip } from '../characters/pip'
-import { clamp, point, randomSequence, type Point } from './layout'
-import { wings, type Save } from '../game/progress'
+import { makeSuite, residentPosition } from './suites'
+import { makeFable } from '../characters/fable'
+import { clamp, point, randomSequence, roomExit, type Point } from './layout'
+import { wings, fableArrived, fableSettled, type Save } from '../game/progress'
 
 export const roomNames = {
   lobby: 'Acorn Inn',
-  attic: 'Pip’s attic',
+  attic: 'Fable’s attic',
   ...Object.fromEntries(wings.map((w) => [w.id, w.name])),
 } as Record<string, string>
 
 export function floor(p: Point) {
-  return point(clamp(p.x, -4, 4), clamp(p.z, 0.46, 4.15))
+  return point(clamp(p.x, -4, 4), clamp(p.z, 0.46, roomExit.z))
 }
-export type Visit = 'desk' | 'stairs' | 'pip' | 'souvenir'
+export type Visit = 'desk' | 'stairs' | 'fable' | 'resident' | 'souvenir'
 type Spot = {
   id: Visit
   name: string
@@ -24,10 +24,10 @@ type Spot = {
   height: number
   width: number
 }
-export function roomSpots(id: string): Spot[] {
-  const pip: Spot = {
-    id: 'pip',
-    name: 'Pip',
+export function roomSpots(id: string, state: Save): Spot[] {
+  const fable: Spot = {
+    id: 'fable',
+    name: 'Fable',
     icon: 'paw',
     at: point(1.21, 0.77),
     prop: point(1.21, -0.65),
@@ -48,13 +48,13 @@ export function roomSpots(id: string): Spot[] {
       {
         id: 'desk',
         name: 'Front desk',
-        icon: 'mail',
+        icon: 'key',
         at: point(-1.01, 0.56),
         prop: point(-1.1, -1.58),
         height: 2.32,
         width: 1.82,
       },
-      pip,
+      ...(fableArrived(state) ? [fable] : []),
     ]
   if (id === 'attic')
     return [
@@ -67,18 +67,28 @@ export function roomSpots(id: string): Spot[] {
         height: 2.75,
         width: 1.67,
       },
-      pip,
+      fable,
     ]
-  const host = wings.find((w) => w.id === id)!.host
+  const { host, hat } = wings.find((w) => w.id === id)!
+  const prop = residentPosition(id)
   return [
     {
+      id: 'resident',
+      name: host,
+      icon: 'paw',
+      at: point(prop.x, 0.95),
+      prop,
+      height: 2.45,
+      width: 0.9,
+    },
+    {
       id: 'souvenir',
-      name: host + '’s letter',
-      icon: 'mail',
+      name: hat,
+      icon: 'outfits',
       at: point(0, 0.6),
       prop: point(0, -1.54),
       height: 2.53,
-      width: 2.85,
+      width: 1.05,
     },
   ]
 }
@@ -98,7 +108,7 @@ export function makeHotel(touch: boolean) {
   const scene = new T.Scene()
   scene.background = new T.Color('#452019')
   const room = makeInterior()
-  const guest = makePip()
+  const guest = makeFable()
   const sky = new T.HemisphereLight(0xfff0d5, 0xffbc89, 1.85)
   const key = new T.DirectionalLight(0xfff0d8, 2.32)
   key.position.set(-5, 9, 4)
@@ -136,15 +146,18 @@ export function makeHotel(touch: boolean) {
   scene.add(motes)
   const suites = new Map<string, ReturnType<typeof makeSuite>>()
   let suite: ReturnType<typeof makeSuite> | undefined
-  let id = '',
-    lamp: string | undefined,
-    cocoa = false
+  let id = ''
+  let lamp: string | undefined
   function refresh(state: Save) {
-    guest.pages.visible = state.cocoa
-    if (id !== 'attic' || (state.lamp === lamp && state.cocoa === cocoa)) return false
+    const arrived = fableArrived(state)
+    const arriving = arrived && !fableSettled(state)
+    const changed = room.suitcase.visible !== arriving
+    room.suitcase.visible = arriving
+    guest.root.visible = arrived && (id === 'attic' || id === 'lobby')
+    guest.pages.visible = fableSettled(state)
+    if (id !== 'attic' || lamp === state.lamp) return changed
     lamp = state.lamp
-    cocoa = state.cocoa
-    suite!.setLamp(lamp, cocoa)
+    suite!.setLamp(lamp)
     hearth.color.set(lamp === 'rose' ? 0xff765e : 0xff9a47)
     return true
   }
@@ -159,8 +172,7 @@ export function makeHotel(touch: boolean) {
       suite = suites.get(id)!
       scene.add(suite.root)
     }
-    guest.root.visible = id === 'attic' || id === 'lobby' || id === 'bakery'
-    guest.root.position.set(id === 'bakery' ? 1.88 : id === 'attic' ? 1.23 : 1.16, 0.012, -0.66)
+    guest.root.position.set(id === 'attic' ? 1.23 : 1.16, 0.012, -0.66)
     const night = ['moon', 'attic', 'snow', 'hollow'].includes(id)
     sky.color.set(night ? 0xc2ccff : 0xfff0d5)
     sky.groundColor.set(night ? 0xf38574 : 0xffbc89)
@@ -179,11 +191,11 @@ export function makeHotel(touch: boolean) {
   }
 
   function update(t: number) {
-    const lit = id === 'attic' ? Boolean(lamp) : ['lobby', 'snow', 'bakery'].includes(id)
+    const lit = ['attic', 'lobby', 'snow', 'bakery'].includes(id)
     hearth.intensity = lit ? 5.8 + 0.43 * Math.cos(t * 3.3) + 0.26 * Math.cos(t * 8.6) : 0.22
     room.update(t)
     suite?.update(t)
-    guest.update(t)
+    if (guest.root.visible) guest.update(t)
     const fall = id === 'snow' || id === 'tea'
     for (let i = 0; i < count; i++) {
       const [x, y, z, r] = specks[i]

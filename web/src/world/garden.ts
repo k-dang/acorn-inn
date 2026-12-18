@@ -13,7 +13,6 @@ import {
   randomSequence,
   trailDistance,
   distance,
-  finds,
 } from './layout'
 import { Shade } from './terrain'
 const { sin, cos, PI } = Math
@@ -403,7 +402,7 @@ export function garden(shades: Shade[]) {
       distance(p, bridge) < 2.21
     )
       continue
-    if (finds.some((f) => distance(f.at, p) < 0.54) || pedestals.some((q) => distance(q, p) < 0.67)) continue
+    if (pedestals.some((q) => distance(q, p) < 0.67)) continue
     if (x > 0.2 && x < 3.87 && z > 5.05 && z < 7.65) continue
     if (rng() < 0.42) clump(x, z, 0.42 + rng() * 0.69, rng() > 0.59)
     else

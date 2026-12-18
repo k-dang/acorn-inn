@@ -46,17 +46,35 @@ try {
       await page.locator('#plate').evaluate(img => img.decode());
     }
     await click('#inspect [data-close]');
-    await click('#rooms [data-id=off]');
+    await click('#rooms [data-id=gold]');
     for (const choice of ['Acorn','Strawberry']) {
       await page.locator('#options').getByRole('button', {name: choice, exact:true}).click();
       assert.equal(await page.locator('#subject').textContent(), choice+' lamp');
       await page.locator('#plate').evaluate(img => img.decode());
     }
     await click('#inspect [data-close]');
-    const next = 'nav [data-jump=later]';
-    if (await page.locator(next).isVisible()) await click(next);
-    else await page.locator('.jump select:visible').selectOption('later');
-    assert.equal(await page.locator(next).getAttribute('aria-pressed'), 'true');
+    async function jump(id) {
+      const next = 'nav [data-jump='+id+']';
+      if (await page.locator(next).isVisible()) await click(next);
+      else await page.locator('.jump select:visible').selectOption(id);
+      assert.equal(await page.locator(next).getAttribute('aria-pressed'), 'true');
+    }
+    await jump('residents');
+    for (const wing of wings) {
+      await click('#cats [data-id=cat-'+wing.id+']');
+      assert.equal(await page.locator('#subject').textContent(), wing.host);
+      for (const [label, title] of [['Room', wing.name], ['Hat', wing.hat]]) {
+        await options.getByRole('button', {name: label, exact: true}).click();
+        assert.equal(await page.locator('#subject').textContent(), title);
+      }
+      await click('#inspect [data-close]');
+    }
+    await jump('wardrobe');
+    await click('#sets button:first-child');
+    await options.getByRole('button', {name: 'Stargazer'}).click();
+    assert.equal(await page.locator('#subject').textContent(), 'Stargazer');
+    await click('#inspect [data-close]');
+    await jump('later');
     await click('#later [data-id=testphone]');
     assert.equal(await page.locator('#status').textContent(), 'Proposed');
     await click('#inspect [data-close]');

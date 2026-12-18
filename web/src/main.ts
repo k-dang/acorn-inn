@@ -1,35 +1,44 @@
+import { giftNote } from './game/gifts'
 import { earn } from './world/effects'
-import { makePost } from './game/post'
-import { makeHud } from './ui/hud'
+import { controls, makeHud } from './ui/hud'
 import { makeWorld, Place } from './world/world'
 import { makeScene } from './world/scene'
 import { roomNames } from './world/hotel'
 import { groundsMap } from './ui/map'
 import { icon } from './ui/icons'
-import { finds, names } from './world/layout'
+import { names, type Point } from './world/layout'
 import { makeJournal, meter } from './ui/quests'
 import { show, sheet, art, button, portrait, card, list, row } from './ui/dialog'
 import {
   readGame,
-  validSave,
+  parseSave,
+  fableSettled,
   saveKey,
   acorns,
   level,
   pending,
   complete,
   dress,
+  type Save,
   Task,
   today,
+  wardrobe,
   wings,
 } from './game/progress'
-import { finishStay, foyer, look, mail, outfits, room, rooms, stay, story } from './ui/inn'
+import { foyer, lockedRoom, look, meet, outfits, rooms, stay, story } from './ui/inn'
 
 async function play() {
-  // Load the scene first so a postcard opened in another tab picks up the latest save.
-  const scene = await makeScene(document.querySelector('canvas')!, art.keeper)
+  const scene = await makeScene(document.querySelector('canvas')!, art.keeper, art.residents)
   const { state, invalid } = readGame()
+  for (const src of [art.cocoa, art.berrycocoa]) {
+    const image = new Image()
+    image.fetchPriority = 'low'
+    image.src = src
+  }
   const hud = makeHud(document.querySelector('#hud')!, act)
   let nearby: Place | undefined,
+    previewOutfit: string | undefined,
+    shortcuts = true,
     persistent = true,
     day = today(),
     finished = -Infinity
@@ -52,7 +61,10 @@ async function play() {
     }
   }
   const world = makeWorld(scene, state, {
+    shortcuts: () => shortcuts,
+    menu: act,
     notice: hud.notice,
+    labels: hud.labels,
     arrive,
     back: () => act('back'),
     near: (place) => {
@@ -61,26 +73,31 @@ async function play() {
     },
   })
   const journal = makeJournal(state, save, finish)
-  const post = makePost(state, save)
-  const letters = () => wings.filter((w) => state.total >= w.at).length + Number(state.cocoa)
+  let original: { state: Save; location: ReturnType<typeof world.location> } | undefined
   function sync() {
-    const unread = state.mailRead < letters()
-    const near = nearby && finds.find((f) => f.id === nearby)
-    let name = ''
-    if (near && !state.collected.includes(near.id)) name = 'Pick up ' + near.name.toLowerCase()
-    else if (nearby && nearby in names) name = names[nearby as keyof typeof names]
+    scene.player.dress(previewOutfit ?? state.wearing)
+    const name = nearby && nearby in names ? names[nearby as keyof typeof names] : ''
+    const room = roomNames[scene.room] || ''
+    scene.canvas.setAttribute(
+      'aria-label',
+      (room || 'Inn grounds') + '. Tap to walk or use the arrow keys.' +
+        (shortcuts ? ' Press E to interact and ? for controls.' : ' Tab to the nearby action to interact.'),
+    )
     hud.set({
       level: level(state),
       acorns: acorns(state),
       task: pending(state.tasks)[0],
-      unread,
       near: name || (nearby ? world.spotLabel(nearby) : ''),
-      room: roomNames[scene.room] || '',
-      lobby: scene.room === 'lobby',
+      room,
+      shortcuts,
     })
-    world.mail(unread)
   }
   function save() {
+    if (!original) persist()
+    world.refresh()
+    sync()
+  }
+  function persist() {
     try {
       if (invalid) throw new Error()
       localStorage.setItem(saveKey, JSON.stringify(state))
@@ -93,8 +110,6 @@ async function play() {
         )
       persistent = false
     }
-    world.refresh()
-    sync()
   }
   function resume() {
     if (sheet.open) sheet.close()
@@ -111,111 +126,57 @@ async function play() {
     chime(opened ? [523, 659, 784, 1047, 1319] : [659, 831, 988])
     hud.notice(
       opened
-        ? opened.name + ' is open!'
+        ? opened.name + ' is open! ' + giftNote(opened.id)
         : state.total === 1
-          ? ' +1 acorn · Meet Pip at the inn'
+          ? '+1 acorn · Fable has arrived!'
           : state.total === 2
-            ? ' +1 acorn · 3 more tasks for the bakery'
+            ? '+1 acorn · Fable’s attic is lit! Read his story with him.'
             : '+1 acorn · ' + state.total + ' tasks complete',
     )
   }
-  function bag() {
-    show(
-      'bag',
-      acorns(state) + ' acorns · ' + state.collected.length + ' / 4 finds',
-      'Your bag',
-      meter(state) +
-        '<p class="small">Collect the four sparkling finds for a picnic with Pip. Choose one to walk to it.</p>' +
-        '<div class="grid">' +
-        finds
-          .map((f) =>
-            button(
-              'walk:' + f.id,
-              icon(f.id) +
-                '<strong>' +
-                f.name +
-                '</strong><small>' +
-                (state.collected.includes(f.id) ? 'Collected' : 'Find it →') +
-                '</small>',
-              'card',
-            ),
-          )
-          .join('') +
-        '</div>' +
-        row(button('walk:picnic', 'Visit picnic', 'secondary'), button('outfits', 'Outfits', 'primary')),
-    )
-  }
   function arrive(place: Place) {
-    const find = finds.find((f) => f.id === place)
-    if (find) {
-      if (!state.collected.includes(find.id)) {
-        state.collected.push(find.id)
-        save()
-        world.celebrate()
-        chime([494, 740, 988])
-        hud.notice(
-          state.collected.length === 4
-            ? 'Pip is ready for a picnic!'
-            : find.name + ' · ' + state.collected.length + ' / 4',
-        )
-      }
-      return
-    }
     world.stop()
     switch (place) {
-      case 'mail':
-        act('mail')
+      case 'exit':
+        act('back')
         break
       case 'inn':
         act('visit:lobby')
         break
       case 'bakery':
         if (state.total >= wings[0].at) act('visit:bakery')
-        else room(state, wings[0])
+        else lockedRoom(state, wings[0])
         break
       case 'desk':
         if (scene.room === 'attic') stay(state)
         else foyer(state)
         break
-      case 'pip':
+      case 'fable':
         stay(state)
         break
       case 'stairs':
         rooms(state)
         break
-      case 'souvenir': {
-        const wing = wings.find((w) => w.id === scene.room)
-        if (wing) room(state, wing, true)
+      case 'resident': {
+        const host = scene.room ? wings.find((w) => w.id === scene.room) : world.resident()
+        if (host) meet(host)
         break
       }
-      case 'picnic': {
-        const ready = state.collected.length === 4
+      case 'souvenir': {
+        const wing = wings.find((w) => w.id === scene.room)
+        if (wing) act('look:' + wing.id)
+        break
+      }
+      case 'picnic':
         show(
           'picnic',
           'Picnic lawn',
-          ready ? 'A picnic for two' : 'Pip’s scavenger hunt',
-          '<img class="portrait" src="' +
-            art.pip +
-            '" alt="Pip in his yellow raincoat">' +
-            (ready
-              ? '<p class="lettering">“One berry for the jam, a daisy for our table, a mushroom for my sketchbook and a shell to hear the sea.”</p><p class="seal">Pip saved you the last strawberry bun.</p>' +
-                (state.cocoa ? button('book:0', 'Read with Pip') : button('walk:inn', 'Meet Pip at the inn'))
-              : '<p>Follow the sparkles by the orchard, the bakery, the pine trees and the beach. Bring all four treasures back to Pip.</p>' +
-                button('bag', 'See finds · ' + state.collected.length + ' / 4')),
+          fableSettled(state) ? 'A picnic for two' : 'A quiet spot',
+          fableSettled(state)
+            ? '<img class="portrait" src="' + art.fable + '" alt="Fable"><p class="lettering">“I saved you a seat. Shall we read my story together?”</p>' + button('book:0', 'Read with Fable')
+            : '<p>After two real-life tasks, Fable will bring his new book to the picnic lawn.</p>' + meter(state) + button('quests', 'Open quests'),
         )
         break
-      }
-      case 'dock':
-        show(
-          'dock',
-          'Shell pier',
-          'A note from the boat',
-          '<div class="profile">' +
-            icon('shell') +
-            '<p class="lettering">“Even at the inn, you can hear the tide. Keep a shell by your pillow.”</p></div><p class="seal">Pearl</p>' +
-            button('room:baths', 'Seashell Baths · ' + (state.total >= 8 ? 'Open' : '8 tasks')) +
-            button('walk:picnic', 'Walk to the picnic lawn', 'secondary wide'),
-        )
     }
   }
   function profile() {
@@ -231,22 +192,24 @@ async function play() {
         acorns(state) +
         ' acorns to spend<br>' +
         state.owned.length +
-        ' hats collected</p></div>' +
+        ' looks collected</p></div>' +
         meter(state) +
         list([
           card('rooms', icon('key'), 'Hotel directory', 'Guests and souvenirs'),
-          card('help', icon('explore'), 'How to play', 'Walking, tasks and rewards'),
+          card('help', icon('labels'), 'How to play', 'Walking, tasks and rewards'),
           card('sound', icon('paw'), 'Sound · ' + (state.sound ? 'On' : 'Off'), 'Tap to switch'),
         ]) +
-        '<p class="small">' +
-        (persistent
-          ? 'Tasks and progress save in this browser.'
-          : invalid
-            ? 'Your previous save could not be read. It has been preserved. Export before leaving or import a valid save.'
-            : 'Storage unavailable. Export before leaving.') +
-        '</p>' +
-        row(button('export', 'Export save', 'secondary'), button('import', 'Import save', 'secondary')),
+        (original ? '<p class="small">Preview only. Changes won’t be saved.</p>' : saveOptions()),
     )
+  }
+  function saveOptions() {
+    const status = persistent
+      ? 'Tasks and progress save in this browser.'
+      : invalid
+        ? 'Your previous save could not be read. It has been preserved. Export before leaving or import a valid save.'
+        : 'Storage unavailable. Export before leaving.'
+    return '<p class="small">' + status + '</p>' +
+      row(button('export', 'Export save', 'secondary'), button('import', 'Import save', 'secondary'))
   }
   function backup() {
     const a = document.createElement('a')
@@ -265,8 +228,8 @@ async function play() {
         const f = file.files?.[0]
         if (!f) return
         if (f.size > 5000000) throw new Error()
-        const data: unknown = JSON.parse(await f.text())
-        if (!validSave(data)) throw new Error()
+        const data = parseSave(JSON.parse(await f.text()))
+        if (!data) throw new Error()
         show(
           'restore',
           'Saved game',
@@ -275,7 +238,7 @@ async function play() {
             data.total +
             ' completed tasks and ' +
             data.owned.length +
-            ' hats. This replaces your current quests and progress on this device.</p>' +
+            ' looks. This replaces your current quests and progress on this device.</p>' +
             row(button('profile', 'Cancel', 'secondary'), button('confirmImport', 'Import', 'primary')),
         )
         sheet.querySelector<HTMLButtonElement>('[data-do=confirmImport]')!.onclick = () => {
@@ -306,12 +269,13 @@ async function play() {
   function act(command: string) {
     const [name, id] = command.split(':')
     const w = wings.find((item) => item.id === id)
+    const outfit = wardrobe.find((item) => item.id === id)
     switch (name) {
       case 'close':
-        resume()
+        sheet.close()
         break
       case 'visit':
-        if (id === 'lobby' || id === 'attic' || (w && state.total >= w.at)) {
+        if (id === 'lobby' || (id === 'attic' && fableSettled(state)) || (w && state.total >= w.at)) {
           resume()
           world.visit(id)
           chime([440, 659])
@@ -319,7 +283,7 @@ async function play() {
         break
       case 'back':
         resume()
-        world.visit(scene.room === 'lobby' ? '' : 'lobby')
+        world.exit()
         break
       case 'finish':
         finish(pending(state.tasks)[0])
@@ -335,12 +299,12 @@ async function play() {
           groundsMap(world.position(), state.total >= 5) +
             row(
               button('rooms', 'Hotel directory', 'secondary'),
-              button('bag', 'Finds · ' + state.collected.length + '/4', 'primary'),
+              button('quests', 'Open quests', 'primary'),
             ),
         )
         break
-      case 'explore':
-        world.explore()
+      case 'labels':
+        world.toggleLabels()
         break
       case 'walk':
         resume()
@@ -349,22 +313,8 @@ async function play() {
       case 'interact':
         world.interact()
         break
-      case 'bag':
-        bag()
-        break
-      case 'mail':
-        state.mailRead = letters()
-        save()
-        mail(state)
-        break
       case 'profile':
         profile()
-        break
-      case 'post':
-        post.write()
-        break
-      case 'receive':
-        post.receive()
         break
       case 'export':
         backup()
@@ -378,17 +328,20 @@ async function play() {
         save()
         profile()
         break
-      case 'help':
+      case 'help': {
         show(
           'help',
-          'Your first day',
           'How to play',
-          '<p>Tap a path to walk there, or drag to steer. Tap a building or pick a stop on the map. Pinch or scroll to zoom. Explore shows the signs.</p>' +
-            '<p>Put a real-life task in Quests. When you finish it, tap the checkmark to earn an acorn. Walk to the inn and tap Pip. Spend two acorns on a lamp and cocoa. Use the stairs to visit the rooms. At five tasks the bakery opens across the bridge.</p>' +
-            '<p class="small">Keyboard controls · WASD or arrows to walk, E to interact, + and − to zoom, 0 to reset zoom, Esc to close.</p>' +
-            button('walk:inn', 'Walk to the inn'),
+          'Controls',
+          controls(shortcuts) + button('close', 'Back to the game'),
         )
+        const toggle = sheet.querySelector<HTMLInputElement>('[name=shortcuts]')!
+        toggle.onchange = () => {
+          shortcuts = toggle.checked
+          sync()
+        }
         break
+      }
       case 'inn':
         foyer(state)
         break
@@ -396,41 +349,35 @@ async function play() {
         rooms(state)
         break
       case 'room':
-        if (w) room(state, w, scene.room === w.id)
+        if (w) lockedRoom(state, w)
         break
+      case 'wallet':
       case 'outfits':
         outfits(state)
         break
       case 'look':
-        if (w) look(state, w)
+        if (outfit) look(state, outfit)
         break
       case 'wear':
-        if (w && dress(state, w)) {
+        if (outfit && dress(state, outfit)) {
+          previewOutfit = undefined
           save()
           resume()
           world.celebrate()
           chime([784, 988, 1175])
-          hud.notice(state.wearing ? w.hat : 'Back to your scarf')
+          hud.notice(state.wearing ? outfit.name : 'Back to your scarf')
         }
         break
       case 'stay':
         stay(state)
         break
       case 'lamp':
-        if ((id === 'gold' || id === 'rose') && !state.lamp && acorns(state) > 0) {
+        if ((id === 'gold' || id === 'rose') && fableSettled(state)) {
           state.lamp = id
           if (scene.room !== 'attic') world.visit('attic')
           save()
           chime([587, 740])
           stay(state)
-        }
-        break
-      case 'cocoa':
-        if (state.lamp && !state.cocoa && acorns(state) > 0) {
-          state.cocoa = true
-          save()
-          chime([523, 659, 784, 1047])
-          finishStay(state)
         }
         break
       case 'book':
@@ -448,6 +395,10 @@ async function play() {
     if (event.key !== saveKey || !event.newValue) return
     const latest = readGame()
     if (latest.invalid) return
+    if (original) {
+      original.state = latest.state
+      return
+    }
     Object.assign(state, latest.state)
     world.stop()
     world.refresh()
@@ -470,8 +421,35 @@ async function play() {
   setInterval(checkDay, 30000)
   save()
   document.getElementById('splash')!.remove()
+  function beginPreview() {
+    original ??= { state: structuredClone(state), location: world.location() }
+  }
+  return {
+    stop: world.stop,
+    tryOn(id: string) {
+      beginPreview()
+      previewOutfit = id
+      scene.player.dress(id)
+    },
+    explore(sample: Save, room: string, at?: Point, zoom = 1) {
+      beginPreview()
+      previewOutfit = undefined
+      Object.assign(state, sample)
+      world.jump(room, at, false, zoom)
+      sync()
+    },
+    endPreview() {
+      if (!original) return
+      const { room, at, labels, zoom } = original.location
+      Object.assign(state, original.state)
+      original = undefined
+      previewOutfit = undefined
+      world.jump(room, at, labels, zoom)
+      sync()
+    },
+  }
 }
-play().catch((error) => {
+export const game = play().catch((error) => {
   console.error(error)
   document.querySelector('#splash p')!.textContent =
     'The garden could not open. Use a browser with WebGL 2 and hardware acceleration, then reload.'

@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { flower, mushroom } from '../world/garden'
-import { shell } from '../world/river'
 import { Shapes } from '../world/shapes'
 import { bridge, dock, lanternBases, snowBase, scopeBase } from '../world/layout'
 import { wings } from './progress'
@@ -23,7 +22,6 @@ function pier(b: Shapes) {
     }
     b.add('post', brass, x, 0.752, z, 0.202, 0.097, 0.202)
   }
-  shell(b, dock.x - 1.91, 0.04, dock.z - 1.48, 1.27)
   b.add('fruit', '#fff2fa', dock.x - 1.94, 0.257, dock.z - 1.63, 0.23, 0.23, 0.23)
 }
 function lanterns(b: Shapes) {
@@ -97,13 +95,17 @@ function telescope(b: Shapes) {
   b.add('fruit', brass, 0, 1.18, 0.017, 0.191, 0.181, 0.196)
 }
 
-export const gifts = [
+const gifts = [
   { id: 'baths', note: 'Pearl lanterns now mark the pier.', build: pier, x: 0, z: 0 },
   { id: 'hollow', note: 'Mushroom lamps line the path to the sea.', build: lanterns, x: 0, z: 0 },
   { id: 'tea', note: 'Pink blossoms now trail along the bridge.', build: blossoms, x: 0, z: 0 },
   { id: 'snow', note: 'Fig built a snowman beside the bakery.', build: snowman, ...snowBase },
-  { id: 'moon', note: 'Pip left a telescope above the beach.', build: telescope, ...scopeBase },
+  { id: 'moon', note: 'Nova left a telescope above the beach.', build: telescope, ...scopeBase },
 ]
+export function giftNote(id: string) {
+  return gifts.find((gift) => gift.id === id)?.note ?? 'Maple has fresh buns across the bridge.'
+}
+
 export function makeGifts() {
   const root = new T.Group()
   const pieces = gifts.map((gift) => {

@@ -58,7 +58,6 @@
 #sheet .grounds-map [data-go]:hover,
 #sheet .grounds-map [data-go]:focus-visible {
   z-index: 1;
-  scale: 1.08;
 }
 @container (width < 270px) {
   #sheet .grounds-map [data-go] span {

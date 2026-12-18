@@ -56,10 +56,12 @@
   outline: 3px solid #1a665a;
   outline-offset: 2px;
 }
+#sheet #title:focus {
+  outline: none;
+}
 @media (hover: hover) {
   :is(#hud, #sheet) button:enabled:hover {
     filter: brightness(1.055);
-    transform: translateY(-2px);
   }
 }
 :is(#hud, #sheet) button:enabled:active {
@@ -124,25 +126,15 @@
   width: 1.52em;
   height: 1.52em;
 }
-#hud [data-act='profile'] {
+#hud .counters [data-act='help'] {
+  width: var(--header-size);
+  padding: 0;
+  color: var(--leaf);
+  font-size: calc(var(--header-size) * 0.63);
   margin-right: auto;
 }
 #hud .icon-paw {
   filter: drop-shadow(0 1px 0 #fff7df);
-}
-#hud .counters [data-act='mail'] {
-  padding: 0 0.58em;
-}
-#hud [data-act='mail'] i {
-  position: absolute;
-  width: 0.75em;
-  height: 0.75em;
-  background: linear-gradient(#ff9e7e, #fb4741);
-  border: 1.5px solid #fff5cf;
-  border-radius: 50%;
-  right: 0;
-  top: -2px;
-  box-shadow: 0 1px 3px #7e331578;
 }
 #hud .hud-notice {
   position: absolute;
@@ -196,66 +188,9 @@
   font-size: clamp(14px, 3.8vw, 17px);
   animation: hud-arrive 0.16s backwards;
 }
-#hud .interior-nav {
-  position: absolute;
-  top: var(--top-gap);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  height: var(--header-size);
-  padding: 0 5px;
-  font-size: clamp(13px, 2vw, 16px);
-  text-align: center;
-  font-weight: 950;
-  white-space: nowrap;
-}
-#hud .interior-nav button {
-  height: 100%;
-  padding: 0 12px;
-  min-height: 39px;
-}
-#hud [data-act='back'] {
-  color: var(--leaf);
-}
-#hud [data-act='rooms'] {
-  position: relative;
-}
-#hud [data-act='rooms']::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  inset-block: 25%;
-  border-left: 1px solid #91552750;
-}
-@media (max-width: 670px) and (min-height: 541px) {
-  #hud .interior-nav {
-    top: calc(var(--top-gap) + var(--header-size) + 10px);
-    height: 36px;
-  }
-  #hud .interior-nav:not([hidden]) ~ .hud-notice {
-    top: calc(var(--top-gap) + var(--header-size) + 53px);
-  }
-}
-@media (max-height: 540px) {
-  #hud .interior-nav {
-    max-width: calc(100% - 290px);
-    font-size: 13px;
-  }
-  #hud .interior-nav button {
-    padding: 0 7px;
-  }
-  #hud [data-act='rooms'] {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-@media (max-height: 540px) and (max-width: 540px) {
-  #hud:has(.interior-nav:not([hidden])) .counters :is([data-act='bag'], [data-act='profile'] span) {
-    display: none;
-  }
-  #hud .interior-nav {
-    max-width: calc(100% - 146px);
+@media (min-width: 480px) {
+  #hud.indoors [data-act='interact'] {
+    justify-self: start;
   }
 }
 #hud .quest-strip {
@@ -368,6 +303,12 @@
   padding-bottom: 0.26em;
   text-shadow: 0 1px #fff7e0;
 }
+#hud nav [aria-pressed='true'] {
+  background: linear-gradient(#e3f4ca, #c5e4a3);
+  border-color: var(--leaf);
+  color: var(--leaf);
+  box-shadow: inset 0 0 0 2px #fffbea, 0 2px 4px #42200055;
+}
 #hud nav .icon {
   width: 79%;
   height: 62%;
@@ -432,6 +373,82 @@
   }
 }
 
+#sheet .controls {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#sheet .controls li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: clamp(7px, 2.5vw, 14px);
+  padding: 9px 0;
+}
+#sheet .controls li + li {
+  border-top: 1px solid #e8c999;
+}
+#sheet .controls .icon {
+  width: clamp(30px, 8vw, 38px);
+  height: auto;
+  filter: drop-shadow(0 2px 0 #ab642e30);
+}
+#sheet .controls small {
+  display: block;
+  font-size: 13px;
+  color: #805337;
+}
+#sheet kbd {
+  display: inline-block;
+  padding: 3px 6px;
+  min-width: 27px;
+  text-align: center;
+  font: 950 13px/1.35 Nunito, system-ui, sans-serif;
+  background: linear-gradient(#fffef4, #ffe9bc);
+  border: 1px solid #c48848;
+  border-radius: 7px;
+  box-shadow: 0 2px #b4773c;
+}
+#sheet .quest-reward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 9px 4px;
+  margin: 8px 0;
+  background: #ffdf9c80;
+  border-radius: 12px;
+  font-size: clamp(13px, 3.6vw, 15px);
+}
+#sheet .quest-reward .icon {
+  width: 1.8em;
+  height: 1.8em;
+}
+#sheet .keyboard-help {
+  font-size: 14px;
+}
+#sheet .keyboard-help summary {
+  padding: 10px 0;
+  color: var(--leaf);
+  cursor: pointer;
+}
+#sheet .keyboard-help div {
+  margin-bottom: 9px;
+}
+#sheet .keyboard-help small {
+  font-size: 13px;
+  color: #805337;
+}
+@media (max-width: 370px) {
+  #sheet .controls li {
+    font-size: 14px;
+  }
+  #sheet kbd {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+
 /* Native dialog focus handling and scrolling, with the same rounded biscuit edge. */
 dialog#sheet {
   position: fixed;
@@ -472,7 +489,7 @@ dialog#sheet {
   line-height: 1.44;
   overflow-wrap: anywhere;
 }
-#sheet :is(input:not([type='checkbox'], [type='radio']), textarea) {
+#sheet input:not([type='checkbox'], [type='radio']) {
   min-width: 0;
   min-height: 44px;
   border: 1px solid #d4a063;
@@ -486,7 +503,7 @@ dialog#sheet {
     system-ui,
     sans-serif;
 }
-#sheet :is(input, textarea)::placeholder {
+#sheet input::placeholder {
   color: #8e6644;
 }
 #sheet :is(.primary, .secondary, .close) {

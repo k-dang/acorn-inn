@@ -1,11 +1,11 @@
 import { test, expect } from 'bun:test'
 import { makeNavigation, walkable } from '../src/world/navigation'
-import { finds, point, stops, start, distance, onBridge } from '../src/world/layout'
-import { startingGame, complete, acorns, validSave, wings, dress, pending } from '../src/game/progress'
+import { point, stops, start, distance, onBridge } from '../src/world/layout'
+import { startingGame, complete, acorns, validSave, parseSave, fableArrived, fableSettled, nextMilestone, wardrobe, wings, dress, pending } from '../src/game/progress'
 
 test('Every destination is reachable over dry land, bridge or pier', () => {
   const nav = makeNavigation()
-  const locations = [start, ...Object.values(stops), ...finds.map((f) => f.at)]
+  const locations = [start, ...Object.values(stops)]
   for (const a of locations)
     for (const b of locations) {
       if (a === b) continue
@@ -25,6 +25,22 @@ test('Every destination is reachable over dry land, bridge or pier', () => {
       if (a === start && b === stops.bakery) expect(crossed).toBe(true)
     }
 })
+
+test('Outfits and souvenirs share a balance and survive a save round trip', () => {
+  const save = { ...startingGame(), total: 5, owned: ['bakery'], wearing: 'bakery' }
+  const item = (id) => wardrobe.find((look) => look.id === id)
+  expect(dress(save, item('bee'))).toBe(false)
+  expect(dress(save, item('rain'))).toBe(true)
+  expect(acorns(save)).toBe(1)
+  expect(dress(save, item('artist'))).toBe(false)
+  expect(save.wearing).toBe('rain')
+  const restored = parseSave(JSON.parse(JSON.stringify(save)))
+  expect(restored).toEqual(save)
+  expect(dress(restored, item('bakery'))).toBe(true)
+  expect(acorns(restored)).toBe(1)
+  expect(validSave({ ...save, owned: ['bakery', 'bee'], wearing: 'bee' })).toBe(false)
+})
+
 test('Purchases keep restoration, and repeat tasks pay once per local day', () => {
   const save = startingGame()
   const task = save.tasks[0]
@@ -34,10 +50,14 @@ test('Purchases keep restoration, and repeat tasks pay once per local day', () =
   expect(pending(save.tasks)).toHaveLength(0)
   expect(complete(save, save.tasks[0])).toBe(false)
   expect(dress(save, wings[0])).toBe(false)
-  save.lamp = 'rose'
+  expect(fableArrived(save)).toBe(true)
+  expect(fableSettled(save)).toBe(false)
+  expect(nextMilestone(save).at).toBe(2)
   save.tasks[0].done = '2000-1-1'
   expect(complete(save, pending(save.tasks)[0])).toBe(true)
-  save.cocoa = true
+  expect(fableSettled(save)).toBe(true)
+  expect(nextMilestone(save)).toBe(wings[0])
+  expect(acorns(save)).toBe(2)
   for (let i = 3; i <= 20; i++) {
     const next = { title: 'Task ' + i, daily: false }
     save.tasks.push(next)
@@ -48,10 +68,10 @@ test('Purchases keep restoration, and repeat tasks pay once per local day', () =
     expect(validSave(save)).toBe(true)
   }
   expect(save.owned).toHaveLength(6)
-  expect(acorns(save)).toBe(6)
+  expect(acorns(save)).toBe(8)
   dress(save, wings[0])
   expect(save.wearing).toBe('bakery')
-  expect(acorns(save)).toBe(6)
+  expect(acorns(save)).toBe(8)
   expect(validSave({ ...save, total: 2 })).toBe(false)
   expect(validSave({ ...save, wearing: 'unknown' })).toBe(false)
   expect(validSave({ ...save, owned: ['bakery', 'bakery'] })).toBe(false)

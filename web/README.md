@@ -4,20 +4,20 @@ Open `dist/Little-Acorn-Inn.html` in a desktop browser with WebGL 2 and hardware
 
 ## First visit
 
-- Tap a path, building or sparkle. Drag to steer. Pinch or scroll to zoom. **Explore** shows signs, and **Map** plans a walk to a destination.
-- On a keyboard, walk with WASD or the arrow keys, interact with E and close menus with Escape. Use + and − to zoom and 0 to reset.
+- Tap a path or building. Drag to steer. Pinch or scroll to zoom. Tap **?** beside the paw for controls. **Labels** (bottom left) toggles signs, and **Map** plans a walk to a destination. Indoor signs stay visible as you move and zoom.
+- On a keyboard, press **?** for controls and **L** to toggle labels. Walk with WASD or the arrow keys, interact with E and close menus with Escape. Use + and − to zoom and 0 to reset. Turn off single-character shortcuts in **Controls** for the current session if they conflict with assistive technology.
 - Open **Quests** to add, edit or prioritize a real task. A daily task comes back on the next local calendar day. Every checkmark earns an acorn.
-- Choose **Map → Inn** and tap Pip in the lobby. Spend two acorns on a lamp and cocoa for his attic. Read the resulting picture book again in **Mail**. Find four treasures through **Bag** to bring Pip to the picnic.
-- Use the stairs or the room name at the top to visit rooms. Use the back arrow to return to the lobby or go outside.
-- Five completed tasks open Strawberry Bakery. Every three more tasks restore another room, up to the observatory at twenty. Each guest leaves a letter, a change to the grounds and a hat to buy in **Outfits**. Spending acorns never slows restoration.
+- Your first completed task brings Fable and his suitcase to the inn. Your second lights his window, opens the attic and unlocks his storybook *Two Little Lights*. Read with Fable at the picnic lawn or change his lamp for free in the attic.
+- Use the lobby stairs or **Inn → Hotel directory** to visit rooms. Walk to the carpet arrows or tap them, then confirm with the prompt or E. Escape uses the same exit from anywhere in the room. The bakery and inn lobby each lead outside their own front door. Other rooms lead to the lobby.
+- Five completed tasks open Strawberry Bakery. Every three more tasks restore another room, up to the observatory at twenty. Each room has a resident cat who changes the grounds and unlocks a souvenir hat. Choose the cat to chat and preview their hat, or find it in **Outfits**. Spending acorns never slows restoration.
+- Look for a visitor by the picnic path. Newly unlocked residents visit first, then take turns each time you return outside.
+- **Outfits** also offers six full sets at 2, 4, 7, 10, 13 and 18 completed tasks. Each set or souvenir hat costs two acorns. Wear one look at a time and switch between purchases for free.
 
-## Keeping and sharing progress
+## Saving progress
 
 The paw in the upper left opens the keeper profile. Toggle chimes here or choose **Export save** to download a JSON file. Use **Import save** and confirm to restore it. The file includes your task titles and notes. Keep it private.
 
 Progress stays in this browser under `acorn-inn/grounds-v1`. A different browser, a new location for the HTML file, a home screen app or clearing browsing data can leave you with a fresh game. Export before switching. If the game reports temporary storage, export before closing the tab.
-
-Use **Mail → Make a postcard** to suggest a quest with an optional note. Share the resulting text or link yourself. Anyone with the postcard can read it. The recipient can paste it under **Mail → Open a postcard** or open the web link, then choose whether to accept. Each keeper has a separate quest book. There are no accounts or automatic device sync.
 
 ## Phone installation
 
@@ -34,24 +34,31 @@ bun test
 bun run build
 ```
 
-The build writes `dist/Little-Acorn-Inn.html` and `dist/Acorn-Inn-Web/`. Run `bun run test:e2e` to exercise touch input, offline startup, task rewards, clothing, Pip’s story, saves and postcards in Chromium. If Chromium is missing, run `bunx --bun playwright-core install chromium` first. The check uses a disposable browser profile and closes its loopback HTTP server before playing offline.
+The build writes `dist/Little-Acorn-Inn.html` and `dist/Acorn-Inn-Web/`. Run `bun run test:e2e` to exercise touch input, offline startup, task rewards, clothing, Fable’s story and saves in Chromium. If Chromium is missing, run `bunx --bun playwright-core install chromium` first. The check uses a disposable browser profile and closes its loopback HTTP server before playing offline.
 
 Run `bun web/scripts/capture.mjs` after building to save sample playthrough screenshots to `dist/captures/` using a disposable browser profile.
 
 ## Editing
 
+Run `bun run dev` and open **Dev** below the profile. **Play fully unlocked** opens the restored inn with every look owned. Choose **Rooms**, **Grounds**, **Story** or **Outfits** to inspect individual rewards. Use the arrows to cycle through a category or select the preview name to reopen the menu. Room and grounds jumps start with labels hidden. Press **L** to show them.
+
+Preview changes are temporary. **×** on the preview bar or **Escape** outside a dialog returns to your game. Reloading also discards the preview. The portable and installable builds omit the menu.
+
 | Area | Source |
 | --- | --- |
-| Game rules, save validation and tasks | `web/src/game/progress.ts`, `web/src/ui/quests.ts`, `web/src/game/post.ts` |
-| Rooms, guests, milestones and letters | `web/data/wings.json`, `web/src/ui/inn.ts`, `web/src/game/gifts.ts` |
+| Game rules, save validation and tasks | `web/src/game/progress.ts`, `web/src/ui/quests.ts` |
+| Rooms, guests and milestones | `web/data/wings.json`, `web/src/ui/inn.ts`, `web/src/game/gifts.ts` |
 | Controls, movement and camera | `web/src/world/world.ts`, `web/src/world/navigation.ts`, `web/src/world/layout.ts`, `web/src/world/scene.ts` |
 | Grounds and lighting | `web/src/world/terrain.ts`, `web/src/world/river.ts`, `web/src/world/garden.ts`, `web/src/world/landmarks.ts`, `web/src/world/light.ts` |
 | Room models, lights and interactions | `web/src/world/interior.ts`, `web/src/world/suites.ts`, `web/src/world/hotel.ts` |
-| Cat and accessories | `blender/models/Silver-Meadow.blend`, `web/src/characters/keeper.ts`, `web/src/characters/headwear.ts` |
+| Cat and accessories | `blender/models/Silver-Meadow.blend`, `web/src/characters/keeper.ts`, `web/src/characters/wardrobe.ts`, `web/data/outfits.json` |
+| Room residents | `blender/scripts/residents.py`, `web/src/characters/residents.ts`, `web/data/wings.json` |
 | Interface | `web/src/main.ts`, `web/src/ui/hud.ts`, `web/src/ui/icons.ts`, `web/src/ui/map.ts` and the CSS files |
 
-After changing the inn, bakery or mailbox geometry, run `bun web/scripts/bake-landmarks.mjs` to refresh the ambient shading. After changing the cat or hats, run `bun web/scripts/portraits.mjs` to update portraits and app icons. Rebuild the game after either step.
+After changing the inn or bakery geometry, run `bun web/scripts/bake-landmarks.mjs` to refresh the ambient shading. After changing the cat or outfits, run `bun web/scripts/portraits.mjs` to update portraits and app icons. Rebuild the game after either step.
 
-To re-export the character from Blender, run `blender -b --disable-autoexec blender/models/Silver-Meadow.blend --python-exit-code 1 -P blender/scripts/export.py` before regenerating the portraits. The optional Cycles scene script in `blender/scripts/scenes.py` uses OptiX. For example, `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/scenes.py -- lobby final` renders `.temp/inn/lobby.png`. Convert it to `web/assets/artwork/lobby.webp` to update that scene.
+Run `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/residents.py` to rebuild both `blender/models/Residents.blend` and `web/assets/models/residents.glb`. Append `-- portraits` to render the six cats into `dist/residents/`.
+
+To re-export the keeper from Blender, run `blender -b --disable-autoexec blender/models/Silver-Meadow.blend --python-exit-code 1 -P blender/scripts/export.py` before regenerating the portraits. The optional Cycles scene script in `blender/scripts/scenes.py` uses OptiX. For example, `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/scenes.py -- lobby final` renders `.temp/inn/lobby.png`. Convert it to `web/assets/artwork/lobby.webp` to update that scene.
 
 Both builds embed the Three.js and Nunito licenses. The bundled Nunito has a heavier default so the interface stays readable on browsers that ignore variable weights. It was made from `web/assets/fonts/nunito.woff2` with `fonttools varLib.instancer web/assets/fonts/nunito.woff2 wght=700:850:1000 -o web/assets/fonts/nunito-game.woff2`.

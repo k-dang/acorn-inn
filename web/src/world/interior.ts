@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Shapes } from './shapes'
-import { randomSequence } from './layout'
+import { randomSequence, roomExit, runnerHalfWidth } from './layout'
 import { flower } from './garden'
 
 const { sin, cos, PI } = Math
@@ -133,7 +133,7 @@ function floors(root: T.Group) {
   seam.receiveShadow = true
   seam.position.z = 0.002
   rug.add(seam)
-  const runner = new T.Mesh(new T.PlaneGeometry(2.56, 24.6), new T.MeshLambertMaterial({ color: green }))
+  const runner = new T.Mesh(new T.PlaneGeometry(2 * runnerHalfWidth, 24.6), new T.MeshLambertMaterial({ color: green }))
   runner.rotation.x = -PI / 2
   runner.position.set(0, 0.01, 15.13)
   runner.receiveShadow = true
@@ -282,6 +282,9 @@ function shell() {
     plant(s, side * 2.847, 0, 9.196, 0.379, '#db7745')
     for (const h of [4.4, 7.72, 10.64])
       s.add('timber', walnut, side * 4.05, h, -3.84, 3.78, 0.242, 0.205, 0, 0, -side * 0.68)
+    // A pair of embroidered chevrons marks the way out.
+    for (const z of [roomExit.z - 0.33, roomExit.z])
+      s.add('box', cream, side * 0.21, 0.022, z, 0.52, 0.009, 0.105, 0, side * 0.51)
     // Entry runner is tucked under the medallion.
     for (const x of [1.06, 1.19]) s.add('box', cream, side * x, 0.013, 15.13, 0.039, 0.005, 24.6)
   }
@@ -405,16 +408,19 @@ function reception(s: Shapes, lit: Shapes) {
   s.add('ring', gold, -2.573, 3.197, -1.867, 0.392, 0.392, 0.201, PI / 2)
   lit.add('fruit', '#ffea9c', -2.573, 3.084, -1.867, 0.309, 0.289, 0.309)
   plant(s, -2.886, 0, -0.817, 0.372, '#659886')
-  // Pip's leather case with gilt clasps and a little pine label.
-  const u = 2.087
-  s.add('timber', '#a75128', u, 0.308, -0.634, 0.745, 0.596, 0.399)
+}
+
+export function makeSuitcase() {
+  const s = new Shapes()
+  s.add('timber', '#a75128', 0, 0.308, -0.634, 0.745, 0.596, 0.399)
   for (const side of sides) {
-    s.add('timber', walnut, u + side * 0.215, 0.313, -0.634, 0.093, 0.616, 0.414)
-    s.add('timber', gold, u + side * 0.215, 0.379, -0.412, 0.094, 0.088, 0.041)
+    s.add('timber', walnut, side * 0.215, 0.313, -0.634, 0.093, 0.616, 0.414)
+    s.add('timber', gold, side * 0.215, 0.379, -0.412, 0.094, 0.088, 0.041)
   }
-  s.add('ring', cocoa, u, 0.609, -0.632, 0.159, 0.112, 0.168)
-  s.add('timber', cream, u, 0.314, -0.421, 0.244, 0.183, 0.028, 0, 0, -0.113)
-  s.add('pine', green, u, 0.321, -0.404, 0.069, 0.137, 0.019)
+  s.add('ring', cocoa, 0, 0.609, -0.632, 0.159, 0.112, 0.168)
+  s.add('timber', cream, 0, 0.314, -0.421, 0.244, 0.183, 0.028, 0, 0, -0.113)
+  s.add('pine', green, 0, 0.321, -0.404, 0.069, 0.137, 0.019)
+  return s.build()
 }
 
 function hearth(s: Shapes, lit: Shapes) {
@@ -547,10 +553,13 @@ export function makeInterior() {
   hearth(fixtures, lit)
   const lobby = fixtures.build()
   const { fire, update } = fireplace()
-  lobby.add(fire, lightFixtures(lit))
+  const suitcase = makeSuitcase()
+  suitcase.position.x = 2.087
+  lobby.add(fire, lightFixtures(lit), suitcase)
   root.add(lobby)
   return {
     root,
+    suitcase,
     set(id: string) {
       lobby.visible = id === 'lobby'
       const [medallion, trim] = textiles[id] ?? textiles.lobby

@@ -5,8 +5,8 @@
     "from": "Strawberry Meadow",
     "at": 5,
     "host": "Maple",
+    "greeting": "I made a batch of strawberry buns. One came out shaped like a paw! I saved that one for you.",
     "hat": "Baker’s hat",
-    "line": "I saved you the first strawberry bun. Pip paid for his with a poem.",
     "color": "ffedd2"
   },
   {
@@ -15,8 +15,8 @@
     "from": "Seashell Bay",
     "at": 8,
     "host": "Pearl",
+    "greeting": "Rest your paws a moment. Breathe in as the tide comes in… and out as it goes.",
     "hat": "Sailor cap",
-    "line": "Listen to the shell by the water. Even up here, you can hear the tide.",
     "color": "80d6d9"
   },
   {
@@ -25,8 +25,8 @@
     "from": "Mushroom Hollow",
     "at": 11,
     "host": "Moss",
+    "greeting": "Oh! I didn’t hear you. See that tiny mushroom? It’s grown a whole spot since yesterday.",
     "hat": "Toadstool cap",
-    "line": "The little lanterns grow back every evening. My recipe book calls them moon buttons.",
     "color": "d64736"
   },
   {
@@ -35,8 +35,8 @@
     "from": "Blossom Village",
     "at": 14,
     "host": "Mallow",
+    "greeting": "A blossom fell right into my teacup this morning. I took it as a sign to set out a second cup.",
     "hat": "Petal crown",
-    "line": "Two cups, just in case. Your seat under the cherry tree is always free.",
     "color": "ff93ad"
   },
   {
@@ -45,8 +45,8 @@
     "from": "Sugarplum Peaks",
     "at": 17,
     "host": "Fig",
+    "greeting": "I know a shortcut up the mountain. First we take a little nap. That’s the most important part.",
     "hat": "Snowman hat",
-    "line": "I took a portrait of the snowman by the fire. Best to hang it somewhere cool.",
     "color": "25677b"
   },
   {
@@ -54,9 +54,9 @@
     "name": "Moonmilk Observatory",
     "from": "Moonmilk Isle",
     "at": 20,
-    "host": "Pip",
+    "host": "Nova",
+    "greeting": "See those three stars in a row? I think they’re whiskers. Now I just have to find the rest of the cat.",
     "hat": "Star crown",
-    "line": "See those two lights? My sister named one for the firefly and the other for you.",
     "color": "ffce55"
   }
 ]

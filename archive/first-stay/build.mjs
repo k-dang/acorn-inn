@@ -20,7 +20,7 @@ const result = await Bun.build({
 if (!result.success || result.outputs.length !== 1) throw new AggregateError(result.logs, 'Unable to bundle the inn');
 const engine = (await result.outputs[0].text()).replace(/<\/script/gi, '<\\/script');
 const glb = uri('keeper.glb', 'model/gltf-binary', '../../web/assets/models');
-const wings = JSON.parse(read('../../web/data/wings.json'));
+const wings = JSON.parse(read('wings.json'));
 const licenses = ['../../web/assets/fonts/fraunces-LICENSE.txt', '../../web/assets/fonts/nunito-LICENSE.txt'];
 const legal = [...licenses, '../../node_modules/three/LICENSE'].map(read).join('\n\n').replaceAll('-->', '—>');
 const html = read('play.html')

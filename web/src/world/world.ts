@@ -2,26 +2,29 @@ import type { Grounds } from './scene'
 import { makeNavigation, moveBy } from './navigation'
 import { icon } from '../ui/icons'
 import { floor, roomSpots, type Visit } from './hotel'
-import { Save, wings } from '../game/progress'
+import { Save, wings, fableArrived, fableSettled, type Wing } from '../game/progress'
 import {
   bakery,
   clamp,
   distance,
-  finds,
   ground,
   inn,
-  mailbox,
   names,
   point,
+  roomExit,
+  runnerHalfWidth,
   start,
   stops,
+  visitorBase,
   type Point,
   type Stop,
-  type Find,
 } from './layout'
 
-export type Place = Stop | Find | Visit
+export type Place = Stop | Visit | 'exit'
 type Hooks = {
+  shortcuts: () => boolean
+  menu: (action: 'help' | 'labels') => void
+  labels: (visible: boolean) => void
   near: (place?: Place) => void
   arrive: (place: Place) => void
   notice: (message: string) => void
@@ -29,16 +32,18 @@ type Hooks = {
 }
 const stationArt: Record<Stop, { center: Point; height: number; width: number; icon: string }> = {
   inn: { center: inn, height: 2.7, width: 3.1, icon: 'key' },
-  mail: { center: mailbox, height: 1, width: 0.79, icon: 'mail' },
   bakery: { center: bakery, height: 1.9, width: 2.47, icon: 'berry' },
   picnic: { center: point(2, 6.3), height: 0.22, width: 1.8, icon: 'bag' },
   dock: { center: point(3.35, 12.7), height: 0, width: 1.44, icon: 'shell' },
 }
 const places = Object.keys(stops) as Stop[]
+const interactiveStops = places.filter((place) => place !== 'dock')
 const walkKeys = ['w', 'a', 's', 'd', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown']
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const speed = 4.7
 const roomEntry = point(0, 2.35)
+const visitorStop = point(visitorBase.x + 1.48, visitorBase.z + 0.62)
+const atExit = (p: Point) => Math.abs(p.x) <= runnerHalfWidth && p.z >= roomExit.z - 0.65
 
 export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
   const { canvas } = sc
@@ -53,8 +58,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     destination: Place | undefined
   let insideSigns: ReturnType<typeof signsForRoom> = []
   let near: Place | undefined,
-    showSigns = false,
-    mailWaiting = true
+    showSigns = false
   let drag: Point | undefined,
     origin: Point | undefined,
     pinch = 0
@@ -65,6 +69,11 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
   let revealAt = 0
   sc.shop.setOpen(open)
 
+  function setSigns(visible: boolean) {
+    if (showSigns === visible) return
+    showSigns = visible
+    hooks.labels(visible)
+  }
   function label(className: string, html: string, go?: Place, title?: string) {
     const el = document.createElement(go ? 'button' : 'span')
     el.className = className
@@ -91,18 +100,29 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     }
   })
   function signsForRoom(id: string) {
-    return roomSpots(id).map((spot) => ({
+    return roomSpots(id, state).map((spot) => ({
       ...spot,
       el: label('place indoor', icon(spot.icon) + spot.name, spot.id, spot.name),
     }))
   }
-  const sparks = sc.items.map((item) => ({
-    ...item,
-    el: label('spark', '✦', item.id, finds.find((f) => f.id === item.id)!.name),
-  }))
-  const letter = label('letter', icon('star'), 'mail', 'New mail')
   const goal = label('goal', '')
   const pad = label('pad', '<i></i>')
+  let visitor: Wing | undefined
+  let visitorSign: HTMLElement | undefined
+  let unlocked = 0
+  function updateVisitor(rotate = false) {
+    const hosts = wings.filter((wing) => state.total >= wing.at)
+    if (!rotate && unlocked === hosts.length) return
+    const next = rotate && visitor && unlocked === hosts.length
+      ? hosts[(hosts.indexOf(visitor) + 1) % hosts.length]
+      : hosts.at(-1)
+    unlocked = hosts.length
+    if (visitor === next) return
+    visitor = next
+    sc.showVisitor(visitor)
+    visitorSign?.remove()
+    visitorSign = visitor ? label('place', icon('paw') + visitor.host, 'resident', visitor.host) : undefined
+  }
 
   function locate(el: HTMLElement, p: Point, y: number) {
     const { x, z } = sc.project(p, y)
@@ -112,14 +132,16 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     if (!sc.room) return pos
     return sc.room === 'bakery' ? stops.bakery : stops.inn
   }
-  function visit(id: string) {
+  const exitsOutside = () => sc.room === 'lobby' || sc.room === 'bakery'
+  function visit(id: string, at?: Point) {
     stop()
+    if (!id && sc.room) updateVisitor(true)
     hooks.notice('')
     if (!id && revealAt) revealAt = now + 0.08
     for (const sign of insideSigns) sign.el.remove()
     insideSigns = id ? signsForRoom(id) : []
-    showSigns = !!id
-    pos = id ? roomEntry : groundsPosition()
+    setSigns(!!id)
+    pos = at ?? (id ? roomEntry : groundsPosition())
     near = undefined
     sc.enter(id, state)
     sc.position(pos)
@@ -133,13 +155,16 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       canvas.animate([{ opacity: 0.46 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' })
   }
   function refresh() {
-    if (wings.some((w) => w.id === sc.room && w.at > state.total)) visit('lobby')
-    sc.player.dress(state.wearing)
+    const locked = wings.some((w) => w.id === sc.room && w.at > state.total)
+    if (locked || (sc.room === 'attic' && !fableSettled(state))) visit('lobby')
+    if (sc.room === 'lobby' && fableArrived(state) !== insideSigns.some((s) => s.id === 'fable')) {
+      for (const sign of insideSigns) sign.el.remove()
+      insideSigns = signsForRoom('lobby')
+    }
     sc.furnish(state)
     sc.gifts.restore(state.total)
-    sc.pip.root.visible = state.collected.length === finds.length
-    sc.pip.pages.visible = state.cocoa
-    for (const item of sparks) item.art.visible = !state.collected.includes(item.id)
+    sc.fable.root.visible = fableSettled(state)
+    if (!sc.room) updateVisitor()
     if (state.total < wings[0].at && open) {
       open = false
       revealAt = 0
@@ -153,18 +178,20 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
   refresh()
   function nearby() {
     let found: Place | undefined
-    if (sc.room) found = insideSigns.find((spot) => distance(spot.at, pos) < 1.08)?.id
-    else {
-      for (const item of sparks) if (item.art.visible && distance(item.at, pos) < 1.15) found = item.id
-      if (!found)
-        found = places.find((p) => distance(pos, stops[p]) < (p === 'dock' || p === 'picnic' ? 1.79 : 1.37))
-    }
+    if (sc.room && atExit(pos)) found = 'exit'
+    else if (sc.room) found = insideSigns.find((spot) => distance(spot.at, pos) < 1.08)?.id
+    else if (visitor && distance(pos, visitorBase) < 2) found = 'resident'
+    else found = interactiveStops.find((p) => distance(pos, stops[p]) < (p === 'picnic' ? 1.79 : 1.37))
     if (found !== near) {
       near = found
       hooks.near(near)
     }
   }
   function overlays() {
+    if (visitorSign) {
+      visitorSign.hidden = !!sc.room || !showSigns
+      if (!visitorSign.hidden) locate(visitorSign, visitorBase, 2.72)
+    }
     for (const { el, art } of signs) {
       el.hidden = !!sc.room || !showSigns
       if (!el.hidden) locate(el, art.center, art.height + 0.29)
@@ -178,12 +205,6 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
         el.style.transform =
           'translate(' + Math.round(x) + 'px,' + Math.round(p.z) + 'px) translate(-50%,-50%)'
       }
-    }
-    letter.hidden = !!sc.room || showSigns || !mailWaiting
-    if (!letter.hidden) locate(letter, mailbox, 2.3)
-    for (const item of sparks) {
-      item.el.hidden = !!sc.room || !item.art.visible
-      if (!item.el.hidden) locate(item.el, item.at, 1.25)
     }
     goal.hidden = !path.length
     if (path.length) {
@@ -204,18 +225,14 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     pointers.clear()
     drag = origin = undefined
   }
-  function zoom(value: number) {
-    if (sc.room) showSigns = false
-    sc.setZoom(value)
-  }
   function walk(place: Place) {
     stop()
-    showSigns = false
     const station = insideSigns.find((s) => s.id === place)
     if (station) path = [station.at]
     else {
       if (sc.room) visit('')
-      const at = place in stops ? stops[place as Stop] : finds.find((item) => item.id === place)?.at
+      setSigns(false)
+      const at = place === 'resident' && visitor ? visitorStop : stops[place as Stop]
       if (!at) return
       path = route(pos, at)
     }
@@ -228,32 +245,30 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       const spot = insideSigns.find((s) => Math.abs(s.prop.x - at.x) < s.width && at.z < 0.17)
       if (spot) walk(spot.id)
       else {
-        showSigns = false
-        path = [floor(at)]
+        path = [atExit(at) ? roomExit : floor(at)]
         destination = undefined
       }
       return
     }
-    if (sc.pip.root.visible && distance(p, sc.project(sc.pip.root.position, 1.37)) < 35) {
+    if (sc.fable.root.visible && distance(p, sc.project(sc.fable.root.position, 1.37)) < 35) {
       walk('picnic')
       return
     }
     const projected = sc.project(point(1, 0), 0).x - sc.project(point(0, 0), 0).x
-    for (const item of sparks)
-      if (item.art.visible && distance(p, sc.project(item.at, 0.45)) < Math.max(19, 0.78 * projected)) {
-        walk(item.id)
-        return
-      }
-    for (const place of ['mail', 'inn', 'bakery', 'picnic', 'dock'] as const) {
+    if (visitor && distance(p, sc.project(visitorBase, 1.25)) < Math.max(24, projected * 0.99)) {
+      walk('resident')
+      return
+    }
+    for (const place of places) {
       const { center, height, width } = stationArt[place]
       const v = sc.project(center, height)
-      const w = Math.max(place === 'mail' ? 15 : 0, width * projected)
+      const w = width * projected
       if (Math.hypot((p.x - v.x) / w, (p.z - v.z) / (w * (place === 'inn' ? 1.02 : 0.84))) < 1) {
         walk(place)
         return
       }
     }
-    showSigns = false
+    setSigns(false)
     path = route(pos, sc.pick(p.x, p.z))
     destination = undefined
   }
@@ -276,7 +291,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     pointers.set(e.pointerId, p)
     if (pointers.size === 2 && pinch) {
       const [a, b] = pointers.values()
-      zoom(distance(a, b) / pinch)
+      sc.setZoom(distance(a, b) / pinch)
     } else if (origin) {
       const d = distance(p, origin)
       if (d > 10 || drag) {
@@ -284,7 +299,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
         drag = point((p.x - origin.x) / factor, (p.z - origin.z) / factor)
         path = []
         destination = undefined
-        showSigns = false
+        if (!sc.room) setSigns(false)
       }
     }
   })
@@ -298,27 +313,41 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     (e) => {
       if (e.ctrlKey || e.metaKey) return
       e.preventDefault()
-      zoom(sc.zoom() * Math.exp(-e.deltaY * 0.0017))
+      sc.setZoom(sc.zoom() * Math.exp(-e.deltaY * 0.0017))
     },
     { passive: false },
   )
+  // Browsers treat movement keys and Escape as keyboard navigation, even
+  // when focus just returned to a button the player tapped.
+  window.addEventListener('pointerdown', () => document.body.classList.add('game-input'), true)
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') {
+      document.body.classList.remove('game-input')
+      return
+    }
     if (sheet.open || e.ctrlKey || e.metaKey || e.altKey) return
     const k = e.key.toLowerCase()
-    if (walkKeys.includes(k)) {
+    if (k.length === 1 && !hooks.shortcuts()) return
+    if (k === '?' || k === 'l') {
+      if (!e.repeat) hooks.menu(k === '?' ? 'help' : 'labels')
+    } else if (walkKeys.includes(k)) {
+      if (e.repeat) return
       keys.add(k)
       path = []
       destination = undefined
-      showSigns = false
+      if (!sc.room) setSigns(false)
       e.preventDefault()
     } else if (k === 'e' && near && !e.repeat) hooks.arrive(near)
     else if (k === 'escape') {
-      if (sc.room && !e.repeat) hooks.back()
-      else showSigns = false
+      if (e.repeat) return
+      if (sc.room) hooks.back()
+      else setSigns(false)
       stop()
-    } else if (k === '0') zoom(1)
-    else if (k === '+' || k === '=') zoom(sc.zoom() + 0.19)
-    else if (k === '-') zoom(sc.zoom() - 0.19)
+    } else if (k === '0') sc.setZoom(1)
+    else if (k === '+' || k === '=') sc.setZoom(sc.zoom() + 0.19)
+    else if (k === '-') sc.setZoom(sc.zoom() - 0.19)
+    else return
+    document.body.classList.add('game-input')
   })
   window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()))
   window.addEventListener('blur', stop)
@@ -399,8 +428,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       if (now > revealAt + 2.84) revealAt = 0
     }
     const focusBakery = showing && !reduced.matches
-    if (sc.room && showSigns) sc.frame(roomEntry, 1)
-    else sc.frame(focusBakery ? bakery : pos, 1 - Math.exp(-dt * (showing ? 4 : 6)), focusBakery)
+    sc.frame(focusBakery ? bakery : pos, 1 - Math.exp(-dt * (showing ? 4 : 6)), focusBakery)
     overlays()
     sc.render(now)
   }
@@ -410,10 +438,24 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     stop,
     refresh,
     visit,
+    exit: () => visit(exitsOutside() ? '' : 'lobby'),
+    location: () => ({ room: sc.room, at: pos, labels: showSigns, zoom: sc.zoom() }),
+    jump(room: string, at?: Point, labels = !!room, zoom = 1) {
+      revealAt = 0
+      open = state.total >= wings[0].at
+      sc.shop.setOpen(open)
+      visit(room, at)
+      refresh()
+      setSigns(labels)
+      sc.setZoom(zoom)
+      sc.frame(pos, 1)
+    },
     position: groundsPosition,
-    spotLabel: (place: Place) => insideSigns.find((s) => s.id === place)?.name ?? '',
-    mail: (show: boolean) => {
-      mailWaiting = show
+    resident: () => visitor,
+    spotLabel: (place: Place) => {
+      if (!sc.room && place === 'resident') return visitor?.host ?? ''
+      if (place === 'exit') return exitsOutside() ? 'Go outside' : 'Return to lobby'
+      return insideSigns.find((s) => s.id === place)?.name ?? ''
     },
     celebrate: () => {
       sc.player.celebrate()
@@ -423,9 +465,9 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     interact: () => {
       if (near) hooks.arrive(near)
     },
-    explore: () => {
-      showSigns = !showSigns
-      sc.setZoom(1)
+    toggleLabels: () => {
+      setSigns(!showSigns)
+      if (!sc.room) sc.setZoom(1)
       hooks.notice(showSigns && !sc.room ? 'Choose a place to walk there' : '')
     },
   }

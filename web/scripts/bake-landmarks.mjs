@@ -1,7 +1,7 @@
 // Run with Bun after changing landmark geometry. This tool stays out of the game bundle.
 import { writeFileSync } from 'node:fs'
 import { Box3, Vector3 } from 'three'
-import { makeBakery, makeInn, makeMailbox } from '../src/world/landmarks.ts'
+import { makeBakery, makeInn } from '../src/world/landmarks.ts'
 
 const output = {}
 const size = 768,
@@ -109,7 +109,6 @@ function bake(root, gateOnly = false) {
 }
 
 bake(makeInn())
-bake(makeMailbox())
 for (const open of [true, false]) {
   const market = makeBakery()
   market.setOpen(open)

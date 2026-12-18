@@ -2,61 +2,55 @@
   {
     "id": "bakery",
     "name": "Strawberry Bakery",
-    "from": "Strawberry Meadow",
     "at": 5,
     "host": "Maple",
     "hat": "Baker’s hat",
-    "line": "I saved you the first strawberry bun. Pip paid for his with a poem.",
+    "greeting": "I made a batch of strawberry buns. One came out shaped like a paw! I saved that one for you.",
     "gift": "Maple opens a bakery across the bridge."
   },
   {
     "id": "baths",
     "name": "Seashell Baths",
-    "from": "Seashell Bay",
     "at": 8,
     "host": "Pearl",
     "hat": "Sailor cap",
-    "line": "Listen to the shell by the water. Even up here, you can hear the tide.",
+    "greeting": "Rest your paws a moment. Breathe in as the tide comes in… and out as it goes.",
     "gift": "Pearl lanterns now mark the pier."
   },
   {
     "id": "hollow",
     "name": "Mushroom Cellar",
-    "from": "Mushroom Hollow",
     "at": 11,
     "host": "Moss",
     "hat": "Toadstool cap",
-    "line": "The little lanterns grow back every evening. My recipe book calls them moon buttons.",
+    "greeting": "Oh! I didn’t hear you. See that tiny mushroom? It’s grown a whole spot since yesterday.",
     "gift": "Mushroom lamps line the path to the sea."
   },
   {
     "id": "tea",
     "name": "Blossom Tea Room",
-    "from": "Blossom Village",
     "at": 14,
     "host": "Mallow",
     "hat": "Petal crown",
-    "line": "Two cups, just in case. Your seat under the cherry tree is always free.",
+    "greeting": "A blossom fell right into my teacup this morning. I took it as a sign to set out a second cup.",
     "gift": "Pink blossoms now trail along the bridge."
   },
   {
     "id": "snow",
     "name": "Sugarplum Lodge",
-    "from": "Sugarplum Peaks",
     "at": 17,
     "host": "Fig",
     "hat": "Snowman hat",
-    "line": "I took a portrait of the snowman by the fire. Best to hang it somewhere cool.",
+    "greeting": "I know a shortcut up the mountain. First we take a little nap. That’s the most important part.",
     "gift": "Fig built a snowman beside the bakery."
   },
   {
     "id": "moon",
     "name": "Moonmilk Observatory",
-    "from": "Moonmilk Isle",
     "at": 20,
-    "host": "Pip",
+    "host": "Nova",
     "hat": "Star crown",
-    "line": "See those two lights? My sister named one for the firefly and the other for you.",
-    "gift": "Pip left a telescope above the beach."
+    "greeting": "See those three stars in a row? I think they’re whiskers. Now I just have to find the rest of the cat.",
+    "gift": "Nova left a telescope above the beach."
   }
 ]

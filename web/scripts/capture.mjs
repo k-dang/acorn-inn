@@ -33,7 +33,7 @@ try {
     })
     console.log(id)
   }
-  async function load(total, wearing, lamp, cocoa) {
+  async function load(total, wearing, lamp) {
     const save = {
       tasks: [
         { title: 'Water the plants', daily: true },
@@ -42,11 +42,8 @@ try {
       total,
       wearing,
       lamp,
-      cocoa,
       owned: wings.filter((wing) => wing.at <= total).map((wing) => wing.id),
       sound: false,
-      collected: ['flower', 'mushroom', 'shell', 'berry'],
-      mailRead: 0,
     }
     await page.evaluate((s) => localStorage.setItem('acorn-inn/grounds-v1', JSON.stringify(s)), save)
     await page.reload()
@@ -57,7 +54,7 @@ try {
     await act('map')
     await choose('rooms')
     await choose('visit:' + id)
-    await act('explore')
+    await act('labels')
     await page.locator('#markers .indoor:visible').first().waitFor({ state: 'hidden' })
     await capture(name)
   }
@@ -65,32 +62,25 @@ try {
   await page.goto(new URL('../../dist/Little-Acorn-Inn.html', import.meta.url).href)
   await ready()
   await capture('phone')
-  await load(5, 'bakery', 'rose', true)
+  await load(5, 'bakery', 'rose')
   await capture('grounds')
   for (const panel of ['quests', 'map']) {
     await act(panel)
     await capture(panel)
     await choose('close')
   }
-  await act('mail')
-  await choose('post')
-  await page.fill('[name=request]', 'Take a tea break')
-  await page.fill('[name=note]', 'Meet me on the porch. I saved you the last strawberry bun.')
-  await page.locator('[name=note]').blur()
-  await capture('post')
 
   await page.setViewportSize({ width: 900, height: 630 })
-  await load(2, '', '', false)
+  await load(2, '', 'gold')
   await room('lobby')
-  await room('attic', 'off')
   for (const lamp of ['gold', 'rose']) {
-    await load(2, '', lamp, false)
+    await load(2, '', lamp)
     await room('attic', lamp === 'rose' ? 'berry' : 'gold')
   }
-  await load(2, '', 'rose', true)
+  await load(2, '', 'rose')
   await room('attic')
   for (const { id } of wings) {
-    await load(20, id, 'rose', true)
+    await load(20, id, 'rose')
     await room(id)
   }
   await page.reload()

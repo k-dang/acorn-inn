@@ -20,7 +20,7 @@ const paw = `
 
 const drawings = new Map(
   Object.entries({
-    explore: `
+    labels: `
     <g transform="rotate(13 48 51)">
       <rect x="39" y="3" width="18" height="17" rx="6" fill="url(#brass)"/>
       <rect x="45" y="9" width="6" height="11" rx="2" fill="#fff2ce" stroke-width="2"/>
@@ -81,12 +81,6 @@ const drawings = new Map(
     <path d="M72 6C55 5 50 24 59 34L70 47Q72 50 75 46L87 28Q95 9 72 6Z" fill="url(#red)"/>
     <circle cx="72" cy="22" r="7" stroke="none" fill="#fff9ea"/>
     <path d="M59 19Q62 9 74 10" stroke="#ffdfb3" stroke-width="2"/>`,
-    mail: `
-    <g stroke="#7c4217" stroke-width="5.5">
-      <rect x="5" y="17" width="86" height="62" rx="9" fill="url(#paper)"/>
-      <path d="M9 75 36 49M87 75 60 49" stroke="#cd914e" stroke-width="4.5"/>
-      <path d="M8 23 42 52Q48 57 54 52L88 23"/>
-    </g>`,
     acorn: `
     <g transform="rotate(-22 48 48)">
       <path d="M46 29Q47 16 37 12Q31 7 39 4Q52 2 56 27Z" fill="url(#leather)"/>
@@ -98,6 +92,15 @@ const drawings = new Map(
       <path d="M28 29Q34 25 45 25" stroke="#ffc572"/>
     </g>`,
     paw: `<g stroke="none" fill="url(#brown)">${paw}</g>`,
+    zoom: `
+    <path d="M54 63 77 89Q89 92 90 77L64 54Z" fill="url(#leather)"/>
+    <circle cx="38" cy="38" r="32" fill="url(#brass)"/>
+    <circle cx="38" cy="38" r="25" fill="url(#aqua)"/>
+    <path d="M19 34Q22 21 35 19" stroke="#fffefa" stroke-width="5"/>
+    <path d="M27 39H51M39 27V51" stroke-width="6"/> `,
+    back: `
+    <path d="M39 14 6 45 39 76V59Q71 55 86 82Q88 35 39 32Z" fill="url(#leaf)" stroke-width="4"/>
+    <path d="M18 44 33 30" stroke="#fff9bc" stroke-width="5"/>`,
     check: '<path d="M15 48 39 72 81 26" stroke="currentColor" stroke-width="16"/>',
     close: '<path d="M25 25 71 71M25 71 71 25" stroke="currentColor" stroke-width="12"/>',
     plus: '<path d="M16 48H80M48 16V80" stroke="currentColor" stroke-width="12"/>',
@@ -132,14 +135,6 @@ const drawings = new Map(
     <path fill="url(#rose)" d="M31 81Q22 86 20 76L24 69C-2 52 1 35 14 31Q15 17 29 17Q45 0 61 15Q78 13 80 28C101 38 89 59 71 68Q82 82 65 81Q49 91 31 81Z"/>
     <path d="M15 33Q19 47 31 62M30 20Q32 39 40 59M60 18Q60 37 54 59M79 30Q74 48 63 60M25 70Q46 80 71 69" stroke="#e38274"/>
     <path d="M32 21Q41 10 49 15" stroke="#fff9da" stroke-width="4"/>`,
-    flower: `
-    <path fill="url(#paper)" d="M31 31C29-3 66-3 64 31C90 8 106 48 74 52C105 68 69 97 59 68C58 99 24 98 32 66C4 88-7 48 22 48C-7 30 23 8 31 31Z"/>
-    <circle cx="48" cy="48" r="17" fill="url(#gold)" stroke="#a45810"/>
-    <path d="M39 43Q42 38 49 38" stroke="#ffffb7" stroke-width="4"/>`,
-    mushroom: `
-    <path d="M33 48Q30 62 26 74C23 95 73 95 69 74L61 48Z" fill="url(#paper)"/>
-    <path d="M6 45C16-1 75-7 90 45Q96 66 48 62Q0 66 6 45Z" fill="url(#red)"/>
-    <g fill="#fff2cd" stroke="none"><ellipse cx="26" cy="34" rx="7" ry="10" transform="rotate(32 26 34)"/><ellipse cx="49" cy="22" rx="9" ry="6"/><circle cx="65" cy="44" r="7"/><circle cx="37" cy="49" r="5"/></g>`,
   }),
 )
 

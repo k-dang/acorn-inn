@@ -1,18 +1,19 @@
 import wings from '../../data/wings.json'
-import { finds, type Find } from '../world/layout'
+import sets from '../../data/outfits.json'
 
 export { wings }
 export type Wing = (typeof wings)[number]
-export type Task = { title: string; daily: boolean; done?: string; note?: string }
+export type Outfit = { id: string; name: string; at: number; host?: string }
+export const souvenirs = wings.map(({ id, hat, at, host }) => ({ id, name: hat, at, host }))
+export { sets }
+export const wardrobe: Outfit[] = [...sets, ...souvenirs]
+export type Task = { title: string; daily: boolean; done?: string }
 export type Save = {
   tasks: Task[]
   total: number
   owned: string[]
   wearing: string
-  lamp: '' | 'gold' | 'rose'
-  cocoa: boolean
-  collected: Find[]
-  mailRead: number
+  lamp: 'gold' | 'rose'
   sound: boolean
 }
 export const saveKey = 'acorn-inn/grounds-v1'
@@ -21,10 +22,7 @@ export const startingGame = (): Save => ({
   total: 0,
   owned: [],
   wearing: '',
-  lamp: '',
-  cocoa: false,
-  collected: [],
-  mailRead: -1,
+  lamp: 'gold',
   sound: false,
 })
 export function today() {
@@ -36,10 +34,15 @@ export function pending(tasks: Task[]) {
   return tasks.filter((t) => t.done !== date)
 }
 export function acorns(s: Save) {
-  return s.total - Number(Boolean(s.lamp)) - Number(s.cocoa) - s.owned.length * 2
+  return s.total - s.owned.length * 2
 }
-export const nextWing = (s: Save) => wings.find((w) => s.total < w.at)
-export const level = (s: Save) => 1 + Number(s.total >= 2) + wings.filter((w) => s.total >= w.at).length
+const arrival = { at: 1, name: 'Fable arrives' }
+const attic = { at: 2, name: 'Fable’s attic and story' }
+const milestones = [arrival, attic, ...wings]
+export const fableArrived = (s: Save) => s.total >= arrival.at
+export const fableSettled = (s: Save) => s.total >= attic.at
+export const nextMilestone = (s: Save) => milestones.find((m) => s.total < m.at)
+export const level = (s: Save) => 1 + Number(fableSettled(s)) + wings.filter((w) => s.total >= w.at).length
 export function complete(s: Save, t: Task) {
   const i = s.tasks.indexOf(t)
   if (i < 0 || t.done === today()) return false
@@ -48,7 +51,7 @@ export function complete(s: Save, t: Task) {
   s.total++
   return true
 }
-export function dress(s: Save, w: Wing) {
+export function dress(s: Save, w: Outfit) {
   if (s.total < w.at) return false
   if (!s.owned.includes(w.id)) {
     if (acorns(s) < 2) return false
@@ -63,11 +66,8 @@ export function validSave(data: unknown): data is Save {
   return (
     Number.isSafeInteger(s.total) &&
     s.total >= 0 &&
-    Number.isSafeInteger(s.mailRead) &&
     typeof s.sound === 'boolean' &&
-    typeof s.cocoa === 'boolean' &&
-    ['', 'gold', 'rose'].includes(s.lamp) &&
-    (!s.cocoa || !!s.lamp) &&
+    (s.lamp === 'gold' || s.lamp === 'rose') &&
     Array.isArray(s.tasks) &&
     s.tasks.every(
       (t) =>
@@ -75,26 +75,27 @@ export function validSave(data: unknown): data is Save {
         typeof t.title === 'string' &&
         t.title.trim().length &&
         t.title.length <= 80 &&
-        (t.note === undefined || (typeof t.note === 'string' && t.note.length <= 240)) &&
         typeof t.daily === 'boolean' &&
         (t.done === undefined || typeof t.done === 'string'),
     ) &&
     Array.isArray(s.owned) &&
     new Set(s.owned).size === s.owned.length &&
-    s.owned.every((id) => wings.some((w) => w.id === id && s.total >= w.at)) &&
+    s.owned.every((id) => wardrobe.some((w) => w.id === id && s.total >= w.at)) &&
     (s.wearing === '' || s.owned.includes(s.wearing)) &&
-    acorns(s) >= 0 &&
-    Array.isArray(s.collected) &&
-    s.collected.every((id) => finds.some((f) => f.id === id)) &&
-    new Set(s.collected).size === s.collected.length
+    acorns(s) >= 0
   )
+}
+export function parseSave(data: unknown): Save | undefined {
+  if (!validSave(data)) return
+  const { tasks, total, owned, wearing, lamp, sound } = data
+  return { tasks, total, owned, wearing, lamp, sound }
 }
 export function readGame() {
   try {
     const raw = localStorage.getItem(saveKey)
     if (raw === null) return { state: startingGame(), invalid: false }
-    const saved = JSON.parse(raw)
-    if (validSave(saved)) return { state: saved, invalid: false }
+    const saved = parseSave(JSON.parse(raw))
+    if (saved) return { state: saved, invalid: false }
   } catch (e) {
     if (!(e instanceof SyntaxError)) return { state: startingGame(), invalid: false }
   }

@@ -3,7 +3,7 @@ import { Shade } from './terrain'
 import { bridge, dock, ground, river, halfWidth, randomSequence, coast, edge } from './layout'
 import { flower } from './garden'
 
-export function shell(b: Shapes, x: number, y: number, z: number, s: number) {
+function shell(b: Shapes, x: number, y: number, z: number, s: number) {
   for (let j = -3; j <= 3; j++) {
     const a = 0.243 * j
     b.add(
@@ -127,6 +127,7 @@ export function riverbank(shades: Shade[]) {
     shades.push([i, z, s * 1.54, s * 1.42, 0.33])
   }
   for (const x of [-12, -7, -3, 1.19, 5.54, 14.1]) shell(hard, x, 0, coast(x) - 1.29, 0.79)
+  shell(hard, dock.x - 1.91, 0.04, dock.z - 1.48, 1.27)
   const boat = rowboat()
   return {
     pieces: [hard.build(), soft.build(false), boat],

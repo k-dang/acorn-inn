@@ -1,6 +1,7 @@
 {
   "name": "acorn-inn",
   "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.26",
     "three": "^0.177.0"
   },
   "devDependencies": {

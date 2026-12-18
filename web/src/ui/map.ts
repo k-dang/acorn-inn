@@ -5,7 +5,6 @@ import {
   inn,
   bakery,
   picnic,
-  mailbox,
   dock,
   bridge,
   names,
@@ -157,13 +156,6 @@ const landmarks = {
     <path d="M6 26Q13 8 40 7Q66 7 74 26Q66 34 57 28Q51 34 40 28Q30 34 23 28Q13 33 6 26Z" fill="#ed6950"/>
     <path d="M14 17Q22 4 40 6Q58 4 66 17Q55 24 49 17Q40 23 32 17Q23 23 14 17Z" fill="#ff8870"/>
     <path d="M40 4Q30-2 23 6Q30 13 40 9Q51 14 57 6Q50-1 40 4Z" fill="#99c650"/>`,
-  mail: `
-    <path d="M35 54V32H44V54" fill="#dfa35a"/>
-    <path d="M12 39V23Q12 8 26 8H53Q67 8 67 23V39Z" fill="#ee664a"/>
-    <path d="M12 39V23Q12 8 26 8T40 23V39Z" fill="#ff9070"/>
-    <path d="M20 24H32M51 24V3H65V11H51" stroke-width="3" fill="#ffd45b"/>
-    <path d="M35 47V29H62V47Z" fill="#fff8d9"/>
-    <path d="M35 29L48 40 62 29" fill="none"/>`,
   picnic: `
     <path d="M5 45 16 21 68 28 74 55Z" fill="#fff1ce"/>
     <path d="M23 25 17 45M40 27 38 47M56 30 58 50M13 32 67 39M10 41 69 48" stroke="#ff9987" stroke-width="5" opacity=".9" fill="none"/>
@@ -203,7 +195,6 @@ function stall(open: boolean) {
 
 const stops: [Stop, Point, string, number, number][] = [
   ['inn', inn, 'Inn', -27, -2],
-  ['mail', mailbox, 'Mail', 7, 14],
   ['bakery', bakery, 'Bakery', 10, -1],
   ['picnic', picnic, 'Picnic', 15, -1],
   ['dock', dock, 'Pier', 8, 3],

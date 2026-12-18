@@ -1,0 +1,96 @@
+#hud .dev-menu {
+  position: absolute;
+  z-index: 3;
+  left: var(--side-gap);
+  top: calc(var(--top-gap) + var(--header-size) + 12px);
+  max-width: calc(100% - 2 * var(--side-gap));
+  font-size: 14px;
+}
+#hud .dev-menu > .biscuit {
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  pointer-events: auto;
+}
+#hud .dev-menu > button {
+  gap: 5px;
+  padding: 7px 12px;
+}
+#hud .dev-menu div button {
+  width: 40px;
+  height: 46px;
+  font-size: 25px;
+  color: var(--leaf);
+  border-radius: 50%;
+}
+#hud .dev-menu div button:focus-visible {
+  outline-offset: -5px;
+}
+#hud .dev-menu img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  margin-right: 6px;
+}
+#hud .dev-menu .dev-picker {
+  display: flex;
+  align-items: center;
+  width: min(207px, 100vw - 148px);
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.15;
+  border-radius: 12px;
+  color: var(--ink);
+}
+#hud .dev-picker img {
+  border-radius: 10px;
+}
+#hud .dev-picker:focus-visible {
+  outline-offset: 0;
+}
+#sheet .dev-tabs {
+  display: flex;
+  margin-top: 12px;
+  background: #f6dfb9;
+  border-radius: 14px;
+  padding: 3px;
+}
+#sheet .dev-tabs button {
+  flex: 1 0 auto;
+  font-size: clamp(12px, 3.4vw, 15px);
+  border-radius: 11px;
+  min-height: 39px;
+}
+#sheet .dev-tabs [aria-pressed=true] {
+  color: var(--leaf);
+  background: #fffaf0;
+  box-shadow: 0 2px 3px #85491940;
+}
+#sheet[data-panel=dev] .grid img {
+  height: 80px;
+  border-radius: 10px;
+}
+#sheet[data-panel=dev] .grid {
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+}
+#sheet[data-panel=dev] .grid strong {
+  font-size: 14px;
+}
+#hud .dev-menu small {
+  display: block;
+  color: var(--rust);
+}
+#hud .dev-menu .icon-close {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 1200px) {
+  #hud:has(.dev-menu [role='group']:not([hidden])) .hud-notice {
+    margin-top: 54px;
+  }
+}
+@media (max-width: 790px) {
+  #hud .hud-notice {
+    margin-top: 42px;
+  }
+}

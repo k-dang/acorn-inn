@@ -1,9 +1,8 @@
 import * as T from 'three'
 import { Shapes } from './shapes'
 import { Shade } from './terrain'
-import { picnic, finds, ground } from './layout'
-import { strawberry, flower, mushroom } from './garden'
-import { shell } from './river'
+import { picnic } from './layout'
+import { strawberry } from './garden'
 
 export function blanket(shades: Shade[]) {
   const b = new Shapes()
@@ -41,24 +40,6 @@ export function blanket(shades: Shade[]) {
   group.rotation.y = -0.29
   return group
 }
-export function collectibles(shades: Shade[]) {
-  return finds.map(({ at, id }) => {
-    const b = new Shapes()
-    if (id === 'berry') strawberry(b, 0, 0.332, 0, 0.329)
-    if (id === 'mushroom') mushroom(b, 0, 0, 0, 1.04)
-    if (id === 'flower') {
-      b.add('stem', '#73a629', 0, 0.36, 0, 0.038, 0.72, 0.038)
-      b.add('leaf', '#92be4a', -0.15, 0.26, 0, 0.21, 0.09, 0.116, 0, 0, -0.46)
-      flower(b, 0, 0.683, 0, 0.4, '#ffcf31', '#ff8921', 1.06)
-    }
-    if (id === 'shell') shell(b, 0, 0, 0.31, 1.36)
-    shades.push([at.x, at.z, 0.59, 0.55, 0.27])
-    const art = b.build()
-    art.position.set(at.x, ground(at.x, at.z), at.z)
-    return { at, id, art }
-  })
-}
-
 export function softShadow() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 96

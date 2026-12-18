@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { flower, strawberry, mushroom } from './garden'
 import { fireplace, lantern, lightFixtures as light } from './interior'
-import { randomSequence } from './layout'
+import { point, randomSequence } from './layout'
+import { makeResident } from '../characters/residents'
 import { Shapes } from './shapes'
 
 const { sin, cos, PI } = Math
@@ -586,12 +587,17 @@ function observatory(s: Shapes, lit: Shapes) {
   return group
 }
 
+export function residentPosition(id: string) {
+  // Fig stands opposite the snowman. Leave room behind the cats for stools and planters.
+  return point(id === 'snow' ? -1.9 : 1.9, id === 'bakery' || id === 'moon' ? -0.66 : -0.28)
+}
+
 export function makeSuite(id: string) {
   const s = new Shapes(),
     lit = new Shapes(),
     root = new T.Group()
   let update = (_seconds: number) => {}
-  let setLamp = (_lamp: string, _cocoa: boolean) => {}
+  let setLamp = (_lamp: string) => {}
 
   if (id === 'attic') {
     attic(s, lit)
@@ -608,12 +614,10 @@ export function makeSuite(id: string) {
     wings.add('fruit', '#ffff69', 0, 0, 0, 0.066, 0.093, 0.071)
     const firefly = light(wings)
     root.add(gold, berry, cocoa, firefly)
-    setLamp = (lamp, served) => {
-      gold.visible = lamp === 'gold'
+    setLamp = (lamp) => {
+      gold.visible = lamp !== 'rose'
       berry.visible = lamp === 'rose'
-      cocoa.visible = firefly.visible = served
     }
-    setLamp('', false)
     update = (t) =>
       firefly.position.set(
         -0.142 + 0.205 * cos(t * 1.668),
@@ -660,5 +664,19 @@ export function makeSuite(id: string) {
     update = (t) => (scope.rotation.z = 0.433 + 0.066 * sin(0.873 * t))
   }
   root.add(s.build(), light(lit))
-  return { root, update, setLamp }
+  const resident = id === 'attic' ? undefined : makeResident(id)
+  if (resident) {
+    const { x, z } = residentPosition(id)
+    resident.root.position.set(x, 0.012, z)
+    resident.root.rotation.y = -Math.sign(x) * 0.35
+    root.add(resident.root)
+  }
+  return {
+    root,
+    setLamp,
+    update(t: number) {
+      update(t)
+      resident?.update(t)
+    },
+  }
 }

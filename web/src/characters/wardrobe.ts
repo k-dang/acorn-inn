@@ -7,10 +7,8 @@ const cream = '#fff3db',
   coral = '#e7493a',
   ink = '#2d426c'
 
-// Bake each miniature into one colored mesh. Only the equipped piece lives
-// in the scene; the head gives it its rotation and the player's coat material.
-export function headwear(id: string, material: T.Material) {
-  if (!id) return
+// Merge pieces that move together into one vertex-colored mesh.
+function miniature(material: T.Material) {
   const pieces: T.BufferGeometry[] = []
   function paint(g: T.BufferGeometry, color: string) {
     g.deleteAttribute('uv')
@@ -61,7 +59,61 @@ export function headwear(id: string, material: T.Material) {
     paint(g, '#ffe383').translate(0, y, z)
   }
 
-  if (id === 'bakery') {
+  function build() {
+    const mesh = new T.Mesh(mergeGeometries(pieces), material)
+    mesh.castShadow = mesh.receiveShadow = true
+    return mesh
+  }
+  return { paint, spin, oval, piping, star, build }
+}
+
+const plum = '#593b91', pink = '#f490a8', cocoa = '#512f29', leaf = '#237969'
+
+export function headwear(id: string, material: T.Material) {
+  if (!id) return
+  const { paint, spin, oval, piping, star, build } = miniature(material)
+  if (id === 'rain') {
+    spin('#ffca2e', [[0, -0.04], [0.74, -0.05], [0.73, 0], [0.46, 0.13], [0.41, 0.37], [0.34, 0.43], [0, 0.45]])
+    piping('#f29523', 0.733, -0.025, 0.028)
+    piping(leaf, 0.454, 0.16, 0.036)
+    oval(cream, 0, 0.19, 0.465, 0.089, 0.089, 0.032)
+    oval(leaf, 0, 0.19, 0.494, 0.047, 0.05, 0.016)
+  } else if (id === 'artist') {
+    spin('#962039', [[0, 0], [0.425, 0], [0.429, 0.12], [0.37, 0.19], [0, 0.19]])
+    paint(new T.SphereGeometry(1, 32, 16), '#d83349')
+      .scale(0.616, 0.23, 0.53).rotateZ(0.17).translate(-0.097, 0.164, 0)
+    oval('#9f243a', -0.14, 0.396, 0, 0.055, 0.085, 0.055)
+  } else if (id === 'bee') {
+    oval(honey, 0, 0.032, 0, 0.492, 0.181, 0.39)
+    for (const side of [-1, 1]) {
+      paint(new T.CylinderGeometry(0.025, 0.036, 0.53, 10), cocoa)
+        .rotateZ(-side * 0.38).translate(side * 0.245, 0.33, 0)
+      oval(cocoa, side * 0.345, 0.58, 0, 0.114)
+      oval('#ffe67e', side * 0.345, 0.609, 0.082, 0.055)
+    }
+  } else if (id === 'reader') {
+    for (const side of [-1, 1]) {
+      paint(new T.TorusGeometry(0.256, 0.031, 10, 36), cocoa)
+        .rotateY(0.32 * side).translate(side * 0.35 + 0.02, 0.173, 0.821)
+      oval(honey, side * 0.155 + 0.02, 0.289, 0.91, 0.034)
+    }
+    oval(cocoa, 0.02, 0.215, 0.907, 0.127, 0.035, 0.036)
+  } else if (id === 'bunny') {
+    oval(pink, 0, 0.021, 0, 0.52, 0.138, 0.375)
+    for (const side of [-1, 1]) {
+      for (const inside of [false, true]) {
+        paint(new T.SphereGeometry(1, 18, 16), inside ? pink : cream)
+          .scale(inside ? 0.094 : 0.167, inside ? 0.34 : 0.466, inside ? 0.06 : 0.13)
+          .rotateZ(-0.23 * side).translate(0.267 * side, 0.446, inside ? 0.091 : 0)
+      }
+    }
+  } else if (id === 'wizard') {
+    spin(plum, [[0, 0], [0.708, -0.017], [0.678, 0.045], [0.423, 0.111], [0.32, 0.41], [0.04, 0.925], [0, 0.93]])
+    piping('#d3923d', 0.692, 0.008, 0.023)
+    piping('#9280e9', 0.409, 0.157, 0.067)
+    star(0.117, 0.201, 0.472)
+    oval('#ffcf55', 0, 0.923, 0, 0.084)
+  } else if (id === 'bakery') {
     spin(cream, [
       [0, -0.065],
       [0.34, -0.065],
@@ -204,10 +256,54 @@ export function headwear(id: string, material: T.Material) {
     }
     star(0.128, 0.225, 0.467)
   } else return
-  const hat = new T.Mesh(mergeGeometries(pieces), material)
+  const hat = build()
   hat.name = id
-  hat.castShadow = hat.receiveShadow = true
+  if (id === 'reader') return hat
   hat.position.set(0, 0.641, 0.093)
   hat.rotation.x = 0.092
   return hat
+}
+
+const coats: Record<string, string> = {
+  rain: '#ffca2e', artist: ink, bee: honey, reader: leaf, bunny: pink, wizard: plum,
+}
+
+export function costume(id: string, material: T.Material) {
+  const color = coats[id]
+  if (!color) return
+  const { paint, spin, oval, piping, star, build } = miniature(material)
+  const hem = id === 'wizard' ? 0.74 : 0.565
+  spin(color, [[0, 0.443], [hem - 0.038, 0.443], [hem, 0.485], [0.559, 0.93], [0.49, 1.27], [0.33, 1.43], [0, 1.43]])
+    .scale(1, 1, 0.925)
+  piping(id === 'wizard' ? honey : cream, hem - 0.012, 0.484, 0.025)
+  if (id === 'bee') {
+    for (const y of [0.619, 0.927, 1.202])
+      paint(new T.CylinderGeometry(y > 1 ? 0.504 : 0.567, y > 1 ? 0.542 : 0.574, 0.145, 32), cocoa)
+        .scale(1, 1, 0.93).translate(0, y, 0)
+    for (const side of [-1, 1]) {
+      paint(new T.SphereGeometry(1, 20, 12), '#abeaf4')
+        .scale(0.25, 0.585, 0.105).rotateZ(-side * 0.98).translate(side * 0.68, 1.07, -0.37)
+      oval('#d9fbff', side * 0.73, 0.908, -0.345, 0.316, 0.182, 0.09)
+    }
+  } else if (id === 'artist') {
+    oval(cream, 0, 0.85, 0.416, 0.432, 0.411, 0.15)
+    const paints = [coral, honey, leaf, '#539dd9']
+    paints.forEach((tint, i) => {
+      oval(tint, -0.22 + i * 0.144, 0.75 + (i % 2) * 0.17, 0.548, 0.058, 0.079, 0.029)
+    })
+  } else if (id === 'wizard') {
+    piping('#9280e9', 0.495, 1.253, 0.082)
+    star(0.124, 1.16, 0.565)
+    star(0.074, 0.734, 0.619)
+  } else {
+    piping(id === 'rain' ? leaf : cream, 0.49, 1.26, 0.08)
+    for (const side of [-1, 1]) {
+      if (id === 'reader') oval(coral, side * 0.115, 1.219, 0.548, 0.13, 0.098, 0.065)
+      if (id === 'rain') oval('#ef8527', side * 0.275, 0.72, 0.453, 0.127, 0.129, 0.061)
+    }
+    if (id === 'reader') oval('#9d2c38', 0, 1.219, 0.608, 0.07)
+    for (const y of [0.662, 0.84, 1.018]) oval(id === 'rain' ? cocoa : cream, 0, y, 0.519, 0.044)
+    if (id === 'bunny') oval(cream, -0.18, 0.673, -0.545, 0.192)
+  }
+  return build()
 }

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { headwear } from './headwear'
+import { costume, headwear } from './wardrobe'
 
 const { sin, cos, max, min, atan2, PI } = Math
 const { damp, smoothstep } = T.MathUtils
@@ -75,7 +75,7 @@ export async function makeKeeper(url: string) {
     part.castShadow = part.receiveShadow = true
     part.material = part.name === 'Eyes' ? eyes : coat
   }
-  const { Head, Eyes, Body, PawL, PawR, FieldBag, Tail } = parts
+  const { Head, Eyes, Body, PawL, PawR, FieldBag, Outfit, Tail } = parts
   const feet = rigFeet(Body)
   const expression = rigEyes(Eyes, Head)
   const neck = Head.position.y,
@@ -84,6 +84,7 @@ export async function makeKeeper(url: string) {
   cat.scale.setScalar(scale)
 
   let hat: T.Mesh | undefined
+  let clothing: T.Mesh | undefined
   function dress(id: string) {
     if (id === (hat?.name ?? '')) return
     if (hat) {
@@ -92,6 +93,13 @@ export async function makeKeeper(url: string) {
     }
     hat = headwear(id, coat)
     if (hat) Head.add(hat)
+    if (clothing) {
+      cat.remove(clothing)
+      clothing.geometry.dispose()
+    }
+    clothing = costume(id, coat)
+    Outfit.visible = FieldBag.visible = !clothing
+    if (clothing) cat.add(clothing)
   }
 
   let phase = 0,
