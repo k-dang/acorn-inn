@@ -1,0 +1,108 @@
+.grounds-map {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 390 / 320;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #b68345;
+  box-shadow: 0 2px 0 #fff9e4;
+  isolation: isolate;
+}
+.grounds-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.grounds-map::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  border-radius: inherit;
+  border: 3px solid #fffcda96;
+  box-shadow: inset 0 1px 5px #83561466;
+  pointer-events: none;
+}
+#sheet .grounds-map [data-go] {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  translate: -50% -50%;
+  width: max(42px, 17%);
+  min-height: 42px;
+  border-radius: 10px;
+  filter: drop-shadow(0 2px 1px #68361755);
+}
+#sheet .grounds-map [data-go] svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+#sheet .grounds-map [data-go] span {
+  background: linear-gradient(#fff9df, #ffebbe);
+  border-radius: 12px;
+  border: 1px solid #9f672f;
+  margin-top: -2px;
+  padding: 1px 6px;
+  font-size: 12px;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  font-weight: 950;
+  pointer-events: none;
+}
+#sheet .grounds-map [data-go]:hover,
+#sheet .grounds-map [data-go]:focus-visible {
+  z-index: 1;
+  scale: 1.08;
+}
+@container (width < 270px) {
+  #sheet .grounds-map [data-go] span {
+    font-size: 11px;
+    padding: 1px 4px;
+  }
+  #sheet .grounds-map [data-go] svg {
+    width: 85%;
+  }
+}
+@container (width < 245px) {
+  #sheet .grounds-map [data-go='inn'] {
+    margin-left: -9px;
+  }
+  #sheet .grounds-map [data-go='dock'] {
+    margin-top: -2px;
+  }
+}
+@media (orientation: landscape) and (max-height: 470px) {
+  .grounds-map {
+    max-width: max(250px, 100dvh - 142px);
+    margin-inline: auto;
+  }
+}
+@media (orientation: landscape) and (max-height: 470px) and (min-width: 562px) {
+  #sheet[open][data-panel='map'] {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 18px;
+    padding: 20px;
+  }
+  #sheet[data-panel='map'] .grounds-map {
+    grid-area: 1 / 1 / 4 / 2;
+    align-self: center;
+    max-width: max(248px, 100dvh - 68px);
+  }
+  #sheet[data-panel='map'] .row {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    margin-top: 0;
+  }
+  #sheet[data-panel='map'] .row > * {
+    flex: none;
+  }
+}

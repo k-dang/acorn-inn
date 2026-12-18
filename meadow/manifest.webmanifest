@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "The Little Acorn Inn",
+  "short_name": "Acorn Inn",
+  "description": "Run a woodland hotel with the tasks from your own day.",
+  "lang": "en",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff7ce",
+  "theme_color": "#446742",
+  "icons": [
+    {"src":"keeper-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"keeper-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"keeper-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
