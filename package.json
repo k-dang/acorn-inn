@@ -14,7 +14,9 @@
     "build": "bun web/scripts/build.mjs",
     "check": "bun --bun tsc -p web",
     "test:e2e": "bun run build && bun web/tests/check.mjs",
-    "build:canvas": "bun run build && bun design/canvas/build.mjs",
-    "test:canvas": "bun run build:canvas && bun design/canvas/check.mjs"
+    "build:canvas": "bun design/canvas/build.mjs",
+    "test:canvas": "bun run build:canvas && bun design/canvas/check.mjs",
+    "build:prototype": "bun archive/first-stay/build.mjs",
+    "test:prototype": "bun run build:prototype && bun archive/first-stay/check.mjs"
   }
 }

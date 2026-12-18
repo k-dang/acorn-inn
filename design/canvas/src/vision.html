@@ -19,26 +19,22 @@
 [hidden]{display:none!important}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font:600 15px/1.35 var(--body);background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
-button,a,select{font:inherit;text-decoration:none;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select{font:inherit;text-decoration:none;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{border:0;padding:0;background:none;cursor:pointer}
-button,a{transition:background-color .16s,color .16s,box-shadow .16s}
-button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #bc572e;outline-offset:4px}
+button{transition:background-color .16s,color .16s,box-shadow .16s}
+button:focus-visible,select:focus-visible{outline:3px solid #bc572e;outline-offset:4px}
 button:hover{color:var(--rust)}
 svg,img{display:block}
 svg{width:1em;height:1em;flex-shrink:0}
 img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
 .defs{position:absolute;width:0;height:0;pointer-events:none}
 h1,h2,h3,p,ul,figure,dl,dd{margin:0}
-header,.brand,.tools,.play,nav,.jump,.dock,.zoom,.guide,.stageTitle,.smallButton,.legend,.pill,.helpRow{display:flex;align-items:center}
+header,.brand,nav,.jump,.dock,.zoom,.guide,.stageTitle,.smallButton,.legend,.pill,.helpRow{display:flex;align-items:center}
 header{position:fixed;z-index:5;inset:0 0 auto;justify-content:space-between;padding:0 22px;height:var(--bar);background:#fffcf5f7;border-bottom:1px solid #cfc6b2;gap:16px;box-shadow:0 1px 5px #5b381408}
 .brand{text-align:left;gap:9px;color:var(--leaf)}
 .brand>svg{width:37px;height:40px;filter:drop-shadow(0 1px 0 #ae772849)}
 .brand b{font:710 20px/1.07 var(--head);letter-spacing:-.035em;display:block}
 .brand small{display:block;margin-top:3px;font-weight:790;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
-.tools{gap:14px}
-.play{background:var(--leaf);color:#fff9e7;font-weight:860;gap:8px;padding:10px 17px;border-radius:11px;box-shadow:0 2px 1px #173126;white-space:nowrap}
-.play svg{width:14px;color:#ffe3a5}
-.play:hover{background:#386652}
 nav{gap:3px}
 nav button,.jump{font-size:14px;font-weight:780;color:#59564a;gap:6px;padding:8px 12px;border-radius:8px;white-space:nowrap}
 nav button[aria-pressed="true"]{color:var(--leaf);background:#e3ebde}
@@ -196,7 +192,6 @@ dialog::backdrop{background:#15251ed9;backdrop-filter:blur(9px)}
 .options{display:flex;gap:7px;flex-wrap:wrap}
 .options button{border:1px solid #b7a679;border-radius:8px;padding:7px 12px;font-weight:820;font-size:14px}
 .options button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:var(--card)}
-.detail .play{font-size:14px;padding:10px 15px;margin-top:auto}
 .film{display:flex;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid var(--rule)}
 .film .round{flex:none;height:40px;width:40px;font-size:19px}
 #back svg{transform:rotate(180deg)}
@@ -228,13 +223,11 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   nav button{padding:8px 7px;font-size:13px}
   header{padding:0 14px;gap:8px}
   .brand b{font-size:18px}
-  .play{font-size:14px;padding:10px 13px}
 }
 @media(max-width:1140px){
   nav{display:none}
   .jump{display:flex}
   #jumpTitle{overflow:hidden;text-overflow:ellipsis;max-width:148px}
-  .tools{gap:10px}
 }
 @media(max-width:850px){
   .detail{grid-template-columns:1fr}
@@ -245,7 +238,6 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   .detail p,.detail li{font-size:15px}
   .detail ul{padding-top:11px}
   .detail li+li{margin-top:5px}
-  .detail .play{display:none}
   .film{position:sticky;bottom:0;background:var(--card);gap:6px;padding:7px}
   #thumbs button{width:54px;height:38px}
   #map{width:120px}
@@ -261,8 +253,6 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   .brand{gap:5px}
   .brand b{font-size:16px}
   .brand small{font-size:9px;letter-spacing:.08em}
-  .play span{display:none}
-  .tools{gap:9px}
   .jump{display:none}
   .round{width:32px;height:32px}
   .zoom{gap:1px}
@@ -279,7 +269,6 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 @media(max-width:376px){
   .brand>svg{width:24px}
   .brand b{font-size:15px}
-  .play{gap:5px;padding:9px}
   .jump{font-size:12px}
   .dock{padding-inline:6px}
   #mobileNav{max-width:calc(100vw - 174px)}
@@ -307,14 +296,13 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 }
 @media(max-height:535px){
   :root{--bar:44px;--foot:43px}
-  .play{padding:6px 12px}.brand small{display:none}
+  .brand small{display:none}
   #map{display:none}
   .detail{grid-template-columns:1fr 44%}
   #plate,#plate.portrait{height:68dvh;min-height:0}
   .detail aside{padding:12px;gap:8px}
   .detail p,.detail li{font-size:13px}
   .detail h2{font-size:22px}
-  .detail .play{display:none}
   .dlgTop{padding:5px 10px}
   .film{padding:5px;gap:5px}
 }
@@ -430,7 +418,6 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 
 
 <svg class="defs" aria-hidden="true"><defs>
-  <symbol id="playIcon" viewBox="0 0 16 18"><path d="M2 2q0-2 2-1l11 7q1 1 0 2L4 17q-2 1-2-1Z" fill="currentColor"/></symbol>
   <symbol id="arr" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="x" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="fitView" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M4 15v5h5M8 8h8v8H8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
@@ -441,10 +428,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
     <span><b>The Little Acorn Inn</b><small>Game design canvas</small></span></button>
   <nav aria-label="Focus a section"></nav>
   <label class="jump" id="desktopNav"></label>
-  <div class="tools">
-    <button class="round" id="info" aria-label="Canvas controls" title="Canvas controls (?)">?</button>
-    <a class="play" href="Little-Acorn-Inn.html"><svg aria-hidden="true"><use href="#playIcon"/></svg>Play<span>game</span></a>
-  </div>
+  <button class="round" id="info" aria-label="Canvas controls" title="Canvas controls (?)">?</button>
 </header>
 <div id="dots"></div>
 <main id="surface" aria-label="The Little Acorn Inn game design canvas" tabindex="0">
@@ -468,7 +452,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
     <section id="anchor" class="zone" aria-labelledby="name">
       <div class="direction">
         <button class="artwork" data-id="toy"><img src="@@toy@@" alt="A silver cat at a sunny crossroads between a strawberry cottage, river market and picnic lawn"><span>Art target ↗</span></button>
-        <button class="artwork" data-id="grounds"><img src="@@shot:grounds@@" alt="The playable inn, bakery, picnic lawn and bridge after five tasks"><span>Current build ↗</span></button>
+        <button class="artwork" data-id="grounds"><img src="@@shot:grounds@@" alt="The playable inn, bakery, picnic lawn and bridge after five tasks"><span>Design snapshot ↗</span></button>
       </div>
       <svg class="tag" aria-hidden="true"><use href="#key"/></svg>
       <h1 id="name"><svg aria-hidden="true"><use href="#oak"/></svg>The Little Acorn Inn<svg aria-hidden="true"><use href="#oak"/></svg></h1>
@@ -547,7 +531,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
     </section>
     <section id="build" class="zone" aria-label="Current game">
       <div class="stageTitle">
-        <button data-jump="build"><h2><span class="under">Current build</span></h2></button>
+        <button data-jump="build"><h2><span class="under">Design snapshot</span></h2></button>
         <div class="pill live">Playable</div>
       </div>
       <button data-id="phone" class="artwork device"><img src="@@shot:phone@@" alt="Mobile gameplay with Water the plants in the task panel"></button>
@@ -622,7 +606,6 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
       <div id="options" class="options" hidden></div>
       <p id="brief"></p>
       <ul id="facts"></ul>
-      <a class="play" href="Little-Acorn-Inn.html"><svg aria-hidden="true"><use href="#playIcon"/></svg>Play game</a>
     </aside>
   </div>
   <div class="film">
@@ -636,7 +619,6 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   <div class="inside">
     <h2 id="helpTitle">Find your way around</h2>
     <p>Choose a topic to move across the board. Open a picture or a step in the loop for game rules, implementation notes and related artwork.</p>
-    <p>Play game opens the current 3D world. For comparison, <a class="smallButton" href="First-Stay.html">open the original prototype ↗</a></p>
     <div class="helpRow"><span>Pan</span><span>Drag or use arrow keys</span></div>
     <div class="helpRow"><span>Zoom</span><span>Scroll, pinch or <kbd>−</kbd> <kbd>+</kbd></span></div>
     <div class="helpRow"><span>Fit board / actual size</span><span><kbd>0</kbd> / <kbd>1</kbd></span></div>
@@ -813,11 +795,10 @@ const notes=[
     'This room brings '+w.from+' from Honeybell Isles into the inn. '+w.gift,
     'Souvenir · '+w.hat+' for two acorns. The keeper is wearing it here.']),
   ['buildnotes','Development','Inside the build','TypeScript and Three.js draw the grounds, keeper and eight interiors in real time. Blender supplies the cat mesh and illustrated story scenes.',
-   'web/src/world/scene.ts sets the camera. world.ts handles input and travel. hotel.ts, interior.ts and suites.ts build and furnish rooms.',
-   'web/src/game/progress.ts handles tasks and saves. web/data/wings.json supplies the unlocks on this board and in the game.',
-   'Run bun run build for the standalone game and the five files in dist/Acorn-Inn-Web. The game needs WebGL 2.'],
+   'The camera follows the keeper across the grounds and into the inn. Illustrated close-ups take over for dialogue and storybook scenes.',
+   'Room unlocks count completed tasks. Spending acorns changes the purse balance and leaves the room milestones intact.'],
   ['testphone','Up next · Device testing','A first day on a phone','Test an actual phone from the first load to an offline return. The current checks use simulated touch in a desktop browser.',
-   'Serve Acorn-Inn-Web over HTTPS. Open the game, wait for the garden, then install it from the browser menu.',
+   'Open the game, wait for the garden, then install it from the browser menu.',
    'Try walking across the bridge, adding a task with the keyboard open and zooming in the lobby.',
    'Close the installed app, disconnect and reopen it. Check the saved quest, room access and hat.'],
   ['polish','Up next · Character','Softer cheeks','Round out the lower cheeks where they taper into the muzzle. Keep the olive eyes, silver stripes and sleepy expression.',
@@ -886,7 +867,7 @@ function showNote(index){
   const reference=['inn','cat','keeper','pip'].includes(id);
   const status=$('#status');
   status.textContent=future?'Proposed · reference art':proposal?'Proposed':id==='toy'?'Art target':reference?'Reference':
-    ['desk','room','rose','cocoa','star','friend','home'].includes(id)?'Story art':'Current build';
+    ['desk','room','rose','cocoa','star','friend','home'].includes(id)?'Story art':'Design snapshot';
   status.classList.toggle('live',!proposal&&!reference&&id!=='toy');
   plate.src=img.src;plate.alt=img.alt;
   plate.classList.toggle('cutout',id==='keeper'||id==='pip');

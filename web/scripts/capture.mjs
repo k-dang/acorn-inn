@@ -1,11 +1,11 @@
-// Run after bun run build, before bundling the design canvas.
+// Capture the standalone game after bun run build.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
-const output = new URL('captures/', import.meta.url)
+const output = new URL('../../dist/captures/', import.meta.url)
 mkdirSync(output, { recursive: true })
-const wings = JSON.parse(readFileSync(new URL('../../web/data/wings.json', import.meta.url), 'utf8'))
+const wings = JSON.parse(readFileSync(new URL('../data/wings.json', import.meta.url), 'utf8'))
 const browser = await chromium.launch({
   args: process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu'] : ['--enable-unsafe-swiftshader'],
 })

@@ -36,6 +36,8 @@ bun run build
 
 The build writes `dist/Little-Acorn-Inn.html` and `dist/Acorn-Inn-Web/`. Run `bun run test:e2e` to exercise touch input, offline startup, task rewards, clothing, Pip’s story, saves and postcards in Chromium. If Chromium is missing, run `bunx --bun playwright-core install chromium` first. The check uses a disposable browser profile and closes its loopback HTTP server before playing offline.
 
+Run `bun web/scripts/capture.mjs` after building to save sample playthrough screenshots to `dist/captures/` using a disposable browser profile.
+
 ## Editing
 
 | Area | Source |

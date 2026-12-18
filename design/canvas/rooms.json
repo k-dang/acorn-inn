@@ -1,0 +1,62 @@
+[
+  {
+    "id": "bakery",
+    "name": "Strawberry Bakery",
+    "from": "Strawberry Meadow",
+    "at": 5,
+    "host": "Maple",
+    "hat": "Baker’s hat",
+    "line": "I saved you the first strawberry bun. Pip paid for his with a poem.",
+    "gift": "Maple opens a bakery across the bridge."
+  },
+  {
+    "id": "baths",
+    "name": "Seashell Baths",
+    "from": "Seashell Bay",
+    "at": 8,
+    "host": "Pearl",
+    "hat": "Sailor cap",
+    "line": "Listen to the shell by the water. Even up here, you can hear the tide.",
+    "gift": "Pearl lanterns now mark the pier."
+  },
+  {
+    "id": "hollow",
+    "name": "Mushroom Cellar",
+    "from": "Mushroom Hollow",
+    "at": 11,
+    "host": "Moss",
+    "hat": "Toadstool cap",
+    "line": "The little lanterns grow back every evening. My recipe book calls them moon buttons.",
+    "gift": "Mushroom lamps line the path to the sea."
+  },
+  {
+    "id": "tea",
+    "name": "Blossom Tea Room",
+    "from": "Blossom Village",
+    "at": 14,
+    "host": "Mallow",
+    "hat": "Petal crown",
+    "line": "Two cups, just in case. Your seat under the cherry tree is always free.",
+    "gift": "Pink blossoms now trail along the bridge."
+  },
+  {
+    "id": "snow",
+    "name": "Sugarplum Lodge",
+    "from": "Sugarplum Peaks",
+    "at": 17,
+    "host": "Fig",
+    "hat": "Snowman hat",
+    "line": "I took a portrait of the snowman by the fire. Best to hang it somewhere cool.",
+    "gift": "Fig built a snowman beside the bakery."
+  },
+  {
+    "id": "moon",
+    "name": "Moonmilk Observatory",
+    "from": "Moonmilk Isle",
+    "at": 20,
+    "host": "Pip",
+    "hat": "Star crown",
+    "line": "See those two lights? My sister named one for the firefly and the other for you.",
+    "gift": "Pip left a telescope above the beach."
+  }
+]

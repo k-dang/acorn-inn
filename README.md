@@ -21,8 +21,10 @@ Open http://127.0.0.1:3000 in a WebGL 2 browser. Refresh to rebuild the game aft
 | `bun run check` | Type-check the game |
 | `bun test` | Check navigation and progression |
 | `bun run test:e2e` | Build and play through the offline game in Chromium |
-| `bun run build:canvas` | Build the game, design canvas and original prototype together in `dist/` |
-| `bun run test:canvas` | Build and check the canvas, game links and prototype on desktop and mobile |
+| `bun run build:canvas` | Build the standalone design reference at `dist/Acorn-Inn.html` |
+| `bun run test:canvas` | Check the offline canvas on desktop and mobile |
+| `bun run build:prototype` | Build the archived prototype at `dist/First-Stay.html` |
+| `bun run test:prototype` | Check both lamp choices in the prototype |
 
 For browser checks, install Chromium once with `bunx --bun playwright-core install chromium`.
 
@@ -32,9 +34,9 @@ For browser checks, install Chromium once with `bunx --bun playwright-core insta
 
 - [web/](web/README.md) contains the Three.js game, its assets, data, scripts and tests. See the game guide for controls, saves, hosting and editing.
 - [blender/](blender/) contains the [keeper model](blender/models/Silver-Meadow.blend), early studies and authoring scripts.
-- [design/canvas/](design/canvas/README.md) contains the design board. Open `dist/Acorn-Inn.html` after building it.
+- [design/canvas/](design/canvas/README.md) contains the independent design board and its own reference materials.
 - [design/concepts/](design/concepts/) and [design/renders/](design/renders/) preserve visual references. Open the [gallery](design/gallery.html) for the original concept art.
-- [archive/](archive/) contains the First Stay prototype and the early character viewer.
+- [archive/](archive/) contains the [First Stay prototype](archive/first-stay/README.md) and the early character viewer.
 
 To recreate the viewer with Chromium, run the following from the root. This writes `dist/Silver.html` and updates the four `design/renders/three-*.png` views.
 
