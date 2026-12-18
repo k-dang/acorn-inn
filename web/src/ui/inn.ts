@@ -1,7 +1,7 @@
 import { art, button, card, list, photo, portrait, row, show } from './dialog'
 import { icon } from './icons'
 import { meter } from './quests'
-import { acorns, fableArrived, fableSettled, Outfit, Save, sets, souvenirs, wardrobe, Wing, wings } from '../game/progress'
+import { acorns, fableArrived, fableSettled, hotelRooms, hotelWings, Outfit, Save, sets, souvenirs, wardrobe, Wing } from '../game/progress'
 
 const pages = [
   [
@@ -39,14 +39,14 @@ export function foyer(s: Save) {
     'The Little Acorn Inn',
     'Welcome home',
     photo('lobby', 'The inn’s sunny oak front desk') +
-      meter(s) +
+      meter(s, hotelRooms) +
       list([
         card('stay', `<img src="${art.fable}" alt="">`, 'Fable’s first stay', hint),
         card(
           'rooms',
           icon('key'),
           'Hotel directory',
-          wings.filter((w) => w.at <= s.total).length + ' of 6 rooms open',
+          hotelRooms.filter(room => room.at <= s.total).length + ' of ' + hotelRooms.length + ' rooms open',
         ),
       ]),
   )
@@ -56,7 +56,7 @@ export function rooms(s: Save) {
     'rooms',
     'Front desk · ' + s.total + ' tasks',
     'Hotel directory',
-    meter(s) +
+    meter(s, hotelRooms) +
       list([
         card(
           fableSettled(s) ? 'visit:attic' : 'stay',
@@ -64,7 +64,7 @@ export function rooms(s: Save) {
           'Fable’s attic',
           fableSettled(s) ? 'Visit the little author' : 'Opens at 2 tasks',
         ),
-        ...wings.map((w) =>
+        ...hotelWings.map((w) =>
           card(
             (s.total >= w.at ? 'visit:' : 'room:') + w.id,
             `<img src="${art[w.id]}" alt="">`,

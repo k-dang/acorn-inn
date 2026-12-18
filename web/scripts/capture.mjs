@@ -52,8 +52,13 @@ try {
   }
   async function room(id, name = id) {
     await act('map')
-    await choose('rooms')
-    await choose('visit:' + id)
+    if (id === 'bakery') {
+      await page.locator('[data-go=bakery]').tap()
+      await page.locator('.indoor[data-place=resident]').waitFor()
+    } else {
+      await choose('rooms')
+      await choose('visit:' + id)
+    }
     await act('labels')
     await page.locator('#markers .indoor:visible').first().waitFor({ state: 'hidden' })
     await capture(name)

@@ -2,8 +2,8 @@ import { Save, Task, pending, nextMilestone, today } from '../game/progress'
 import { sheet, show, text, button, list, row } from './dialog'
 import { icon } from './icons'
 
-export function meter(s: Save) {
-  const next = nextMilestone(s)
+export function meter(s: Save, track?: { name: string; at: number }[]) {
+  const next = nextMilestone(s, track)
   const heading = next
     ? next.name + ' · ' + s.total + ' / ' + next.at + (next.at === 1 ? ' task' : ' tasks')
     : 'Every room is open'

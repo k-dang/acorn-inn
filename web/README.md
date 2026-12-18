@@ -1,6 +1,6 @@
 # The Little Acorn Inn
 
-Open `dist/Little-Acorn-Inn.html` in a desktop browser with WebGL 2 and hardware acceleration. The file includes the models, artwork, font and game code. Walk around the grounds, lobby, attic and six guest rooms in 3D. Illustrated scenes tell the guests’ stories.
+Open `dist/Little-Acorn-Inn.html` in a desktop browser with WebGL 2 and hardware acceleration. The file includes the models, artwork, font and game code. Explore the grounds, the bakery across the bridge and the inn with its lobby and six rooms.
 
 ## First visit
 

@@ -39,9 +39,11 @@ export function acorns(s: Save) {
 const arrival = { at: 1, name: 'Fable arrives' }
 const attic = { at: 2, name: 'Fable’s attic and story' }
 const milestones = [arrival, attic, ...wings]
+export const hotelWings = wings.filter(w => w.id !== 'bakery')
+export const hotelRooms = [attic, ...hotelWings]
 export const fableArrived = (s: Save) => s.total >= arrival.at
 export const fableSettled = (s: Save) => s.total >= attic.at
-export const nextMilestone = (s: Save) => milestones.find((m) => s.total < m.at)
+export const nextMilestone = (s: Save, track = milestones) => track.find((m) => s.total < m.at)
 export const level = (s: Save) => 1 + Number(fableSettled(s)) + wings.filter((w) => s.total >= w.at).length
 export function complete(s: Save, t: Task) {
   const i = s.tasks.indexOf(t)
