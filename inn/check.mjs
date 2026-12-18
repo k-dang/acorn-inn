@@ -1,8 +1,15 @@
-// Exercise the linked pages with Chromium offline, including both ways to spend an acorn.
+// Run after building both the current game and the design canvas.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+const wings = JSON.parse(readFileSync(new URL('wings.json', import.meta.url), 'utf8'));
+const game = new URL('../Little-Acorn-Inn.html', import.meta.url).href;
+const browser = await chromium.launch({
+  args: process.platform === 'win32'
+    ? ['--use-angle=d3d11', '--enable-gpu']
+    : ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']
+});
 try {
   for (const lamp of ['gold', 'rose']) {
     const mobile = lamp === 'rose';
@@ -16,18 +23,47 @@ try {
       if (/^https?:/.test(request.url())) failures.push(request.url());
     });
     const click = selector => mobile ? page.locator(selector).tap() : page.locator(selector).click();
-    const action = name => click(`[data-act="${name}"]:visible`);
-    const state = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('acorn-inn/pip-v1')));
-    const balance = async expected => assert.equal(await page.locator('#purse').textContent(), String(expected));
     await page.goto(new URL('../Acorn-Inn.html', import.meta.url).href);
+    // All references must work offline, including those only visible in the inspector.
+    await page.locator('#paper img, #thumbs img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+    const roomIds = await page.locator('.roomPair [data-id], #destinations [data-id]')
+      .evaluateAll(buttons => buttons.map(b => b.dataset.id));
+    assert.deepEqual(roomIds, ['lobby', 'attic', ...wings.map(w => w.id)]);
+    await click('#anchor [data-id=grounds]');
+    await page.locator('#inspect[open] #plate').evaluate(img => img.decode());
+    assert.equal(await page.locator('#inspect a.play').evaluate(a => a.href), game);
+    const options = page.locator('#options');
+    for (const label of ['Art target', 'Day one', '5 tasks', '20 tasks']) {
+      await options.getByRole('button', {name: label, exact: true}).click();
+      assert.equal(await options.locator('[aria-pressed=true]').textContent(), label);
+      await page.locator('#plate').evaluate(img => img.decode());
+    }
+    await click('#inspect [data-close]');
     await click('#rooms [data-id=off]');
     for (const choice of ['Acorn','Strawberry']) {
-      await page.getByRole('button', {name: choice, exact:true}).click();
+      await page.locator('#options').getByRole('button', {name: choice, exact:true}).click();
       assert.equal(await page.locator('#subject').textContent(), choice+' lamp');
       await page.locator('#plate').evaluate(img => img.decode());
     }
     await click('#inspect [data-close]');
+    const next = 'nav [data-jump=later]';
+    if (await page.locator(next).isVisible()) await click(next);
+    else await page.locator('.jump select:visible').selectOption('later');
+    assert.equal(await page.locator(next).getAttribute('aria-pressed'), 'true');
+    await click('#later [data-id=testphone]');
+    assert.equal(await page.locator('#status').textContent(), 'Proposed');
+    await click('#inspect [data-close]');
     await click('header a.play');
+    await page.waitForURL(game);
+    await page.locator('#hud nav [data-act=quests]').waitFor();
+    await page.locator('#splash').waitFor({state: 'detached'});
+    assert.deepEqual(failures, []);
+
+    // The original two-task stay is preserved as a separate prototype.
+    await page.goto(new URL('../First-Stay.html', import.meta.url).href);
+    const action = name => click(`[data-act="${name}"]:visible`);
+    const state = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('acorn-inn/pip-v1')));
+    const balance = async expected => assert.equal(await page.locator('#purse').textContent(), String(expected));
     await action('invite');
     await action('help');
     await page.locator('canvas.ac-keeper').waitFor();
@@ -88,7 +124,7 @@ try {
     await action('restart');
     assert.deepEqual(await state(), {scene:'porch', lamp:'off', tasks:[]});
     assert.deepEqual(failures, []);
-    console.log(lamp, 'passed');
+    console.log(mobile ? 'Mobile' : 'Desktop', 'canvas, game launch and prototype stay passed:', lamp);
     await page.close();
   }
 } finally {

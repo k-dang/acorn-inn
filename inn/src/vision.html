@@ -103,9 +103,9 @@ h3{font:680 28px/1.1 var(--head);letter-spacing:-.03em;color:var(--leaf)}
 #anchor{border-radius:21px;padding:11px;background:#233f33;box-shadow:0 2px 1px #133b24,0 7px 14px #3d301f33,0 18px 37px -19px #513a218c;color:var(--cream)}
 #anchor:before{content:'';position:absolute;pointer-events:none;inset:6px;border:1px dashed #eed599aa;border-radius:16px;z-index:2}
 #anchor .artwork{border-radius:12px 12px 4px 4px;height:287px;overflow:hidden}
-.direction{display:grid;grid-template-columns:442px 1fr;gap:9px}
-.direction img{object-position:50% 22%}
-.direction [data-id=outside] img{object-position:50% 58%}
+.direction{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.direction img{object-position:50% 28%}
+.direction [data-id=grounds] img{object-position:50% 38%}
 .direction span{position:absolute;left:10px;bottom:9px;background:#233f33ed;color:#fff0cc;border-radius:8px;padding:5px 11px;font-size:17px;font-weight:850}
 #anchor .tag{position:absolute;right:-33px;top:-16px;width:89px;height:151px;transform:rotate(9deg);filter:drop-shadow(1px 6px 5px #3c231988);pointer-events:none}
 #anchor h1{display:flex;align-items:center;justify-content:center;gap:13px;font:695 50px/1.12 var(--head);letter-spacing:-.044em;color:#fff0cc;margin-top:13px}
@@ -140,7 +140,7 @@ h3{font:680 28px/1.1 var(--head);letter-spacing:-.03em;color:var(--leaf)}
 .roomPair figcaption b{font:680 22px/1.12 var(--head);color:var(--leaf);letter-spacing:-.015em}
 .roomPair figure:first-child{transform:rotate(-1.45deg)}
 .roomPair figure:last-child{transform:rotate(1.4deg)}
-#build .device{position:absolute;left:4px;top:67px;width:190px;height:402px;border:6px solid #3b382a;border-radius:29px;box-shadow:var(--lift),0 0 0 3px #d7b382;transform:rotate(-2deg);overflow:hidden;background:#3b382a}
+#build .device{position:absolute;left:4px;top:67px;width:204px;height:373px;border:6px solid #3b382a;border-radius:29px;box-shadow:var(--lift),0 0 0 3px #d7b382;transform:rotate(-2deg);overflow:hidden;background:#3b382a}
 #build .device img{border-radius:21px;object-position:center}
 .specs{position:absolute;left:226px;top:64px;width:222px}
 .specs div+div{padding-top:13px;margin-top:12px;border-top:1px solid #9f81534d}
@@ -151,9 +151,12 @@ h3{font:680 28px/1.1 var(--head);letter-spacing:-.03em;color:var(--leaf)}
 #destinations button{background:#fffbef;border-radius:8px;padding:5px;box-shadow:0 2px 5px #59381735;color:#513622;font-size:16px;font-weight:850;text-align:center}
 #destinations img{height:67px;width:100%;object-fit:cover;object-position:50% 26%;border-radius:5px;margin-bottom:4px}
 #destinations button:hover{transform:translateY(-3px)}
-#later{transform:rotate(1.5deg);padding:22px 24px 14px;background:linear-gradient(180deg,#f6d89038,#ffebac 17%),#ffedb5;box-shadow:0 2px 1px #8d572b29,0 8px 9px -5px #71411949}
+#later{transform:rotate(1.5deg);padding:14px 24px 10px;background:linear-gradient(180deg,#f6d89038,#ffebac 17%),#ffedb5;box-shadow:0 2px 1px #8d572b29,0 8px 9px -5px #71411949}
 #later h2{font-size:28px;color:#62391c}
-#later p{font-size:21px;font-weight:720;line-height:1.32;margin-top:9px;color:#5b4628}
+#later .next{display:flex;justify-content:space-between;width:100%;padding-right:12px;font-size:19px;font-weight:790;line-height:1.46;color:#5b4628}
+#later .next:hover,.specs dd button:hover{color:var(--rust);text-decoration:underline}
+#later .next span{color:var(--rust)}
+.specs dd button{text-align:left;font-size:19px}
 #later::before{content:'';position:absolute;top:-8px;left:49%;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 34% 27%,#ffbbb0,#ad4424 49%,#722512 85%);box-shadow:2px 5px 5px #52271475}
 #later:after{content:'';position:absolute;bottom:0;right:0;border-style:solid;border-width:17px;border-color:#eac671 var(--paper) var(--paper) #eac671;filter:drop-shadow(-1px -1px 1px #8a622d45)}
 
@@ -418,7 +421,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   <label class="jump" id="desktopNav"></label>
   <div class="tools">
     <button class="round" id="info" aria-label="Canvas controls" title="Canvas controls (?)">?</button>
-    <a class="play" href="First-Stay.html"><svg aria-hidden="true"><use href="#playIcon"/></svg>Play<span>prototype</span></a>
+    <a class="play" href="Little-Acorn-Inn.html"><svg aria-hidden="true"><use href="#playIcon"/></svg>Play<span>game</span></a>
   </div>
 </header>
 <div id="dots"></div>
@@ -443,7 +446,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
     <section id="anchor" class="zone" aria-labelledby="name">
       <div class="direction">
         <button class="artwork" data-id="toy"><img src="@@toy@@" alt="A silver cat at a sunny crossroads between a strawberry cottage, river market and picnic lawn"><span>Art target ↗</span></button>
-        <button class="artwork" data-id="outside"><img src="@@outside@@" alt="The silver innkeeper welcomes Pip under the oak at dusk"><span>Current build ↗</span></button>
+        <button class="artwork" data-id="grounds"><img src="@@shot:grounds@@" alt="The playable inn, bakery, picnic lawn and bridge after five tasks"><span>Current build ↗</span></button>
       </div>
       <svg class="tag" aria-hidden="true"><use href="#key"/></svg>
       <h1 id="name"><svg aria-hidden="true"><use href="#oak"/></svg>The Little Acorn Inn<svg aria-hidden="true"><use href="#oak"/></svg></h1>
@@ -456,7 +459,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
       </div>
       <figure class="print concept taped">
         <button class="artwork" data-id="inn"><img src="@@inn@@" alt="The original concept painting of the inn"></button>
-        <figcaption>Inn interior</figcaption>
+        <figcaption>Original concept</figcaption>
       </figure>
       <svg class="spark" aria-hidden="true"><use href="#spark"/></svg>
       <figure class="print study taped">
@@ -481,7 +484,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
         <div><div class="role">Player</div><h3>The innkeeper</h3><p>A real cat inspired the round silver cheeks and serious little face.</p></div>
       </div>
       <div class="person">
-        <div><div class="role">First guest</div><h3>Pip</h3><p>A rain-soaked writer with a bedtime story to finish for his sister.</p></div>
+        <div><div class="role">First guest</div><h3>Pip</h3><p>A travelling writer who needs a lamp and cocoa to finish a bedtime story.</p></div>
         <button class="artwork" data-id="pip"><img src="@@pip@@" alt="Pip, a ginger cat in a yellow raincoat"></button>
       </div>
     </section>
@@ -497,55 +500,58 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
         <svg aria-hidden="true"><use href="#dotted"/></svg>
         <button data-id="bakery"><svg aria-hidden="true"><use href="#key"/></svg>Open rooms</button>
         <svg aria-hidden="true"><use href="#dotted"/></svg>
-        <button data-id="snow"><svg aria-hidden="true"><use href="#hat"/></svg>Collect hats</button>
+        <button data-id="outfits"><svg aria-hidden="true"><use href="#hat"/></svg>Collect hats</button>
       </div>
     </section>
     <section class="zone" id="rooms" aria-label="Playable rooms">
       <div class="stageTitle">
         <button data-jump="rooms"><h2>Pip’s first stay</h2></button>
-        <button data-id="off" class="smallButton">Compare lighting <svg aria-hidden="true"><use href="#arr"/></svg></button>
+        <button data-id="star" class="smallButton">Read the book ↗</button>
+        <button data-id="off" class="smallButton">Compare lamps <svg aria-hidden="true"><use href="#arr"/></svg></button>
       </div>
       <div class="roomPair">
         <figure class="print">
-          <button data-id="frontplay" class="artwork"><img src="@@frontplay@@" alt="The player and Pip in the walkable lobby"></button>
-          <figcaption><b>Lobby</b>Check in · Add tasks</figcaption>
+          <button data-id="lobby" class="artwork"><img src="@@shot:lobby@@" alt="The player and Pip in the walkable lobby"></button>
+          <figcaption><b>Lobby</b>Meet Pip · Visit the desk</figcaption>
         </figure>
         <svg aria-hidden="true"><use href="#arrow"/></svg>
         <figure class="print">
-          <button data-id="litplay" class="artwork"><img src="@@litplay@@" alt="The walkable attic after lighting the desk"></button>
+          <button data-id="attic" class="artwork"><img src="@@shot:attic@@" alt="The walkable attic after lighting the desk"></button>
           <figcaption><b>Attic</b>Light a lamp · Bring cocoa</figcaption>
         </figure>
       </div>
     </section>
-    <section id="build" class="zone" aria-label="Prototype build">
+    <section id="build" class="zone" aria-label="Current game">
       <div class="stageTitle">
-        <button data-jump="build"><h2><span class="under">Prototype</span></h2></button>
+        <button data-jump="build"><h2><span class="under">Current build</span></h2></button>
         <div class="pill live">Playable</div>
       </div>
-      <button data-id="phone" class="artwork device"><img src="@@phone@@" alt="Mobile gameplay with Water the plants in the task panel"></button>
+      <button data-id="phone" class="artwork device"><img src="@@shot:phone@@" alt="Mobile gameplay with Water the plants in the task panel"></button>
       <div class="specs">
         <dl>
-          <div><dt>Camera</dt><dd>Fixed 37° tilt<br>3D toy world</dd></div>
-          <div><dt>Controls</dt><dd>Tap to walk<br>WASD or arrows</dd></div>
-          <div><dt>Rendering</dt><dd>Live 3D cat over Blender scenes</dd></div>
-          <div><dt>Save</dt><dd>This browser</dd></div>
+          <div><dt>World</dt><dd>3D grounds &amp; 8 rooms<br>37° camera tilt</dd></div>
+          <div><dt>Movement</dt><dd><button data-id="map">Tap, drag or use keys ↗</button></dd></div>
+          <div><dt>Progress</dt><dd><button data-id="save">Local saves &amp; backup ↗</button></dd></div>
+          <div><dt>Mail</dt><dd><button data-id="post">Share a postcard ↗</button></dd></div>
         </dl>
-        <button class="smallButton" data-id="atticplay">Build notes <svg aria-hidden="true"><use href="#arr"/></svg></button>
+        <button class="smallButton" data-id="buildnotes">Inside the build <svg aria-hidden="true"><use href="#arr"/></svg></button>
       </div>
     </section>
-    <section id="reward" class="zone" aria-label="Hotel map">
+    <section id="reward" class="zone" aria-label="Six room unlocks">
       <div class="stageTitle">
-        <button data-jump="reward"><h2><span class="under">Hotel map</span></h2></button>
-        <button class="smallButton" data-id="bakery">Tasks to open <svg aria-hidden="true"><use href="#arr"/></svg></button>
+        <button data-jump="reward"><h2><span class="under">Room unlocks</span></h2></button>
+        <button class="smallButton" data-id="restored">20 tasks <svg aria-hidden="true"><use href="#arr"/></svg></button>
       </div>
       <div id="destinations"></div>
     </section>
-    <section id="later" class="zone" aria-label="Guestbook">
+    <section id="later" class="zone" aria-label="Next steps">
       <div class="stageTitle">
-        <button data-jump="later"><h2>Guestbook</h2></button>
-        <button class="pill" data-id="star">Read Pip’s book <svg aria-hidden="true"><use href="#arr"/></svg></button>
+        <button data-jump="later"><h2>Up next</h2></button>
+        <span class="pill">Proposed</span>
       </div>
-      <p>Pip leaves a story. Each new room adds a note and a hat for the keeper.</p>
+      <button class="next" data-id="testphone">Test on a phone <span>↗</span></button>
+      <button class="next" data-id="polish">Refine the keeper’s cheeks <span>↗</span></button>
+      <button class="next" data-id="guest">Give the next guest a story <span>↗</span></button>
     </section>
   </div>
 </main>
@@ -578,7 +584,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
       <div id="options" class="options" hidden></div>
       <p id="brief"></p>
       <ul id="facts"></ul>
-      <a class="play" href="First-Stay.html"><svg aria-hidden="true"><use href="#playIcon"/></svg>Play prototype</a>
+      <a class="play" href="Little-Acorn-Inn.html"><svg aria-hidden="true"><use href="#playIcon"/></svg>Play game</a>
     </aside>
   </div>
   <div class="film">
@@ -592,6 +598,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   <div class="inside">
     <h2 id="helpTitle">Find your way around</h2>
     <p>Choose a topic to move across the board. Open a picture or a step in the loop for game rules, implementation notes and related artwork.</p>
+    <p>Play game opens the current 3D world. For comparison, <a class="smallButton" href="First-Stay.html">open the original prototype ↗</a></p>
     <div class="helpRow"><span>Pan</span><span>Drag or use arrow keys</span></div>
     <div class="helpRow"><span>Zoom</span><span>Scroll, pinch or <kbd>−</kbd> <kbd>+</kbd></span></div>
     <div class="helpRow"><span>Fit board / actual size</span><span><kbd>0</kbd> / <kbd>1</kbd></span></div>
@@ -601,15 +608,18 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   </div>
 </dialog>
 <div id="assets" hidden>
-  <img data-src="mail" src="@@mail@@" alt="Pip’s letter and first edition">
+  <img data-src="restored" src="@@shot:restored@@" alt="The inn grounds after twenty tasks">
+  <img data-src="map" src="@@shot:map@@" alt="The illustrated destination map">
+  <img data-src="save" src="@@shot:save@@" alt="Keeper profile and save controls">
+  <img data-src="post" src="@@shot:post@@" alt="A task and personal message in the postcard editor">
+  <img data-src="outfits" src="@@shot:outfits@@" alt="The six hats in the keeper’s wardrobe">
   <img data-src="friend" src="@@friend@@" alt="A little star meets a firefly">
-  <img data-src="studio" src="@@studio@@" alt="The keeper’s starting outfit, a red scarf and brown satchel, in the Blender studio">
-  <img data-src="atticplay" src="@@atticplay@@" alt="The keeper inside the three-dimensional attic before a lamp is selected">
+  <img data-src="polish" src="@@studio@@" alt="The silver keeper in the Blender studio">
   <img data-src="desk" src="@@desk@@" alt="Pip asks the innkeeper for a writing lamp">
-  <img data-src="quests" src="@@quests@@" alt="The two-task quest book with Water the plants and Put the laundry away">
-  <img data-src="off" src="@@off@@" alt="Unlit brass cradle on the attic writing desk">
-  <img data-src="gold" src="@@gold@@" alt="Warm acorn lamp lighting Pip’s attic">
-  <img data-src="berry" src="@@berry@@" alt="A strawberry lamp glowing pink on the desk">
+  <img data-src="quests" src="@@shot:quests@@" alt="The current quest book">
+  <img data-src="off" src="@@shot:off@@" alt="Pip’s writing desk before the lamp">
+  <img data-src="gold" src="@@shot:gold@@" alt="Warm acorn lamp lighting Pip’s attic">
+  <img data-src="berry" src="@@shot:berry@@" alt="A strawberry lamp glowing pink on the desk">
   <img data-src="room" src="@@room@@" alt="Pip gazes at the new acorn lamp">
   <img data-src="rose" src="@@rose@@" alt="Pip gazes at the strawberry lamp">
   <img data-src="cocoa" src="@@cocoa@@" alt="A firefly appears while Pip drinks cocoa">
@@ -624,7 +634,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 'use strict';
 const $=selector=>document.querySelector(selector);
 const all=selector=>Array.from(document.querySelectorAll(selector));
-const topics={all:'Overview',art:'Art direction',cast:'Characters',loop:'Core loop',rooms:'Rooms',build:'Build',reward:'Hotel map',later:'Guestbook'};
+const topics={all:'Overview',art:'Art direction',cast:'Characters',loop:'Core loop',rooms:'First stay',build:'Build',reward:'Unlocks',later:'Up next'};
 const view=$('#surface'),paper=$('#paper'),map=$('#map'),extent=$('#extent');
 const inspect=$('#inspect'),help=$('#help');
 const entries=Object.entries(topics);
@@ -700,80 +710,96 @@ const wings=@@wings@@;
 const labels=['Bakery','Baths','Cellar','Tea room','Lodge','Observatory'];
 $('#destinations').innerHTML=wings.map((w,i)=>`<button class="artwork" data-id="${w.id}"><img src="${w.image}" alt="${w.name}">${w.at} · ${labels[i]}</button>`).join('');
 const notes=[
-  ['toy','World & interface','The inn grounds','Make the inn the landmark at a sunny crossroads. Give the silver keeper room to walk from the front steps to the riverside market and down to the dock.',
-   'Hold the elevated view steady. Aim for a cat about 8% of the phone screen height. Keep the green door, red mailbox and bridge visible together.',
-   'Group soft, rounded foliage around clear honey-colored paths. Use cool water and warm shadows to separate the banks. Save coral for the mailbox, berries and quest checkmark.',
-   'Show one real task above five illustrated tabs. Keep acorns as the currency. A letter at the mailbox can draw the player back after a task.',
-   'For the first outdoor scene, walk to the inn, cross the bridge to the bakery, then return to see its awning open after task five.'],
-  ['outside','Game concept','A room for the night','A silver cat runs a tiny hotel in an oak. Every real task the player finishes helps a visiting cat feel at home.',
-   'Pip needs a reading light and a mug of cocoa to finish a bedtime story for his little sister.',
-   'The stay follows the player’s pace. Time advances on actions, with no deadlines or streak penalties.'],
-  ['inn','Art direction','Original concept','The starting point was a little lodging house built into a tree, with a serious silver cat behind the counter.',
-   'Keep the amber lighting, the key rack and the contrast between a large host and a small traveler.',
-   'The image sets the mood. The 3D cast and game captures show the current proportions.'],
-  ['cat','Art direction','From photo to 3D','A real silver cat inspired the round cheeks, sleepy olive eyes, forehead stripes and dark ringed tail.',
-   'The red neckerchief and cross-body bag keep the silhouette distinct from above.',
-   'The studio character has hair strands. The smaller game mesh uses baked coat colors.'],
-  ['keeper','Characters','The innkeeper','The player controls the silver cat. A raised chin and a very serious expression make small acts of kindness feel funny.',
-   'The GLB has eight articulated meshes and 33,592 triangles. It is exported from Silver-Meadow.blend.',
-   'The Three.js pose animates the head, eyes, paws, legs, tail and satchel. An illustrated cat takes over when WebGL is unavailable.'],
-  ['pip','Characters','Pip, guest 01','This little author promised his sister a story by sunrise. A honey-yellow raincoat makes him easy to find in both rooms.',
-   'Pip has a white muzzle, a ringed ginger tail and a miniature suitcase.',
-   'Pip appears in the rendered scenery. The floating cup marks where to deliver the second reward.'],
-  ['desk','First stay','The welcome','The front porch introduces the pair. The check-in at the counter gives the player a reason to earn the first acorn.',
-   'Use the same room for the conversation and the walkable view. The brass keys, fireplace and desk anchor the cut.',
-   'Sound starts muted. Players can turn on rain and short musical cues.'],
-  ['quests','Core loop','A task counts twice','The quest book accepts the player’s own tasks or a small suggestion. An unfinished item can be replaced.',
-   'Each task pays one acorn and counts toward opening rooms. Spending acorns never reduces the task count.',
-   'The player can finish both tasks in the lobby or leave the second until later. Task text stays on the device.'],
-  ['phone','Controls','One action at a time','The lower panel shows the current objective and a button that can complete the same action as a room marker.',
-   'Tap the floor to walk. Tap the marker to approach the target. On a keyboard use WASD or arrows, then E.',
-   'The top bar keeps the balance, quest book, sound and menu available. The camera follows the keeper in a narrow crop.'],
-  ['frontplay','Build notes','Walkable lobby','The game draws a live Three.js keeper over a fixed Blender render. The room and the player share an orthographic camera tilted 37° down.',
-   'The first marker opens the quest book. Earning an acorn moves it to the stairs.',
-   'Pip’s unfinished story and personal task names stay in this tab. After his stay, the browser stores hotel progress, lamp choice and wardrobe locally.'],
-  ['atticplay','Developer notes','Inside the build','First-Stay.html runs offline. Two opening rooms lead to six walkable destinations. Each has a letter and wearable souvenir. The task list uses session storage in this tab.',
-   'inn/src/engine.js — Three.js movement, camera projection and room markers.',
-   'inn/src/play.html — quests, dialogue, sound and the illustrated guestbook.',
-   'inn/scenes.py and inn/export.py — Blender sets and the player mesh.',
-   'bun inn/build.mjs — bundle both pages using the prepared art.'],
-  ['off','Lighting','Before the lamp','The empty brass stand marks where a lamp will go. Moonlight falls across the writing desk.',
-   'Choose one of two desk lamps, then confirm a cost of one acorn.',
-   'Compare the next two frames. The room geometry and camera stay fixed so the effect of the lamp is clear.'],
-  ['gold','Lighting','Acorn lamp','The golden lamp adds warm light to the book, floor and rug.',
-   'The chosen lamp stays on the writing desk for the rest of this stay.',
-   'Both lamp options cost one acorn. The story is the same for each.'],
-  ['berry','Lighting','Strawberry lamp','The second choice brings a warmer pink glow to the same writing desk.',
-   'The actor’s key light changes with the room. The lamp choice carries into the close-up, the cocoa scene and the guestbook.'],
-  ['room','Pip’s writing desk','One acorn for light','Pip can start writing. His first line introduces a star afraid of the dark, but he is stuck on the ending.',
-   'The scene uses a separate camera framing for tall phones.',
-   'Continue with the strawberry variant or see what happens after cocoa.'],
-  ['rose','Pip’s writing desk','A pink glow','Pip gets the same quiet corner and a different reading light.',
-   'The room responds to the player’s choice immediately. The selected lamp stays visible when play resumes.'],
-  ['litplay','Playable rooms','Upstairs with Pip','The second task earns the acorn for a hot drink. If both tasks are done, the player can serve Pip right away.',
-   'Use the cup marker, press E or choose Bring cocoa in the task panel.',
-   'Spending the last acorn ends the active part of the evening. The player can advance to morning at any time.'],
-  ['cocoa','First stay','A little inspiration','A firefly appears as Pip takes a break. Now he knows how the star gets home.',
-   'The delivered drink, pencil and little visitor are visible in the close-up.',
-   'Saying goodnight advances to the letter. There is no real-time wait.'],
-  ['mail','Guestbook','A first edition','The guestbook records both completed tasks, the selected lamp, Pip’s note and his illustrated book.',
-   'The book opens from the guestbook. The next three frames are its pages.',
-   'Explore the hotel to continue restoring rooms. Replaying Pip’s stay preserves the hotel and wardrobe.'],
+  ['toy','Visual direction','The sunny crossroads','The green inn door, coral mailbox and arched bridge should be easy to spot from the first camera position.',
+   'Frame the paths with round foliage. Warm shadows separate the trees, while blue water draws the eye across the bridge.',
+   'Keep one quest above five illustrated tabs on a phone. The game uses acorns in place of the concept’s pearls.'],
+  ['phone','Inn grounds · Arrival','Day one','The keeper starts on the path between the inn and a shuttered bakery. A star marks the mailbox and the first letter from Maple.',
+   'Tap Explore for signs or open Map to choose a destination. The camera follows the cat at a fixed 37° tilt.',
+   'The checkmark completes the visible task, earns one acorn and advances restoration. The paw opens the keeper profile.'],
+  ['grounds','Inn grounds · 5 tasks','Opening day','The fifth real task rolls up the bakery shutter across the river. The first room is open, and Maple’s hat is available in Outfits.',
+   'This keeper spent two acorns on Pip’s stay and two on the baker’s hat. The remaining balance is one.',
+   'A separate scavenger hunt brings Pip to the picnic. Find a berry, daisy, mushroom and shell. The Bag can guide you to each one.'],
+  ['restored','Inn grounds · 20 tasks','A fully restored inn','Every room leaves a trace outside. Look for Pearl’s lanterns on the pier, mushroom lights on the path and blossoms on the bridge.',
+   'Fig builds a snowman beside the bakery. Pip brings a telescope to the beach.',
+   'The hotel directory now has all six suites, plus the lobby and Pip’s attic. The quest book still works after the last opening.'],
+  ['inn','Art direction','The first inn','The early tree hotel set the mood for the interiors. Look for the brass keys and warm timber behind the reception desk.',
+   'The current grounds use a red petal roof and green door. Amber light carries the warmth of the original painting indoors.'],
+  ['cat','Character design','From photo to 3D','The real cat’s full cheeks, olive eyes, forehead stripes and ringed tail gave the keeper a distinct silhouette.',
+   'A red scarf and cross-body satchel help the keeper stand out from the golden path. The game mesh carries baked coat colors.'],
+  ['keeper','Characters','The innkeeper','Our host looks deeply serious about even the smallest errand.',
+   'Silver-Meadow.blend supplies the model. The live character blinks, turns into each step, swings its paws and jumps when a quest is done.',
+   'Each hat attaches to the head and stays on through walks, room changes and reloads.'],
+  ['pip','Characters','Pip, the first guest','A writer in a yellow raincoat needs to finish a bedtime story for his little sister.',
+   'Look for his suitcase beside the front desk. His story can wait as long as the player needs.',
+   'Pip is also the last guest to write a letter. The observatory brings his story back to the two lights.'],
+  ['quests','Core loop','One task, two rewards','Add a real task or pick a suggestion. Make one task current, edit it or set it to repeat each day.',
+   'The checkmark earns one spendable acorn and advances the lifetime task total. Buying something never delays a room opening.',
+   'A daily quest returns on the next local calendar day. Missing a day costs nothing.'],
+  ['outfits','Wardrobe','Six guest souvenirs','Every room releases a new hat for two acorns. Tap a portrait for a closer look, then buy and wear it.',
+   'The keeper can swap owned hats for free or return to the red scarf. The portraits use the same 3D character and hats as the game.',
+   'At twenty tasks, buying all six hats and both gifts for Pip leaves six acorns.'],
+  ['map','Controls','Across the bridge','Choose a map stop and the keeper walks there. The path around the river follows the bridge and avoids the rails.',
+   'Tap the ground or drag to steer. Pinch or scroll to zoom. Use WASD or arrows on a keyboard, E to interact and 0 to reset zoom.',
+   'Choose Inn for the lobby. Inside, tap the room name to visit another room or use the back arrow to return.'],
+  ['post','Mail','A quest from someone you love','Choose Make a postcard, write a task and add an optional note. Copy it into a message for the other keeper.',
+   'The standalone game creates text to paste under Open a postcard. The hosted game creates a link. Anyone who receives either can read it.',
+   'The recipient can accept the quest or decline it. Each player keeps a separate quest book.'],
+  ['save','Keeper profile','Bring the inn along','The browser saves the task list, room progress, finds, wardrobe and Pip’s stay locally. Each visit starts outside.',
+   'Open the paw menu and export before moving to a different browser, file location or device. Import the JSON file there and confirm replacement.',
+   'There is no account or automatic sync. Keep the backup private because it includes task names and notes.'],
+  ['lobby','First stay · Downstairs','Welcome to the lobby','Walk up to Pip for his request. The front desk opens the guestbook and the stairs lead to the hotel directory.',
+   'The silver keeper, ginger guest and furniture all share a live 3D scene. Explore brings the room signs back into view.',
+   'Quests stays within reach here and upstairs. Two completed tasks cover the whole stay.'],
+  ['desk','First stay · Dialogue','A promise to his sister','Pip needs somewhere quiet to write. The first acorn buys a reading lamp for the attic.',
+   'The conversation uses an illustrated close-up. Choosing a lamp takes the keeper upstairs.'],
+  ['off','Lighting study','Before the lamp','A cool window lights the desk. Compare the same camera position with either reading lamp.',
+   'These three frames show the actual 3D attic. Both lamps cost one acorn and unlock the same next step.'],
+  ['gold','Lighting study','Acorn lamp','A warm acorn-shaped lamp lights the writing desk. Pip starts his story about a star afraid of the dark.',
+   'The saved choice controls the light, the model on the desk and the illustrated close-up.'],
+  ['berry','Lighting study','Strawberry lamp','A berry-shaped shade brings a warmer pink glow to the same desk.',
+   'The selected lamp stays in the attic when the keeper goes back downstairs.'],
+  ['room','First stay · Dialogue','By acorn light','Pip has a beginning. Now he needs a way for the little star to get home. A hot drink might help.'],
+  ['rose','First stay · Dialogue','By strawberry light','The lamp the player chose in the lobby appears beside Pip in his illustrated close-up.'],
+  ['attic','First stay · Upstairs','Cocoa for Pip','Tap Pip or the writing desk and spend a second acorn on cocoa. A firefly appears by the cup.',
+   'Pip leaves a letter and a picture book. Open Mail to read Two Little Lights again.'],
+  ['cocoa','First stay · Dialogue','A little inspiration','A firefly lands on Pip’s cup. Suddenly he knows how to end the story. The keeper gets the very first copy.'],
   ['star','Two Little Lights · 1 of 3','At the edge of the woods','Once there was a star afraid of the dark. At the edge of the woods, she tucked in all five points and waited for morning.'],
   ['friend','Two Little Lights · 2 of 3','A small light','“I can shine as far as that mushroom,” blinked a firefly. “I can do the next one,” said the star.'],
   ['home','Two Little Lights · 3 of 3','The long way home','They took turns lighting the path all the way home. At the door the star whispered, “Could we take the long way tomorrow?”'],
-  ...wings.map(w=>[w.id,'Hotel map · '+w.at+' tasks',w.name,
-    'Inspired by '+w.from+' in Honeybell Isles. The inn reopens this room after '+w.at+' tasks, including the two from Pip’s stay.',
+  ...wings.map(w=>[w.id,'Room unlock · '+w.at+' tasks',w.name,
     w.host+' writes, “'+w.line+'”',
-    'Souvenir · '+w.hat+' for 2 acorns. The keeper can wear it throughout the hotel. Spending acorns never delays the next opening.']),
-  ['studio','Future stays','Gifts from guests','The red scarf and satchel are the starting outfit. Future guests could leave keepsakes the player can wear or place in the inn.',
-   'A visiting tailor could offer a choice between a patchwork scarf and curtains for the attic.',
-   'A partner could tuck a suggested task and a personal note into the morning mail. Let the player decide whether to add it.',
-   'Keep each gift tied to its guestbook entry so an object can bring back the story of a stay.']
+    'This room brings '+w.from+' from Honeybell Isles into the inn. '+w.gift,
+    'Souvenir · '+w.hat+' for two acorns. The keeper is wearing it here.']),
+  ['buildnotes','Development','Inside the build','TypeScript and Three.js draw the grounds, keeper and eight interiors in real time. Blender supplies the cat mesh and illustrated story scenes.',
+   'meadow/scene.ts sets the camera. world.ts handles input and travel. hotel.ts, interior.ts and suites.ts build and furnish rooms.',
+   'meadow/progress.ts handles tasks and saves. inn/wings.json supplies the unlocks on this board and in the game.',
+   'Run bun meadow/build.mjs for the standalone game and the five files in Acorn-Inn-Web. The game needs WebGL 2.'],
+  ['testphone','Up next · Device testing','A first day on a phone','Test an actual phone from the first load to an offline return. The current checks use simulated touch in a desktop browser.',
+   'Serve Acorn-Inn-Web over HTTPS. Open the game, wait for the garden, then install it from the browser menu.',
+   'Try walking across the bridge, adding a task with the keyboard open and zooming in the lobby.',
+   'Close the installed app, disconnect and reopen it. Check the saved quest, room access and hat.'],
+  ['polish','Up next · Character','Softer cheeks','Round out the lower cheeks where they taper into the muzzle. Keep the olive eyes, silver stripes and sleepy expression.',
+   'Compare the front and three-quarter views against the real cat. Check the silhouette again at phone size in the garden.',
+   'After editing Silver-Meadow.blend, export the keeper and refresh the wardrobe portraits.'],
+  ['guest','Up next · Guest stories','A morning with Maple','What if the bakery’s first guest asked the keeper to help pack breakfast for Pip?',
+   'Try one small choice between a warm roll and a jar of strawberry jam. Let the choice change the picnic and the next letter.',
+   'Keep the fifth task as the bakery unlock. This story would be optional.']
+];
+const groups=[
+  {toy:'Art target',phone:'Day one',grounds:'5 tasks',restored:'20 tasks'},
+  {off:'Unlit',gold:'Acorn',berry:'Strawberry'},
+  {lobby:'Lobby',attic:'Attic',star:'Read the book'},
+  {room:'Acorn',rose:'Strawberry',cocoa:'Cocoa'},
+  {quests:'Quests',outfits:'Outfits',post:'Postcards',save:'Saves'},
+  {testphone:'Phone',polish:'Keeper',guest:'Guest story'},
+  {buildnotes:'Architecture',map:'Controls'}
 ];
 const sources=new Map();
 all('.artwork[data-id]').forEach(b=>sources.set(b.dataset.id,b.querySelector('img')));
 all('[data-src]').forEach(img=>sources.set(img.dataset.src,img));
+for(const [id,source] of Object.entries({buildnotes:'restored',testphone:'phone',guest:'bakery'})){
+  sources.set(id,sources.get(source));
+}
 let current=0;
 const thumbs=$('#thumbs');
 for(const [id,,title] of notes){
@@ -787,25 +813,26 @@ function showNote(index){
   const [id,category,title,text,...facts]=notes[current],img=sources.get(id),plate=$('#plate');
   $('#category').textContent=category;
   $('#counter').textContent=' · '+(current+1)+' / '+notes.length;
-  const reference=['inn','toy','cat'].includes(id),status=$('#status');
-  status.textContent=id==='toy'?'Art target':id==='studio'?'Idea':reference?'Reference':'In prototype';
-  status.classList.toggle('live',!reference&&id!=='studio');
+  const proposal=['testphone','polish','guest'].includes(id);
+  const reference=['inn','cat','keeper','pip'].includes(id);
+  const status=$('#status');
+  status.textContent=proposal?'Proposed':id==='toy'?'Art target':reference?'Reference':
+    ['desk','room','rose','cocoa','star','friend','home'].includes(id)?'Story art':'Current build';
+  status.classList.toggle('live',!proposal&&!reference&&id!=='toy');
   plate.src=img.src;plate.alt=img.alt;
   plate.classList.toggle('cutout',id==='keeper'||id==='pip');
-  plate.classList.toggle('portrait',['inn','toy','phone','cat','quests'].includes(id));
+  plate.classList.toggle('portrait',['inn','toy','phone','grounds','cat','quests','map','post','save','outfits','testphone'].includes(id));
   $('#subject').textContent=title;$('#brief').textContent=text;
-  const compare=['off','gold','berry'].includes(id);
+  const related=groups.find(group=>Object.hasOwn(group,id));
   const options=$('#options');
-  options.hidden=!compare;
-  if(compare){
-    options.replaceChildren(...['off','gold','berry'].map((key,i)=>{
-      const button=document.createElement('button');
-      button.textContent=['Unlit','Acorn','Strawberry'][i];
-      button.setAttribute('aria-pressed',String(id===key));
-      button.onclick=()=>{showNote(notes.findIndex(n=>n[0]===key));options.children[i].focus({preventScroll:true})};
-      return button;
-    }));
-  }
+  options.hidden=!related;
+  options.replaceChildren(...Object.entries(related??{}).map(([key,label],i)=>{
+    const button=document.createElement('button');
+    button.textContent=label;
+    button.setAttribute('aria-pressed',String(id===key));
+    button.onclick=()=>{showNote(notes.findIndex(n=>n[0]===key));options.children[i]?.focus({preventScroll:true})};
+    return button;
+  }));
   $('#facts').replaceChildren(...facts.map(fact=>{const li=document.createElement('li');li.textContent=fact;return li}));
   $('#facts').hidden=!facts.length;
   for(const btn of thumbs.children)btn.setAttribute('aria-pressed',String(btn.dataset.id===id));
@@ -859,4 +886,3 @@ view.addEventListener('focusin',e=>{
 </script>
 </body>
 </html>
-

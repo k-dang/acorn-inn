@@ -16,7 +16,7 @@ Open `Little-Acorn-Inn.html` in a browser with WebGL 2. The same build creates `
 ## Project files
 
 - [meadow/](meadow/) contains the current Three.js game.
-- [inn/](inn/README.md) contains shared artwork and room data, the design board and the earlier prototype. Run `bun inn/build.mjs` to recreate the board and prototype.
+- [inn/](inn/README.md) contains shared artwork and room data, the design board and the earlier prototype. Run `bun inn/build.mjs` to rebuild the game, canvas and prototype. Open `Acorn-Inn.html` for the design canvas.
 - [Silver-Meadow.blend](Silver-Meadow.blend) is the keeper model. [blender/](blender/) and [three/](three/) contain the character studies.
 - [concepts/](concepts/) and [renders/](renders/) preserve the visual references. Open [gallery.html](gallery.html) for the original concept art.
 
