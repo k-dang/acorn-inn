@@ -6,11 +6,7 @@ __pycache__/
 *.blend[0-9]*
 
 # Generated pages, web build and downloadable archives
-/Little-Acorn-Inn.html
-/Acorn-Inn-Web/
-/Acorn-Inn.html
-/First-Stay.html
-/Silver.html
+/dist/
 /*.zip
 
 # Player exports contain personal tasks and notes

@@ -1,11 +1,20 @@
 {
   "name": "acorn-inn",
   "dependencies": {
-    "playwright-core": "^1.62.1",
     "three": "^0.177.0"
   },
   "devDependencies": {
     "@types/three": "^0.177.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "playwright-core": "^1.62.1"
+  },
+  "private": true,
+  "scripts": {
+    "dev": "bun web/scripts/dev.mjs",
+    "build": "bun web/scripts/build.mjs",
+    "check": "bun --bun tsc -p web",
+    "test:e2e": "bun run build && bun web/tests/check.mjs",
+    "build:canvas": "bun run build && bun design/canvas/build.mjs",
+    "test:canvas": "bun run build:canvas && bun design/canvas/check.mjs"
   }
 }

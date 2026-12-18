@@ -2,27 +2,43 @@
 
 Play as a silver cat who runs a woodland inn. Completing real-life tasks earns acorns, welcomes new guests and opens rooms.
 
-## Build the game
+## Play locally
 
-From the repository root, use Node.js, npm and Bun.
+Run these commands from the repository root with Bun.
 
 ```sh
-npm ci
-bun meadow/build.mjs
+bun install --frozen-lockfile
+bun run dev
 ```
 
-Open `Little-Acorn-Inn.html` in a browser with WebGL 2. The same build creates `Acorn-Inn-Web/` for mobile installation. The [game guide](meadow/README.md) covers controls, local saves, testing, hosting and editing the models.
+Open http://127.0.0.1:3000 in a WebGL 2 browser. Refresh to rebuild the game after editing. The development server serves the standalone page without installing a service worker.
+
+## Build and verify
+
+| Command | Result |
+| --- | --- |
+| `bun run build` | Standalone `dist/Little-Acorn-Inn.html` and installable `dist/Acorn-Inn-Web/` |
+| `bun run check` | Type-check the game |
+| `bun test` | Check navigation and progression |
+| `bun run test:e2e` | Build and play through the offline game in Chromium |
+| `bun run build:canvas` | Build the game, design canvas and original prototype together in `dist/` |
+| `bun run test:canvas` | Build and check the canvas, game links and prototype on desktop and mobile |
+
+For browser checks, install Chromium once with `bunx --bun playwright-core install chromium`.
+
+**Moving an existing save** — Export your save from the old page before changing file locations or switching to the development server. Import it from the keeper profile on the new page.
 
 ## Project files
 
-- [meadow/](meadow/) contains the current Three.js game.
-- [inn/](inn/README.md) contains shared artwork and room data, the design board and the earlier prototype. Run `bun inn/build.mjs` to rebuild the game, canvas and prototype. Open `Acorn-Inn.html` for the design canvas.
-- [Silver-Meadow.blend](Silver-Meadow.blend) is the keeper model. [blender/](blender/) and [three/](three/) contain the character studies.
-- [concepts/](concepts/) and [renders/](renders/) preserve the visual references. Open [gallery.html](gallery.html) for the original concept art.
+- [web/](web/README.md) contains the Three.js game, its assets, data, scripts and tests. See the game guide for controls, saves, hosting and editing.
+- [blender/](blender/) contains the [keeper model](blender/models/Silver-Meadow.blend), early studies and authoring scripts.
+- [design/canvas/](design/canvas/README.md) contains the design board. Open `dist/Acorn-Inn.html` after building it.
+- [design/concepts/](design/concepts/) and [design/renders/](design/renders/) preserve visual references. Open the [gallery](design/gallery.html) for the original concept art.
+- [archive/](archive/) contains the First Stay prototype and the early character viewer.
 
-To recreate the early Three.js character viewer, install Chromium with `npx playwright-core install chromium` if needed, then run these commands. The render script writes `Silver.html` and updates the four `renders/three-*.png` views.
+To recreate the viewer with Chromium, run the following from the root. This writes `dist/Silver.html` and updates the four `design/renders/three-*.png` views.
 
 ```sh
-bun build three/view.js --target=browser --minify --outfile=.temp/view.js
-node render.mjs
+bun build archive/character-viewer/view.js --target=browser --minify --outfile=.temp/view.js
+bun archive/character-viewer/render.mjs
 ```

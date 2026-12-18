@@ -6,4 +6,4 @@
 *.woff2 binary
 
 # Standalone gallery with embedded concept art.
-/gallery.html -diff
+/design/gallery.html -diff
