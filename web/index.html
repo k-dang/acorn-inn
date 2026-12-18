@@ -6,17 +6,19 @@
 <meta name="theme-color" content="#446742">
 <title>The Little Acorn Inn</title>
 <style>
-@font-face{font-family:Nunito;src:url(@@font@@) format('woff2');font-weight:700 1000;font-display:swap}
-@@styles@@
+@font-face{font-family:Nunito;src:url(assets/fonts/nunito-game.woff2) format('woff2');font-weight:700 1000;font-display:swap}
 </style>
+<link rel="stylesheet" href="src/ui/hud.css">
+<link rel="stylesheet" href="src/ui/map.css">
+<link rel="stylesheet" href="src/ui/style.css">
 </head>
 <body>
 <canvas aria-label="Inn grounds. Tap to walk or use the arrow keys. Press E to interact." tabindex="0"></canvas>
 <div id="markers"></div>
 <div id="hud"></div>
 <dialog id="sheet" aria-labelledby="title"></dialog>
-<div id="splash"><div><img src="@@portrait@@" alt=""><h1>The Little Acorn Inn</h1><p>Opening the garden gate…</p></div></div>
-<script type="application/json" id="resources">@@art@@</script>
-<script>@@game@@</script>
+<div id="splash"><div><img src="assets/portraits/keeper.webp" alt=""><h1>The Little Acorn Inn</h1><p>Opening the garden gate…</p></div></div>
+<script type="application/json" id="resources"></script>
+<script type="module" src="./scripts/client.mjs"></script>
 </body>
 </html>

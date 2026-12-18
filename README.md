@@ -11,7 +11,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open http://127.0.0.1:3000 in a WebGL 2 browser. Refresh to rebuild the game after editing. The development server serves the standalone page without installing a service worker.
+Open http://127.0.0.1:3000 in a WebGL 2 browser. Bun serves the game directly from source. CSS edits update in place and TypeScript edits reload the page. Development loads assets by URL and skips the offline service worker. Run `bun run build` only when you need the portable HTML or installable site.
 
 ## Build and verify
 
