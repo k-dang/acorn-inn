@@ -3,6 +3,8 @@
 Open `Acorn-Inn.html` in a browser. Keep the three HTML files together. **Play game** opens `Little-Acorn-Inn.html`. The **?** menu links to `First-Stay.html`, the earlier two-room prototype. The current game and prototype keep separate saves. See the [game guide](../meadow/README.md) for the current controls, saves and phone installation.
 
 - Open the center comparison to switch between the art target, arrival, five tasks and twenty tasks.
+- In **Core loop**, open **Why come back?** for the immediate reward, Pip’s first stay and the longer restoration goal.
+- Choose **Future stays** to explore guest relationships, decorating, collections, a changing world and free play. The examples use existing art as reference. **No penalties for time away** explains the return experience these proposals should preserve.
 - Open either room, compare the attic lamps or read Pip’s book. The six unlocks show the 3D rooms and matching hats.
 - Choose **Build** for architecture, controls, saves and postcards. **Up next** lists proposals for review.
 

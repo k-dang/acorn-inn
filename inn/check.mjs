@@ -39,6 +39,17 @@ try {
       await page.locator('#plate').evaluate(img => img.decode());
     }
     await click('#inspect [data-close]');
+    await click('#loop [data-id=motivation]');
+    await options.getByRole('button', {name: 'Tasks', exact: true}).click();
+    assert.equal(await page.locator('#status').textContent(), 'Current build');
+    await click('#inspect [data-close]');
+    await click('#future [data-id=friends]');
+    for (const label of ['Decor', 'Collections', 'Seasons', 'Free play', 'Time away']) {
+      await options.getByRole('button', {name: label, exact: true}).click();
+      assert.match(await page.locator('#status').textContent(), /^Proposed/);
+      await page.locator('#plate').evaluate(img => img.decode());
+    }
+    await click('#inspect [data-close]');
     await click('#rooms [data-id=off]');
     for (const choice of ['Acorn','Strawberry']) {
       await page.locator('#options').getByRole('button', {name: choice, exact:true}).click();

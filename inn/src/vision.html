@@ -50,7 +50,7 @@ nav button:hover,.round:hover,.jump:hover,.zoom button:hover{background:#efe8da}
 #surface{position:absolute;inset:var(--bar) 0 var(--foot);touch-action:none;user-select:none;cursor:grab;overflow:hidden;overflow:clip;outline:none}
 #dots{position:fixed;z-index:-1;inset:0;background-image:radial-gradient(circle,#95815c50 1px,transparent 1.25px);background-size:20px 20px}
 #surface.panning,#surface.panning *{cursor:grabbing!important}
-#paper{position:absolute;left:0;top:0;width:1840px;height:1000px;transform-origin:0 0;will-change:transform}
+#paper{position:absolute;left:0;top:0;width:1840px;height:1240px;transform-origin:0 0;will-change:transform}
 .links{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;overflow:visible;fill:none;stroke:#947958;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .links .route{stroke:#a95f39;stroke-width:4}
 .links .dash{stroke-dasharray:6 9}
@@ -59,7 +59,7 @@ nav button:hover,.round:hover,.jump:hover,.zoom button:hover{background:#efe8da}
 #art{left:18px;top:11px;width:456px;height:477px}
 #cast{left:19px;top:545px;width:456px;height:430px}
 #anchor{left:575px;top:13px;width:690px;height:423px}
-#loop{left:542px;top:496px;width:756px;height:188px}
+#loop{left:542px;top:487px;width:756px;height:210px}
 #rooms{left:541px;top:741px;width:758px;height:250px}
 #build{left:1373px;top:11px;width:447px;height:480px}
 #reward{left:1370px;top:535px;width:459px;height:258px}
@@ -122,7 +122,9 @@ h3{font:680 28px/1.1 var(--head);letter-spacing:-.03em;color:var(--leaf)}
 .person p{font-size:20px;font-weight:650;line-height:1.25;margin-top:6px}
 #loop{padding:18px 28px;background:var(--card);border-radius:13px;border:1px solid #cdbb97;box-shadow:0 3px 0 #dad0b8,0 6px 12px #5c35151a}
 #loop h2{font-size:32px}
-#loop .rule{font-size:19px;font-weight:800;color:var(--muted)}
+#loop .rule{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800;color:var(--leaf);margin-top:6px}
+#loop .rule::before,#loop .rule::after{content:"";width:85px;border-top:2px dotted #be8e59}
+#status{white-space:normal}
 .sequence{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr 36px 1fr;align-items:center;margin:5px -9px 0}
 .sequence button{font-size:20px;font-weight:830;letter-spacing:-.02em;line-height:1.25;text-align:center}
 .sequence button>svg{width:72px;height:72px;margin:0 auto 3px;filter:drop-shadow(1px 3px 0 #674b2924);transition:transform .18s}
@@ -208,13 +210,27 @@ dialog::backdrop{background:#15251ed9;backdrop-filter:blur(9px)}
 #help p{margin-bottom:21px}
 .helpRow{justify-content:space-between;gap:6px;padding:9px 0;border-top:1px solid var(--rule);font-size:14px}
 kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border:1px solid #d0c4ac;border-bottom-width:2px;padding:1px 7px;border-radius:6px}
-@media(max-width:1230px){
+#future{left:18px;top:1022px;width:1804px;height:208px;border-top:3px dashed #ad9469;padding-top:13px}
+#future h2{font-size:32px}
+#future .stageTitle{justify-content:flex-start;gap:18px}
+#future .smallButton{margin-left:auto}
+.ideas{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:15px}
+.ideas button{display:flex;align-items:center;gap:13px;background:var(--card);padding:9px;border:1px solid #bfa68477;box-shadow:var(--lift);border-radius:6px;text-align:left;height:134px}
+.ideas button:nth-child(odd){transform:rotate(-.75deg)}
+.ideas img{width:108px;height:114px;flex:none;border-radius:4px;object-position:50% 46%}
+.ideas b{display:block;font:680 24px/1.07 var(--head);letter-spacing:-.035em;color:var(--leaf);margin-bottom:7px}
+.ideas span{font-size:18px;font-weight:710;line-height:1.23}
+.ideas button:hover{outline:3px solid var(--rust);outline-offset:2px}
+.ideas button:hover b{color:var(--rust)}
+.ideas [data-id=leisure] img{object-position:67% 50%}
+#future .pill{padding:6px 12px;background:#ffe5a8;border-radius:18px}
+@media(max-width:1320px){
   nav button{padding:8px 7px;font-size:13px}
   header{padding:0 14px;gap:8px}
   .brand b{font-size:18px}
   .play{font-size:14px;padding:10px 13px}
 }
-@media(max-width:1080px){
+@media(max-width:1140px){
   nav{display:none}
   .jump{display:flex}
   #jumpTitle{overflow:hidden;text-overflow:ellipsis;max-width:148px}
@@ -269,17 +285,23 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   #mobileNav{max-width:calc(100vw - 174px)}
 }
 @media screen and (max-aspect-ratio:4/5){
-  #paper{width:1000px;height:2075px}
+  #paper{width:1000px;height:2560px}
   .links{display:none}
   .portraitLinks{display:block}
   #anchor{left:155px;top:12px}
   #art{left:16px;top:505px}
   #cast{left:527px;top:529px}
-  #loop{left:122px;top:1025px}
+  #loop{left:122px;top:1019px}
   #rooms{left:121px;top:1264px}
   #build{left:17px;top:1574px}
   #reward{left:523px;top:1574px}
   #later{left:531px;top:1892px}
+  #future{left:20px;top:2070px;width:960px;height:478px}
+  .ideas{grid-template-columns:repeat(2,1fr);gap:12px 23px}
+  .ideas button{height:123px;padding:8px}
+  .ideas img{height:105px;width:132px}
+  .ideas button:last-child{grid-column:1/-1;transform:none}
+  .ideas button:last-child img{width:43%;object-position:center 67%}
   #map{width:69px}
   #thumbs button{height:45px}
 }
@@ -302,7 +324,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   :root{--bar:0;--foot:0}
   body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   header,.dock,#map,#toast,dialog{display:none!important}
-  #paper{transform:translate(0,112px) scale(.835)!important}
+  #paper{transform:translate(0,12px) scale(.825)!important}
   #surface{position:static}
 }
 </style>
@@ -427,16 +449,16 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 <div id="dots"></div>
 <main id="surface" aria-label="The Little Acorn Inn game design canvas" tabindex="0">
   <div id="paper">
-    <svg class="links portraitLinks" viewBox="0 0 1000 2075" aria-hidden="true">
+    <svg class="links portraitLinks" viewBox="0 0 1000 2560" aria-hidden="true">
       <path class="dash" d="M152 272Q22 315 80 482m-18-14 18 16 8-20M852 272q135 72 57 238m-5-21 5 23 21-12"/>
-      <path class="route" d="M500 442q-43 93 0 277t0 291m-12-18 11 20 18-14M500 1218q-8 22 1 39m-16-13 17 14 10-20"/>
+      <path class="route" d="M500 442q-43 93 0 277t0 291m-12-18 11 20 18-14M500 1233q-8 10 1 24m-16-13 17 14 10-20"/>
       <path d="M270 1506q-5 36-34 54m1-20-3 22 19 1M736 1508q8 38 40 55m-2-20 4 21-21 1"/>
       <path class="dash" d="M744 1848q-13 20 5 48"/>
     </svg>
-    <svg class="links" viewBox="0 0 1840 1000" aria-hidden="true">
+    <svg class="links" viewBox="0 0 1840 1240" aria-hidden="true">
       <path class="dash" d="M446 172q51-42 115-21M549 139l14 12-17 7"/>
       <path d="M542 603q-47-6-58 32m-6-17 6 19 14-12"/>
-      <path class="route" d="M918 438q10 20 0 46m-9-16 9 17 14-13M918 687q-9 22 1 45m-14-12 14 13 7-17"/>
+      <path class="route" d="M918 438q10 20 0 39m-9-16 9 17 14-13M918 704q-9 12 1 28m-14-12 14 13 7-17"/>
       <path d="M1330 236q-30-23-56-5m18 6-19-5 9-15"/>
       <path class="dash" d="M1299 607c38-32 61-81 113-109m-6 17 8-19-19-1"/>
       <path class="route" d="M1291 898C1361 875 1311 716 1362 708m-11-12 12 12-11 14"/>
@@ -491,6 +513,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
     <section id="loop" class="zone" aria-label="Core gameplay loop">
       <div class="stageTitle">
         <button data-jump="loop"><h2>Core loop</h2></button>
+        <button data-id="motivation" class="smallButton">Why come back? ↗</button>
         <button data-id="quests" class="smallButton">Task rules <svg aria-hidden="true"><use href="#arr"/></svg></button>
       </div>
       <div class="sequence">
@@ -502,6 +525,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
         <svg aria-hidden="true"><use href="#dotted"/></svg>
         <button data-id="outfits"><svg aria-hidden="true"><use href="#hat"/></svg>Collect hats</button>
       </div>
+      <p class="rule">↶ Choose the next guest to help or room to open</p>
     </section>
     <section class="zone" id="rooms" aria-label="Playable rooms">
       <div class="stageTitle">
@@ -553,10 +577,24 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
       <button class="next" data-id="polish">Refine the keeper’s cheeks <span>↗</span></button>
       <button class="next" data-id="guest">Give the next guest a story <span>↗</span></button>
     </section>
+    <section id="future" class="zone" aria-label="Future stays">
+      <div class="stageTitle">
+        <button data-jump="future"><h2>Future stays</h2></button>
+        <span class="pill">Proposed</span>
+        <button class="smallButton" data-id="rest">No penalties for time away ↗</button>
+      </div>
+      <div class="ideas">
+        <button data-id="friends"><span><b>Friendships</b>Guests remember the little things you did for them.</span></button>
+        <button data-id="decor"><span><b>Decorating</b>Pick wallpaper, place furniture and plant a garden.</span></button>
+        <button data-id="collect"><span><b>Collections</b>Fill a scrapbook with outfits, recipes and keepsakes.</span></button>
+        <button data-id="seasons"><span><b>A living inn</b>Meet a travelling merchant on a snowy evening.</span></button>
+        <button data-id="leisure"><span><b>Free play</b>Fish, garden, cook or explore with an empty task list.</span></button>
+      </div>
+    </section>
   </div>
 </main>
 <button id="map" aria-label="Minimap. Click to center or press Enter to fit the board." title="Click to recenter" hidden>
-  <svg viewBox="0 0 1840 1000" aria-hidden="true"><g id="boxes"></g>
+  <svg viewBox="0 0 1840 1240" aria-hidden="true"><g id="boxes"></g>
   <rect id="extent" x="0" y="0" width="1800" height="1000" fill="#28564013" stroke="#235540" stroke-width="29" rx="23"/></svg>
 </button>
 <footer class="dock">
@@ -634,7 +672,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 'use strict';
 const $=selector=>document.querySelector(selector);
 const all=selector=>Array.from(document.querySelectorAll(selector));
-const topics={all:'Overview',art:'Art direction',cast:'Characters',loop:'Core loop',rooms:'First stay',build:'Build',reward:'Unlocks',later:'Up next'};
+const topics={all:'Overview',art:'Art direction',cast:'Characters',loop:'Core loop',rooms:'First stay',build:'Build',reward:'Unlocks',later:'Up next',future:'Future stays'};
 const view=$('#surface'),paper=$('#paper'),map=$('#map'),extent=$('#extent');
 const inspect=$('#inspect'),help=$('#help');
 const entries=Object.entries(topics);
@@ -647,7 +685,7 @@ for(const menu of all('.jump')){
 function layoutMap(){
   map.querySelector('svg').setAttribute('viewBox','0 0 '+paper.offsetWidth+' '+paper.offsetHeight);
   $('#boxes').innerHTML=all('.zone').map(el=>{
-  const fill=({anchor:'#486651',cast:'#becba7',later:'#efc473',loop:'#c8955e'})[el.id]||'#d4c5a5';
+  const fill=({anchor:'#486651',cast:'#becba7',later:'#efc473',loop:'#c8955e',future:'#739a88'})[el.id]||'#d4c5a5';
   return '<rect x="'+el.offsetLeft+'" y="'+el.offsetTop+'" width="'+el.offsetWidth+'" height="'+el.offsetHeight+'" fill="'+fill+'" rx="36"/>';
   }).join('');
 }
@@ -732,6 +770,10 @@ const notes=[
   ['pip','Characters','Pip, the first guest','A writer in a yellow raincoat needs to finish a bedtime story for his little sister.',
    'Look for his suitcase beside the front desk. His story can wait as long as the player needs.',
    'Pip is also the last guest to write a letter. The observatory brings his story back to the two lights.'],
+  ['motivation','Core loop','Why come back?','One checkmark earns an acorn and brings the next room closer. What happens to the acorn is up to the player.',
+   'Right away · Finish the laundry and tap the checkmark. The keeper jumps and earns one acorn. A task can come from your own list or a postcard you accept.',
+   'Over a visit · Buy Pip a lamp. After the groceries, bring him cocoa. His finished book stays in Mail.',
+   'Over many visits · Those two tasks already count toward the bakery. Three more lift its shutter. The new room, letter and hat give the player a choice about what to do next.'],
   ['quests','Core loop','One task, two rewards','Add a real task or pick a suggestion. Make one task current, edit it or set it to repeat each day.',
    'The checkmark earns one spendable acorn and advances the lifetime task total. Buying something never delays a room opening.',
    'A daily quest returns on the next local calendar day. Missing a day costs nothing.'],
@@ -783,22 +825,48 @@ const notes=[
    'After editing Silver-Meadow.blend, export the keeper and refresh the wardrobe portraits.'],
   ['guest','Up next · Guest stories','A morning with Maple','What if the bakery’s first guest asked the keeper to help pack breakfast for Pip?',
    'Try one small choice between a warm roll and a jar of strawberry jam. Let the choice change the picnic and the next letter.',
-   'Keep the fifth task as the bakery unlock. This story would be optional.']
+   'Keep the fifth task as the bakery unlock. This story would be optional.'],
+  ['friends','Future stays · Relationships','A familiar face','Pip could return with his sister. She would recognize the lamp that helped him write her story.',
+   'Give each guest a habit and a reason to return. Pip likes quiet corners. Maple always brings an extra bun.',
+   'Let a remembered choice change the next conversation. A later letter or shared outing can show how the friendship has grown.'],
+  ['decor','Future stays · Personalization','A room of your own','The lamp is a first taste of decorating. Let the keeper choose the wallpaper, move a chair to the window and plant flowers outside.',
+   'Preview a piece in the room before spending acorns. Let the player rearrange owned pieces freely.',
+   'Show the change on the next visit. A guest might even choose the chair the keeper placed.'],
+  ['collect','Future stays · Collections','A scrapbook of stays','Build on the six hats with complete outfits, handwritten recipes, pressed flowers and seasonal souvenirs.',
+   'A strawberry jam recipe could sit beside Maple’s letter. Opening the page would recall the breakfast they packed for Pip.',
+   'Let seasonal items return. A blank space should offer a clue about where to look next.'],
+  ['seasons','Future stays · A living world','Lanterns at dusk','Imagine arriving in a shower of rain. The bakery lights are on and a travelling merchant is sheltering under the awning.',
+   'Daylight, weather and seasons could change the view, the visitors and what the keeper finds on a walk.',
+   'Let events repeat and leave invitations in Mail. A player who missed the snow festival can still meet its guests.'],
+  ['leisure','Future stays · Free play','An afternoon off','The task list is empty. The keeper could still fish from the pier, tend the garden, cook with Maple or explore a path beyond the bridge.',
+   'Try a short outing first. Catch a fish, pick a herb and make soup to share at the picnic blanket.',
+   'Keep these activities open without spending acorns or adding tasks. Reward the outing with a recipe or a moment with a friend.'],
+  ['rest','Future stays · Design rule','Always welcome back','After a week away, the keeper should find a warm room, healthy plants and a guest who is happy to see them.',
+   'Today, daily tasks return on the next local day. There is no streak to lose, and spending never reduces the room count.',
+   'For future systems, keep friendships intact, never wilt plants during an absence and let missed events return. No catch-up chores or guilt messages.']
 ];
+const futureIdeas={friends:'Friends',decor:'Decor',collect:'Collections',seasons:'Seasons',leisure:'Free play',rest:'Time away'};
 const groups=[
+  futureIdeas,
   {toy:'Art target',phone:'Day one',grounds:'5 tasks',restored:'20 tasks'},
   {off:'Unlit',gold:'Acorn',berry:'Strawberry'},
   {lobby:'Lobby',attic:'Attic',star:'Read the book'},
   {room:'Acorn',rose:'Strawberry',cocoa:'Cocoa'},
-  {quests:'Quests',outfits:'Outfits',post:'Postcards',save:'Saves'},
+  {motivation:'Why return?',quests:'Tasks',outfits:'Outfits',post:'Postcards',save:'Saves'},
   {testphone:'Phone',polish:'Keeper',guest:'Guest story'},
   {buildnotes:'Architecture',map:'Controls'}
 ];
 const sources=new Map();
 all('.artwork[data-id]').forEach(b=>sources.set(b.dataset.id,b.querySelector('img')));
 all('[data-src]').forEach(img=>sources.set(img.dataset.src,img));
-for(const [id,source] of Object.entries({buildnotes:'restored',testphone:'phone',guest:'bakery'})){
+for(const [id,source] of Object.entries({buildnotes:'restored',testphone:'phone',guest:'bakery',motivation:'cocoa',friends:'desk',decor:'room',collect:'tea',seasons:'snow',leisure:'restored',rest:'home'})){
   sources.set(id,sources.get(source));
+}
+for(const button of all('.ideas button')){
+  const picture=sources.get(button.dataset.id).cloneNode();
+  picture.removeAttribute('data-src');
+  picture.alt='';
+  button.prepend(picture);
 }
 let current=0;
 const thumbs=$('#thumbs');
@@ -813,10 +881,11 @@ function showNote(index){
   const [id,category,title,text,...facts]=notes[current],img=sources.get(id),plate=$('#plate');
   $('#category').textContent=category;
   $('#counter').textContent=' · '+(current+1)+' / '+notes.length;
-  const proposal=['testphone','polish','guest'].includes(id);
+  const future=Object.hasOwn(futureIdeas,id);
+  const proposal=future||['testphone','polish','guest'].includes(id);
   const reference=['inn','cat','keeper','pip'].includes(id);
   const status=$('#status');
-  status.textContent=proposal?'Proposed':id==='toy'?'Art target':reference?'Reference':
+  status.textContent=future?'Proposed · reference art':proposal?'Proposed':id==='toy'?'Art target':reference?'Reference':
     ['desk','room','rose','cocoa','star','friend','home'].includes(id)?'Story art':'Current build';
   status.classList.toggle('live',!proposal&&!reference&&id!=='toy');
   plate.src=img.src;plate.alt=img.alt;
