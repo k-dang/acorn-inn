@@ -559,7 +559,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
         <dl>
           <div><dt>World</dt><dd>3D grounds &amp; 8 rooms<br>37° camera tilt</dd></div>
           <div><dt>Movement</dt><dd><button data-id="map">Tap, drag or use keys ↗</button></dd></div>
-          <div><dt>Progress</dt><dd><button data-id="save">Local saves &amp; backup ↗</button></dd></div>
+          <div><dt>Progress</dt><dd><button data-id="save">Local saves ↗</button></dd></div>
           <div><dt>Wardrobe</dt><dd><button data-id="outfits">12 looks ↗</button></dd></div>
         </dl>
         <button class="smallButton" data-id="buildnotes">Inside the build <svg aria-hidden="true"><use href="#arr"/></svg></button>
@@ -664,7 +664,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 <div id="assets" hidden>
   <img data-src="restored" src="@@shot:restored@@" alt="The inn grounds after twenty tasks">
   <img data-src="map" src="@@shot:map@@" alt="The illustrated destination map">
-  <img data-src="save" src="@@shot:save@@" alt="Keeper profile and save controls">
+  <img data-src="save" src="@@shot:save@@" alt="Keeper profile and local save status">
   <img data-src="visitors" src="@@shot:visitors@@" alt="Nova visiting the path while Maple tends the bakery">
   <img data-src="outfits" src="@@shot:outfits@@" alt="The keeper’s outfit sets and souvenir hats">
   <img data-src="friend" src="@@friend@@" alt="A little star meets a firefly">
@@ -817,9 +817,9 @@ const notes=[
   ['map','Controls','Across the bridge','Choose a map stop and the keeper walks there. The path follows the bridge and avoids the rails.',
    'Tap the ground or drag to steer. Use WASD or arrows on a keyboard, E to interact, L for labels and ? for controls.',
    'At the carpet arrows, confirm to leave. The bakery and lobby exit to their own doors outside. The other rooms return to the lobby.'],
-  ['save','Keeper profile','Bring the inn along','The browser saves tasks, completed task count, wardrobe, lamp and sound settings locally.',
-   'Open the paw menu and export before moving to a different browser, file location or device. Import the JSON file there and confirm replacement.',
-   'There is no account or automatic sync. Keep the backup private because it includes task names.'],
+  ['save','Keeper profile','Saving progress','The browser saves tasks, completed task count, wardrobe, lamp and sound settings locally.',
+   'Open the paw menu to check the save status. In temporary mode, changes last only until you reload or close the tab.',
+   'Return to the same browser and location to continue playing. Clearing site data removes progress.'],
   ['lobby','First stay · 1 task','Welcome to the lobby','Meet Fable at the inn after the first checkmark. Open the guestbook at the front desk or visit the hotel directory at the stairs.',
    'The quest book stays within reach here and upstairs. The second checkmark opens the attic.'],
   ['desk','First stay · Story art','A promise to his sister','Fable needs somewhere quiet to write. The attic gives him a desk overlooking the trees.'],

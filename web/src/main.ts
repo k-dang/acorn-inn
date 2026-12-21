@@ -11,7 +11,6 @@ import { makeJournal, meter } from './ui/quests'
 import { show, sheet, art, button, portrait, card, list, row } from './ui/dialog'
 import {
   readGame,
-  parseSave,
   fableSettled,
   saveKey,
   acorns,
@@ -106,7 +105,7 @@ async function play() {
         hud.notice(
           invalid
             ? 'Could not read your save. Playing in temporary mode.'
-            : 'This browser cannot save. Export from your profile.',
+            : 'Storage unavailable. Playing in temporary mode.',
         )
       persistent = false
     }
@@ -180,6 +179,7 @@ async function play() {
     }
   }
   function profile() {
+    const balance = acorns(state)
     show(
       'profile',
       'Keeper · Level ' + level(state),
@@ -189,8 +189,9 @@ async function play() {
         '" alt="The silver keeper"><p>' +
         state.total +
         ' tasks completed<br>' +
-        acorns(state) +
-        ' acorns to spend<br>' +
+        balance +
+        (balance === 1 ? ' acorn' : ' acorns') +
+        ' to spend<br>' +
         state.owned.length +
         ' looks collected</p></div>' +
         meter(state) +
@@ -199,72 +200,16 @@ async function play() {
           card('help', icon('labels'), 'How to play', 'Walking, tasks and rewards'),
           card('sound', icon('paw'), 'Sound · ' + (state.sound ? 'On' : 'Off'), 'Tap to switch'),
         ]) +
-        (original ? '<p class="small">Preview only. Changes won’t be saved.</p>' : saveOptions()),
+        (original ? '<p class="small">Preview only. Changes won’t be saved.</p>' : saveStatus()),
     )
   }
-  function saveOptions() {
+  function saveStatus() {
     const status = persistent
       ? 'Tasks and progress save in this browser.'
       : invalid
-        ? 'Your previous save could not be read. It has been preserved. Export before leaving or import a valid save.'
-        : 'Storage unavailable. Export before leaving.'
-    return '<p class="small">' + status + '</p>' +
-      row(button('export', 'Export save', 'secondary'), button('import', 'Import save', 'secondary'))
-  }
-  function backup() {
-    const a = document.createElement('a')
-    a.download = 'Acorn-Inn-save.json'
-    const url = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }))
-    a.href = url
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 2000)
-  }
-  function restore() {
-    const file = document.createElement('input')
-    file.type = 'file'
-    file.accept = '.json'
-    file.onchange = async () => {
-      try {
-        const f = file.files?.[0]
-        if (!f) return
-        if (f.size > 5000000) throw new Error()
-        const data = parseSave(JSON.parse(await f.text()))
-        if (!data) throw new Error()
-        show(
-          'restore',
-          'Saved game',
-          'Replace this game?',
-          '<p>Import ' +
-            data.total +
-            ' completed tasks and ' +
-            data.owned.length +
-            ' looks. This replaces your current quests and progress on this device.</p>' +
-            row(button('profile', 'Cancel', 'secondary'), button('confirmImport', 'Import', 'primary')),
-        )
-        sheet.querySelector<HTMLButtonElement>('[data-do=confirmImport]')!.onclick = () => {
-          try {
-            localStorage.setItem(saveKey, JSON.stringify(data))
-            location.reload()
-          } catch {
-            show(
-              'error',
-              'Saved game',
-              'Import unavailable',
-              '<p>The browser could not write your save. Your current game is unchanged.</p>' +
-                button('profile', 'Back'),
-            )
-          }
-        }
-      } catch {
-        show(
-          'error',
-          'Saved game',
-          'Can’t read that file',
-          '<p>Select a JSON save exported from The Little Acorn Inn.</p>' + button('profile', 'Back'),
-        )
-      }
-    }
-    file.click()
+        ? 'Your previous save could not be read. It is unchanged. New progress won’t be saved.'
+        : 'Storage unavailable. Progress will be lost on reload.'
+    return '<p class="small">' + status + '</p>'
   }
   function act(command: string) {
     const [name, id] = command.split(':')
@@ -315,12 +260,6 @@ async function play() {
         break
       case 'profile':
         profile()
-        break
-      case 'export':
-        backup()
-        break
-      case 'import':
-        restore()
         break
       case 'sound':
         state.sound = !state.sound

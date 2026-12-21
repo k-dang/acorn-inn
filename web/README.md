@@ -15,9 +15,9 @@ Open `dist/Little-Acorn-Inn.html` in a desktop browser with WebGL 2 and hardware
 
 ## Saving progress
 
-The paw in the upper left opens the keeper profile. Toggle chimes here or choose **Export save** to download a JSON file. Use **Import save** and confirm to restore it. The file includes your task titles and notes. Keep it private.
+The paw in the upper left opens the keeper profile. Toggle chimes and check whether the browser can save progress here.
 
-Progress stays in this browser under `acorn-inn/grounds-v1`. A different browser, a new location for the HTML file, a home screen app or clearing browsing data can leave you with a fresh game. Export before switching. If the game reports temporary storage, export before closing the tab.
+The game saves automatically in this browser under `acorn-inn/grounds-v1`. A different browser, a new location for the HTML file, a home screen app or clearing browsing data can leave you with a fresh game. In temporary mode, changes are lost when you reload or close the tab.
 
 ## Phone installation
 
@@ -34,7 +34,7 @@ bun test
 bun run build
 ```
 
-The build writes `dist/Little-Acorn-Inn.html` and `dist/Acorn-Inn-Web/`. Run `bun run setup:browser` once to install Chromium. Run `bun run verify` for all game checks, or `bun run test:e2e` to rebuild and repeat just the browser journey. Chromium installs the site from a temporary loopback server. The check shuts down the server, plays offline with touch and keyboard, then imports the downloaded save into the portable HTML in a fresh desktop context. Screenshots, traces and the synthetic save stay in `dist/verification/`.
+The build writes `dist/Little-Acorn-Inn.html` and `dist/Acorn-Inn-Web/`. Run `bun run setup:browser` once to install Chromium. Run `bun run verify` for all game checks, or `bun run test:e2e` to rebuild and repeat just the browser journey. Chromium installs the site from a temporary loopback server. The check shuts down the server, plays offline with touch and keyboard, and checks that progress survives a reload. It also verifies that the portable desktop game remembers the sound setting. Screenshots and traces stay in `dist/verification/`.
 
 Run `bun web/scripts/capture.mjs` after building to save sample playthrough screenshots to `dist/captures/` using a disposable browser profile.
 

@@ -8,6 +8,3 @@ __pycache__/
 # Generated pages, web build and downloadable archives
 /dist/
 /*.zip
-
-# Player exports contain personal tasks and notes
-Acorn-Inn-save*.json

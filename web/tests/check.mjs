@@ -48,7 +48,11 @@ async function openGame(name, options) {
   return page
 }
 async function capture(name) {
-  await current.screenshot({ path: resolve(output, name + '.png'), timeout: 10000 })
+  await current.screenshot({
+    path: resolve(output, name + '.png'),
+    animations: 'disabled',
+    timeout: 10000,
+  })
   console.log(name)
 }
 try {
@@ -257,36 +261,27 @@ try {
   await taskName.press('Enter')
   await focused('[aria-label="Edit Pack the picnic"]')
   await tap('#sheet .close')
+  const progress = await stored()
+  await page.reload()
+  await ready()
+  assert.equal(await page.locator('.quest-copy strong').innerText(), 'Pack the picnic')
+  assert.deepEqual(await stored(), progress)
   await hud('profile')
-  await capture('05-export')
-  const [download] = await Promise.all([page.waitForEvent('download'), cmd('export')])
-  assert.equal(download.suggestedFilename(), 'Acorn-Inn-save.json')
-  const save = resolve(output, download.suggestedFilename())
-  await download.saveAs(save)
-  const exported = JSON.parse(readFileSync(save, 'utf8'))
-  assert.deepEqual(exported, await stored())
+  const summary = page.locator('#sheet .profile')
+  assert.match(await summary.innerText(), /^5 tasks completed\s+1 acorn to spend\s+2 looks collected/)
+  await capture('05-profile')
   await page.close()
 
   const desktop = await openGame('desktop', { offline: true })
   await desktop.goto(portable.href)
   const profile = desktop.getByRole('button', { name: /Innkeeper profile/ })
   await profile.click()
-  const summary = desktop.locator('#sheet .profile')
-  assert.match(await summary.innerText(), /^0 tasks completed/)
-  const [chooser] = await Promise.all([
-    desktop.waitForEvent('filechooser'),
-    desktop.getByRole('button', { name: 'Import save' }).click(),
-  ])
-  await chooser.setFiles(save)
-  const confirm = desktop.getByRole('button', { name: 'Import', exact: true })
-  await confirm.waitFor()
-  await capture('06-confirm')
-  await Promise.all([desktop.waitForEvent('load'), confirm.click()])
-  assert.equal(await desktop.locator('.quest-copy strong').innerText(), 'Pack the picnic')
+  assert.match(await desktop.locator('#sheet .profile').innerText(), /^0 tasks completed\s+0 acorns to spend/)
+  await desktop.getByRole('button', { name: /Sound · Off/ }).click()
+  await desktop.reload()
   await profile.click()
-  assert.match(await summary.innerText(), /^5 tasks completed\s+1 acorns? to spend\s+2 looks collected/)
-  assert.deepEqual(await desktop.evaluate(() => JSON.parse(localStorage.getItem('acorn-inn/grounds-v1'))), exported)
-  await capture('07-restored')
+  await desktop.getByRole('button', { name: /Sound · On/ }).waitFor()
+  await capture('06-desktop-profile')
   assert.deepEqual(errors, [])
 } catch (error) {
   console.error(errors)
@@ -309,4 +304,4 @@ writeFileSync(resolve(output, 'passed.json'), JSON.stringify({
   chromium: browser.version(),
   errors,
 }, null, 2))
-console.log('Offline play, five tasks, bakery, outfits, Fable and desktop save transfer passed.')
+console.log('Offline play, five tasks, bakery, outfits, Fable and local autosave passed.')

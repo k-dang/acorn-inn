@@ -27,9 +27,7 @@ After installing dependencies, run `bun run setup:browser` once per machine. Rep
 | `bun run build:canvas` | Build the standalone design reference at `dist/Acorn-Inn.html` |
 | `bun run test:canvas` | Check the offline canvas on desktop and mobile |
 
-Run `bun run verify` from the root before a PR. Each browser run prints its evidence directory under `dist/verification/`. Inspect the screenshots and save there. Open either trace locally with `bun --bun playwright show-trace <path-to-zip>`. A successful run records the Chromium version in `passed.json`. Use separate worktrees for concurrent builds because they share `dist/`.
-
-**Moving an existing save** — Export your save from the old page before changing file locations or switching to the development server. Import it from the keeper profile on the new page.
+Run `bun run verify` from the root before a PR. Each browser run prints its evidence directory under `dist/verification/`. Inspect the screenshots there. Open either trace locally with `bun --bun playwright show-trace <path-to-zip>`. A successful run records the Chromium version in `passed.json`. Use separate worktrees for concurrent builds because they share `dist/`.
 
 ## Project files
 

@@ -5,4 +5,4 @@ Start with a fresh game using `bun run verify`. Follow the mobile trace in order
 1. [Navigation and controls](navigation.md)
 2. [Quests](quests.md)
 3. [Guests and rewards](guests.md)
-4. [Transfer a save](saves.md)
+4. [Automatic saving](saves.md)

@@ -1,6 +1,6 @@
 ---
 name: verify-acorn-inn
-description: Verify Acorn Inn gameplay, offline installation and portable save transfers in Chromium before a PR or after a web change.
+description: Verify Acorn Inn gameplay, offline installation and local autosave in Chromium before a PR or after a web change.
 ---
 
 # Verify Acorn Inn
@@ -15,11 +15,11 @@ Use the directory printed after `Evidence` by this run. Open `01-offline.png` th
 
 ## Drive
 
-Read [the feature map](features/README.md). Extend the relevant path in `web/tests/check.mjs` and rerun `bun run test:e2e` after setup. Use tap, keyboard, file chooser and click actions. Read storage only for assertions. Never seed progress, use Dev previews as unlock proof or use a player's profile.
+Read [the feature map](features/README.md). Extend the relevant path in `web/tests/check.mjs` and rerun `bun run test:e2e` after setup. Use tap, keyboard and click actions. Read storage only for assertions. Never seed progress, use Dev previews as unlock proof or use a player's profile.
 
 ## Evidence
 
-Require exit zero and `passed.json` from this run. Inspect PNGs for WebGL rendering and clipping. Review actions and results with `bun --bun playwright show-trace "dist/verification/<run>/mobile.zip"` and repeat for `desktop.zip`. Match the exported JSON to the restored game. Report untested paths and failed assertions. A trace alone can come from a failed run.
+Require exit zero and `passed.json` from this run. Inspect PNGs for WebGL rendering and clipping. Review actions and results with `bun --bun playwright show-trace "dist/verification/<run>/mobile.zip"` and repeat for `desktop.zip`. Compare the pending quest and stored progress across reloads. Report untested paths and failed assertions. A trace alone can come from a failed run.
 
 ## Cleanup
 
