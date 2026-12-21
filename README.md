@@ -15,18 +15,19 @@ Open http://127.0.0.1:3000 in a WebGL 2 browser. Bun serves the game directly fr
 
 ## Build and verify
 
+After installing dependencies, run `bun run setup:browser` once per machine. Repeat it if a Playwright upgrade requires a new Chromium version.
+
 | Command | Result |
 | --- | --- |
+| `bun run verify` | Type-check, run unit tests, build and play both releases |
 | `bun run build` | Standalone `dist/Little-Acorn-Inn.html` and installable `dist/Acorn-Inn-Web/` |
 | `bun run check` | Type-check the game |
 | `bun test` | Check navigation and progression |
 | `bun run test:e2e` | Build and play through the offline game in Chromium |
 | `bun run build:canvas` | Build the standalone design reference at `dist/Acorn-Inn.html` |
 | `bun run test:canvas` | Check the offline canvas on desktop and mobile |
-| `bun run build:prototype` | Build the archived prototype at `dist/First-Stay.html` |
-| `bun run test:prototype` | Check both lamp choices in the prototype |
 
-For browser checks, install Chromium once with `bunx --bun playwright-core install chromium`.
+Run `bun run verify` from the root before a PR. Each browser run prints its evidence directory under `dist/verification/`. Inspect the screenshots and save there. Open either trace locally with `bun --bun playwright show-trace <path-to-zip>`. A successful run records the Chromium version in `passed.json`. Use separate worktrees for concurrent builds because they share `dist/`.
 
 **Moving an existing save** — Export your save from the old page before changing file locations or switching to the development server. Import it from the keeper profile on the new page.
 

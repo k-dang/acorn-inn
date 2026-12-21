@@ -1,7 +1,7 @@
 // Capture the standalone game after bun run build.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright-core'
+import { chromium } from 'playwright'
 
 const output = new URL('../../dist/captures/', import.meta.url)
 mkdirSync(output, { recursive: true })

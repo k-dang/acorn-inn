@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium } from 'playwright-core';
+import { chromium } from 'playwright';
 
 const wings = JSON.parse(readFileSync(new URL('rooms.json', import.meta.url), 'utf8'));
 const browser = await chromium.launch({

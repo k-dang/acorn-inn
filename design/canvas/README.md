@@ -19,4 +19,4 @@ The board is a snapshot. Changes to the game do not update it.
 - Replace screenshots in `captures/` or illustrations in `artwork/` when revising the reference.
 - Keep Fraunces and Nunito with their licenses in `fonts/`. The build embeds both fonts and licenses.
 
-Run `bun run test:canvas` to rebuild and check the board offline at desktop and mobile sizes. The checks use Playwright and Chromium. Install them with `bun install --frozen-lockfile` and `bunx --bun playwright-core install chromium`.
+Run `bun run test:canvas` to rebuild and check the board offline at desktop and mobile sizes. The checks use Playwright and Chromium. Install them with `bun install --frozen-lockfile` and `bun run setup:browser`.

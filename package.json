@@ -6,18 +6,18 @@
   },
   "devDependencies": {
     "@types/three": "^0.177.0",
-    "typescript": "^5.9.3",
-    "playwright-core": "^1.62.1"
+    "playwright": "^1.62.1",
+    "typescript": "^5.9.3"
   },
   "private": true,
   "scripts": {
     "dev": "bun web/scripts/dev.mjs",
     "build": "bun web/scripts/build.mjs",
     "check": "bun --bun tsc -p web",
+    "setup:browser": "PLAYWRIGHT_SKIP_BROWSER_GC=1 bun --bun playwright install chromium",
+    "verify": "bun run check && bun test && bun run test:e2e",
     "test:e2e": "bun run build && bun web/tests/check.mjs",
     "build:canvas": "bun design/canvas/build.mjs",
-    "test:canvas": "bun run build:canvas && bun design/canvas/check.mjs",
-    "build:prototype": "bun archive/first-stay/build.mjs",
-    "test:prototype": "bun run build:prototype && bun archive/first-stay/check.mjs"
+    "test:canvas": "bun run build:canvas && bun design/canvas/check.mjs"
   }
 }

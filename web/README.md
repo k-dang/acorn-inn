@@ -34,7 +34,7 @@ bun test
 bun run build
 ```
 
-The build writes `dist/Little-Acorn-Inn.html` and `dist/Acorn-Inn-Web/`. Run `bun run test:e2e` to exercise touch input, offline startup, task rewards, clothing, Fable’s story and saves in Chromium. If Chromium is missing, run `bunx --bun playwright-core install chromium` first. The check uses a disposable browser profile and closes its loopback HTTP server before playing offline.
+The build writes `dist/Little-Acorn-Inn.html` and `dist/Acorn-Inn-Web/`. Run `bun run setup:browser` once to install Chromium. Run `bun run verify` for all game checks, or `bun run test:e2e` to rebuild and repeat just the browser journey. Chromium installs the site from a temporary loopback server. The check shuts down the server, plays offline with touch and keyboard, then imports the downloaded save into the portable HTML in a fresh desktop context. Screenshots, traces and the synthetic save stay in `dist/verification/`.
 
 Run `bun web/scripts/capture.mjs` after building to save sample playthrough screenshots to `dist/captures/` using a disposable browser profile.
 

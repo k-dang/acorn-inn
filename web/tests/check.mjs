@@ -2,10 +2,15 @@
 // shut down that origin before the player opens a single quest.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { readFileSync } from 'node:fs'
-import { chromium } from 'playwright-core'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { chromium } from 'playwright'
 
 const bundle = new URL('../../dist/Acorn-Inn-Web/', import.meta.url)
+const portable = new URL('../Little-Acorn-Inn.html', bundle)
+const output = resolve(import.meta.dir, '../../dist/verification', new Date().toISOString().replaceAll(':', '-'))
+mkdirSync(output, { recursive: true })
+console.log('Evidence', output)
 const types = {
   html: 'text/html; charset=utf-8',
   js: 'application/javascript',
@@ -27,21 +32,35 @@ const browser = await chromium.launch({
   args:
     process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu'] : ['--enable-unsafe-swiftshader'],
 })
+const errors = []
+const contexts = []
+let current
+async function openGame(name, options) {
+  const context = await browser.newContext(options)
+  contexts.push({ context, name })
+  await context.tracing.start({ screenshots: true, snapshots: true })
+  const page = await context.newPage()
+  current = page
+  page.on('pageerror', e => errors.push(e.message.slice(0, 200)))
+  page.on('console', m => {
+    if (m.type() === 'error') errors.push(m.text().slice(0, 180))
+  })
+  return page
+}
+async function capture(name) {
+  await current.screenshot({ path: resolve(output, name + '.png'), timeout: 10000 })
+  console.log(name)
+}
 try {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const url = 'http://127.0.0.1:' + server.address().port + '/game/'
-  const ctx = await browser.newContext({
+  const page = await openGame('mobile', {
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
     reducedMotion: 'reduce',
   })
-  const page = await ctx.newPage(),
-    errors = []
-  page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)))
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text().slice(0, 180))
-  })
+  const ctx = page.context()
   const tap = (selector) => page.locator(selector).tap()
   const hud = (id) => tap('#hud [data-act="' + id + '"]')
   const cmd = (id) => tap('#sheet [data-do="' + id + '"]')
@@ -68,6 +87,7 @@ try {
   const response = await page.reload()
   assert.ok(response.fromServiceWorker())
   await ready()
+  await capture('01-offline')
   const focused = (selector) => page.locator(selector + ':focus').waitFor({ timeout: 3000 })
   await page.locator('[data-act=help]').press('Enter')
   await page.locator('#sheet .close').press('Enter')
@@ -116,6 +136,7 @@ try {
   }
   await tap('#sheet .close')
   assert.equal(await page.locator('.quest-copy strong').textContent(), 'Read <a> & "relax"')
+  await capture('02-quests')
   for (let i = 2; i <= 5; i++) {
     await page.waitForTimeout(590)
     await hud('finish')
@@ -129,6 +150,7 @@ try {
       await cmd('stay')
       await cmd('book:0')
       await panel('book')
+      await capture('03-story')
       await tap('#sheet .close')
       await page.keyboard.press('Escape')
       await hud('map')
@@ -202,6 +224,7 @@ try {
   await tap('.indoor[data-place=resident]')
   await panel('resident')
   assert.equal(await page.locator('#sheet h2').textContent(), 'Maple')
+  await capture('04-maple')
   await cmd('look:bakery')
   await panel('look')
   await tap('#sheet .close')
@@ -229,11 +252,61 @@ try {
   await cmd('look:artist')
   assert.equal(await page.locator('[data-do="wear:artist"]').count(), 0)
   await tap('#sheet .close')
+  await tap('#hud nav [data-act=quests]')
+  await taskName.fill('Pack the picnic')
+  await taskName.press('Enter')
+  await focused('[aria-label="Edit Pack the picnic"]')
+  await tap('#sheet .close')
+  await hud('profile')
+  await capture('05-export')
+  const [download] = await Promise.all([page.waitForEvent('download'), cmd('export')])
+  assert.equal(download.suggestedFilename(), 'Acorn-Inn-save.json')
+  const save = resolve(output, download.suggestedFilename())
+  await download.saveAs(save)
+  const exported = JSON.parse(readFileSync(save, 'utf8'))
+  assert.deepEqual(exported, await stored())
+  await page.close()
+
+  const desktop = await openGame('desktop', { offline: true })
+  await desktop.goto(portable.href)
+  const profile = desktop.getByRole('button', { name: /Innkeeper profile/ })
+  await profile.click()
+  const summary = desktop.locator('#sheet .profile')
+  assert.match(await summary.innerText(), /^0 tasks completed/)
+  const [chooser] = await Promise.all([
+    desktop.waitForEvent('filechooser'),
+    desktop.getByRole('button', { name: 'Import save' }).click(),
+  ])
+  await chooser.setFiles(save)
+  const confirm = desktop.getByRole('button', { name: 'Import', exact: true })
+  await confirm.waitFor()
+  await capture('06-confirm')
+  await Promise.all([desktop.waitForEvent('load'), confirm.click()])
+  assert.equal(await desktop.locator('.quest-copy strong').innerText(), 'Pack the picnic')
+  await profile.click()
+  assert.match(await summary.innerText(), /^5 tasks completed\s+1 acorns? to spend\s+2 looks collected/)
+  assert.deepEqual(await desktop.evaluate(() => JSON.parse(localStorage.getItem('acorn-inn/grounds-v1'))), exported)
+  await capture('07-restored')
   assert.deepEqual(errors, [])
-  console.log(
-    'Offline restore, touch navigation, five tasks, bakery, outfits, Fable’s stay and reload passed.',
-  )
+} catch (error) {
+  console.error(errors)
+  await capture('failure').catch(console.error)
+  throw error
 } finally {
-  if (server.listening) server.close()
-  await browser.close()
+  if (server.listening) {
+    server.close()
+    server.closeAllConnections()
+  }
+  try {
+    for (const { context, name } of contexts) {
+      await context.tracing.stop({ path: resolve(output, name + '.zip') })
+    }
+  } finally {
+    await browser.close()
+  }
 }
+writeFileSync(resolve(output, 'passed.json'), JSON.stringify({
+  chromium: browser.version(),
+  errors,
+}, null, 2))
+console.log('Offline play, five tasks, bakery, outfits, Fable and desktop save transfer passed.')

@@ -1,7 +1,7 @@
 // Rebuild the wardrobe thumbnails from the live character with bun web/scripts/portraits.mjs.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { chromium } from 'playwright-core'
+import { chromium } from 'playwright'
 import sets from '../data/outfits.json'
 
 const here = import.meta.dir
