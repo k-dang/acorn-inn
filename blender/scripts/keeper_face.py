@@ -36,7 +36,7 @@ def sculpt(name, point, color):
         axis = side * (.72 - .27 * (top - y))
         depth = -.274 - .019 * side + .56 * (top - y)
         return Vector((
-            axis + (x - axis) * width + .085 * height * side + .09 * (x - side * .54) * (1 - height),
+            axis + (x - axis) * width + .034 * height * side - .065 * (1 - height) * side,
             y - .057 * t ** 3 - .025 * height,
             (depth + (z - depth) * width) * 1.13 + .05 * side * (x - side * .5),
         ))
@@ -60,10 +60,12 @@ def sculpt(name, point, color):
             tint = tint.lerp(Vector((.56, .57, .56)), .28)
         cream = min(.38, (pad + jaw) * .32) * smooth(z, .32, .61) * (1 - smooth(y, .035, .2))
         color[:] = tint.lerp(Vector((.94, .91, .86)), cream)
+    # Taper the broad lower cheeks and give the chin room below the muzzle.
+    chin = smooth(-y, .09, .52)
     p = Vector((
-        x * (1 + .043 * cheek + .036 * bell((y + .19) / .26)),
-        y - .014 * cheek - .018 * jaw,
-        z * .932 + smooth(z, .1, .68) * relief,
+        x * (.85 + .075 * smooth(y, -.4, .45)),
+        y - .014 * cheek - .018 * jaw - .042 * chin,
+        z * .932 + smooth(z, .1, .68) * (relief + .046 * chin),
     ))
     if name == 'Mask' and p.z > .3:
         u = (abs(p.x - .023) - .362) / .203
