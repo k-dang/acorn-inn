@@ -3,6 +3,7 @@
 blender -b --disable-autoexec blender/models/Silver-Meadow.blend -P blender/scripts/export.py
 """
 
+import sys
 from collections import defaultdict
 from math import cos, pi, sin, sqrt
 from pathlib import Path
@@ -10,6 +11,9 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import keeper_face
 
 if not bpy.app.background or bpy.context.scene.name != '01 • Studio':
     raise RuntimeError('Run in a new background session on the Silver-Meadow file.')
@@ -27,11 +31,9 @@ pivots = {
     'FieldBag': bag.location.copy(),
     'Outfit': Vector(),
 }
-# All coordinates below are in the source file's Z-up space.
+# The source meshes and pivots use Blender's Z-up space.
 def part(o):
     if o.parent == head:
-        if o.name.startswith(('Iris', 'Kohl', 'Catchlight')):
-            return 'Eyes'
         return 'Head'
     if o.parent == bag:
         return 'FieldBag'
@@ -44,9 +46,9 @@ def part(o):
 
 def budget(name):
     for prefix, cap in (
-        ('Mask', 9300), ('Iris', 1500), ('Ear', 1050), ('Walking', 3700),
+        ('Mask', 9300), ('Ear', 1050), ('Walking', 3700),
         ('Swinging', 980), ('Plume', 1550), ('Strawberry', 1500), ('Nose', 290),
-        ('Catchlight', 60), ('Paw engraving', 50), ('Nostril', 56), ('Clasp', 145),
+        ('Paw engraving', 50), ('Nostril', 56), ('Clasp', 145),
         ('Envelope flap', 670), ('Bandana', 260), ('Back knot', 235),
     ):
         if name.startswith(prefix):
@@ -55,7 +57,7 @@ def budget(name):
 
 
 objects = [o for o in silver.all_objects if o.type in ('MESH', 'CURVE')
-           and not o.name.startswith('Ear silk')]
+           and not o.name.startswith(('Ear silk', 'Iris', 'Kohl', 'Catchlight', 'Whisker'))]
 for o in objects:
     if o.type == 'CURVE':
         o.data.bevel_resolution = 0
@@ -92,7 +94,7 @@ for o in objects:
         colors.append(Vector(attr.data[vertex.index].color[:3] if attr else base))
     sub = [tuple(index + j for j in tri.vertices) for tri in mesh.loop_triangles]
     faces.extend(sub)
-    groups[part(o)].append((index, len(points), sub))
+    groups[part(o)].append((index, len(points), sub, o.name))
     ob.to_mesh_clear()
 
 # Bake short-range creases into vertex colour so a phone needs no AO pass.
@@ -113,14 +115,9 @@ for i, (p, n) in enumerate(zip(points, normals)):
 
 # Consolidate the details of each articulated part into a single draw.
 bpy.ops.object.select_all(action='DESELECT')
-pivots['Eyes'] = pivots['Head']
-for name, chunks in groups.items():
-    vc, verts, tris = [], [], []
-    for start, stop, sub in chunks:
-        offset = len(verts) - start
-        verts.extend(v - pivots[name] for v in points[start:stop])
-        vc.extend(colors[start:stop])
-        tris.extend(tuple(i + offset for i in tri) for tri in sub)
+
+
+def emit(name, verts, tris, vc):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts, [], tris)
     mesh.shade_smooth()
@@ -132,7 +129,28 @@ for name, chunks in groups.items():
     obj.location = pivots[name]
     bpy.context.scene.collection.objects.link(obj)
     obj.select_set(True)
-    print(name, len(tris))
+    print(name, len(mesh.loop_triangles))
+
+
+for name, chunks in groups.items():
+    vc, verts, tris = [], [], []
+    for start, stop, sub, source in chunks:
+        offset = len(verts) - start
+        verts.extend(v - pivots[name] for v in points[start:stop])
+        vc.extend(colors[start:stop])
+        tris.extend(tuple(i + offset for i in tri) for tri in sub)
+        if name == 'Head':
+            for i in range(start + offset, len(verts)):
+                x, y, z = verts[i]
+                verts[i] = keeper_face.sculpt(source, Vector((x, z, -y)), vc[i])
+
+    if name == 'Head':
+        # The sculpt uses the same Y-up axes as the game. Convert back for Blender.
+        for expression, (eye_points, eye_faces, tint) in keeper_face.details((verts, tris, vc)):
+            pivots[expression] = pivots[name]
+            emit(expression, [(x, -z, y) for x, y, z in eye_points], eye_faces, tint)
+        verts = [(x, -z, y) for x, y, z in verts]
+    emit(name, verts, tris, vc)
 
 bpy.ops.export_scene.gltf(
     filepath=str(out), use_selection=True, export_format='GLB',

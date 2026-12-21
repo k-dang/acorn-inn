@@ -51,7 +51,7 @@ Preview changes are temporary. **×** on the preview bar or **Escape** outside a
 | Controls, movement and camera | `web/src/world/world.ts`, `web/src/world/navigation.ts`, `web/src/world/layout.ts`, `web/src/world/scene.ts` |
 | Grounds and lighting | `web/src/world/terrain.ts`, `web/src/world/river.ts`, `web/src/world/garden.ts`, `web/src/world/landmarks.ts`, `web/src/world/light.ts` |
 | Room models, lights and interactions | `web/src/world/interior.ts`, `web/src/world/suites.ts`, `web/src/world/hotel.ts` |
-| Cat and accessories | `blender/models/Silver-Meadow.blend`, `web/src/characters/keeper.ts`, `web/src/characters/wardrobe.ts`, `web/data/outfits.json` |
+| Cat and accessories | `blender/models/Silver-Meadow.blend`, `blender/scripts/keeper_face.py`, `web/src/characters/keeper.ts`, `web/src/characters/wardrobe.ts`, `web/data/outfits.json` |
 | Room residents | `blender/scripts/residents.py`, `web/src/characters/residents.ts`, `web/data/wings.json` |
 | Interface | `web/src/main.ts`, `web/src/ui/hud.ts`, `web/src/ui/icons.ts`, `web/src/ui/map.ts` and the CSS files |
 

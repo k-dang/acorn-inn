@@ -91,7 +91,6 @@ try {
         const head = actor.root.getObjectByName('Head')
         const eyes = actor.root.getObjectByName('Eyes')
         head.rotation.z = roll
-        eyes.rotation.copy(head.rotation)
         eyes.morphTargetInfluences[0] = Number(smile)
         actor.root.getObjectByName('PawL').rotation.set(-1.28, 0, -0.32)
         actor.root.getObjectByName('PawR').rotation.set(-0.73, 0, 0.18)

@@ -392,8 +392,9 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       yaw = Math.atan2(pos.x - before.x, pos.z - before.z)
     } else if (now - lastMove > 1.1) yaw = 0
     sc.position(pos)
-    sc.player.update(now, dt, dt ? moved / dt : 0, yaw)
     nearby()
+    const greeting = near === 'fable' || near === 'resident' || (near === 'picnic' && fableSettled(state))
+    sc.player.update(now, dt, dt ? moved / dt : 0, yaw, greeting)
     if (reached) hooks.arrive(reached)
   }
   let dirty = true,

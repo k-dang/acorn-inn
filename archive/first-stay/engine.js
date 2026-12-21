@@ -153,6 +153,7 @@ function makeKeeper(host) {
       });
     });
     const { Head, Eyes, PawL, PawR, Body, Tail, FieldBag } = parts;
+    root.remove(parts.Curious);
     root.scale.setScalar(.67);
     scene.add(root);
     const steps = Body.geometry.attributes.position;

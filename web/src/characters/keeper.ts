@@ -32,31 +32,27 @@ function rigFeet(body: T.Mesh) {
   return body.morphTargetInfluences!
 }
 
-function rigEyes(eyes: T.Mesh, head: T.Mesh) {
-  // Lift the baked shadow beneath each iris so it doesn't remain after a blink.
-  const { position, color } = head.geometry.attributes
-  for (let i = 0; i < position.count; i++) {
-    const x = Math.abs(position.getX(i) - 0.02),
-      y = position.getY(i)
-    if (x > 0.14 && x < 0.56 && y > 0.075 && y < 0.3 && position.getZ(i) > 0.56 && color.getX(i) < 0.55)
-      color.setXYZ(i, 0.68, 0.63, 0.56)
-  }
+// Collapse the entire iris onto a dark, curved lid. Scaling only the height
+// leaves the pupil visible from the elevated game camera.
+function rigEyes(eyes: T.Mesh, curious: T.BufferGeometry) {
   const geometry = eyes.geometry
   const vertices = geometry.getAttribute('position')
-  const colors = geometry.getAttribute('color')
-  const smile = new T.BufferAttribute(new Float32Array(vertices.count * 3), 3)
+  const blink = new T.BufferAttribute(new Float32Array(vertices.count * 3), 3)
+  const smile = blink.clone()
+  const ink = new T.BufferAttribute(new Float32Array(vertices.count * 4), 4)
   for (let i = 0; i < vertices.count; i++) {
-    // Preserve the olive rim around the dark pupil at the outdoor camera scale.
-    const r = colors.getX(i),
-      g = colors.getY(i),
-      b = colors.getZ(i)
-    if (g - b > 0.03 && r < 0.4) colors.setXYZ(i, r * 2.05, g * 1.78, b * 1.3)
-    const x = (Math.abs(vertices.getX(i) - 0.02) - 0.348) / 0.18
+    const x = vertices.getX(i) - 0.023
+    const u = (Math.abs(x) - 0.362) / 0.203
     const y = vertices.getY(i)
-    smile.setXYZ(i, 0, 0.282 - 0.097 * x * x + (y - 0.21) * 0.137 - y, 0.047 * x * x)
+    const lid = 0.185 + 0.015 * u + (y - 0.17) * 0.15
+    const z = 0.789 - 0.57 * x * x - 0.032 * x
+    blink.setXYZ(i, vertices.getX(i), lid, z)
+    smile.setXYZ(i, vertices.getX(i), lid + 0.09 * (1 - u * u), z - 0.035 * (1 - u * u))
+    ink.setXYZW(i, 0.036, 0.021, 0.014, 1)
   }
-  geometry.morphAttributes.position = [smile]
-  geometry.morphTargetsRelative = true
+  // The exporter builds both expressions on the same grid.
+  geometry.morphAttributes.position = [smile, blink, curious.attributes.position]
+  geometry.morphAttributes.color = [ink, ink, curious.attributes.color]
   eyes.updateMorphTargets()
   return eyes.morphTargetInfluences!
 }
@@ -66,8 +62,8 @@ export async function makeKeeper(url: string) {
   const root = new T.Group()
   root.add(cat)
   const coat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, side: T.DoubleSide })
-  const eyes = coat.clone()
-  eyes.roughness = 0.45
+  // The iris already has painted catchlights. Keep the sun off the pupils.
+  const eyes = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false })
   const parts: Record<string, T.Mesh> = {}
   for (const part of cat.children) {
     if (!(part instanceof T.Mesh)) continue
@@ -75,9 +71,12 @@ export async function makeKeeper(url: string) {
     part.castShadow = part.receiveShadow = true
     part.material = part.name === 'Eyes' ? eyes : coat
   }
-  const { Head, Eyes, Body, PawL, PawR, FieldBag, Outfit, Tail } = parts
+  const { Head, Eyes, Curious, Body, PawL, PawR, FieldBag, Outfit, Tail } = parts
   const feet = rigFeet(Body)
-  const expression = rigEyes(Eyes, Head)
+  const expression = rigEyes(Eyes, Curious.geometry)
+  cat.remove(Curious)
+  Head.add(Eyes)
+  Eyes.position.set(0, 0, 0)
   const neck = Head.position.y,
     belt = FieldBag.position.y
   const scale = 0.625
@@ -105,8 +104,9 @@ export async function makeKeeper(url: string) {
   let phase = 0,
     pace = 0,
     angle = 0,
+    interest = 0,
     cheer = 1
-  function update(seconds: number, dt: number, speed: number, yaw: number) {
+  function update(seconds: number, dt: number, speed: number, yaw: number, curious = false) {
     const turn = atan2(sin(yaw - angle), cos(yaw - angle))
     angle += damp(0, turn, 16, dt)
     pace = damp(pace, min(1, speed / 4.7), 18, dt)
@@ -130,17 +130,18 @@ export async function makeKeeper(url: string) {
     feet[2] = 0.168 * max(0, -swing) * pace - bob - 0.028 * rise
 
     Head.position.y = neck + 0.017 * breath
+    interest = damp(interest, curious ? 1 : 0, 12, dt)
+    const pitch = 0.18 - 0.218 * cos(angle) + 0.11 * sin(angle) ** 2 - 0.055 * interest
     Head.rotation.set(
-      0.045 - 0.218 * cos(angle) + 0.018 * breath + 0.035 * stride - 0.08 * rise,
+      pitch + 0.018 * breath + 0.035 * stride - 0.08 * rise,
       0.079 * sin(seconds * 0.92) * (1 - pace) + 0.07 * turn,
       0.021 * breath + 0.038 * stride + 0.14 * rise,
     )
-    Eyes.rotation.copy(Head.rotation)
-    Eyes.position.copy(Head.position)
     const blink = max(0, 1 - Math.abs((seconds % 5.3) - 3.56) * 9)
-    expression[0] = smoothstep(rise, 0.54, 0.86)
-    Eyes.scale.y = 1 - 0.94 * blink * (1 - expression[0])
-    Eyes.translateY(0.208 * (1 - Eyes.scale.y))
+    const smile = smoothstep(rise, 0.54, 0.86)
+    expression[0] = smile
+    expression[1] = blink * (1 - smile)
+    expression[2] = interest * (1 - blink) * (1 - smile)
     PawL.rotation.set(-0.137 - 0.43 * stride - 0.31 * rise, 0, -0.85 * rise)
     PawR.rotation.set(0.352 + 0.43 * stride - 0.21 * rise, 0, 0.93 * rise)
     Tail.rotation.y = 0.28 * sin(seconds * 1.48) + 0.16 * stride
