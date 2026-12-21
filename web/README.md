@@ -44,6 +44,8 @@ Run `bun run dev` and open **Dev** below the profile. **Play fully unlocked** op
 
 Preview changes are temporary. **×** on the preview bar or **Escape** outside a dialog returns to your game. Reloading also discards the preview. The portable and installable builds omit the menu.
 
+Choose **Dev → Restart progress** and confirm to start again on the first morning. This permanently resets the saved quests, rewards and settings for this site in this browser, even if a preview is open.
+
 | Area | Source |
 | --- | --- |
 | Game rules, save validation and tasks | `web/src/game/progress.ts`, `web/src/ui/quests.ts` |

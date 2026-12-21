@@ -1,7 +1,7 @@
 import { game } from '../main'
-import { startingGame, wardrobe, wings, type Save } from '../game/progress'
+import { saveKey, startingGame, wardrobe, wings, type Save } from '../game/progress'
 import { bridge, point, start, stops, type Point } from '../world/layout'
-import { art, portrait, sheet, show } from './dialog'
+import { art, portrait, row, sheet, show } from './dialog'
 import { icon } from './icons'
 import { story } from './inn'
 
@@ -102,7 +102,7 @@ if (player) {
   const open = (category: string) => {
     player.stop()
     const items = groups[category]
-    show('dev', 'Dev menu · Changes won’t save', 'Explore unlocks',
+    show('dev', 'Dev menu · Previews won’t save', 'Explore unlocks',
       `<button class="primary wide" data-all>Play fully unlocked</button>
       <div class="dev-tabs">${Object.keys(groups).map(name =>
         `<button aria-pressed="${name === category}" data-category="${name}">${name}</button>`
@@ -111,7 +111,27 @@ if (player) {
         `<button class="card" data-preview="${i}">
           <img alt="" src="${item.image}"><strong>${item.name}</strong><small>${item.detail}</small>
         </button>`
-      ).join('')}</div>`, sheet.open ? `[data-category="${category}"]` : undefined)
+      ).join('')}</div>
+      <button class="secondary wide danger" data-restart>Restart progress</button>`,
+      sheet.open ? `[data-category="${category}"]` : undefined)
+    sheet.querySelector<HTMLButtonElement>('[data-restart]')!.onclick = () => {
+      show('restart', 'Dev menu · Saved game', 'Restart progress?',
+        '<p>This permanently resets your saved quests, rewards and settings in this browser, even during a preview.</p>' +
+        '<p class="error" role="alert"></p>' +
+        row('<button class="primary" data-cancel>Cancel</button>',
+          '<button class="secondary danger" data-confirm>Restart progress</button>'),
+        '[data-cancel]')
+      sheet.querySelector<HTMLButtonElement>('[data-cancel]')!.onclick = () => open(category)
+      sheet.querySelector<HTMLButtonElement>('[data-confirm]')!.onclick = () => {
+        try {
+          localStorage.setItem(saveKey, JSON.stringify(startingGame()))
+        } catch {
+          sheet.querySelector('.error')!.textContent = 'Could not restart. Check browser storage permissions.'
+          return
+        }
+        location.reload()
+      }
+    }
     sheet.querySelector<HTMLButtonElement>('[data-all]')!.onclick = () => select(freePlay, 'Rooms')
     sheet.querySelectorAll<HTMLButtonElement>('[data-category]').forEach(button => {
       button.onclick = () => open(button.dataset.category!)
