@@ -6,6 +6,10 @@ import { makeGifts } from '../game/gifts'
 import { makeFable } from '../characters/fable'
 import { makeResident, preloadResidents } from '../characters/residents'
 import { makeHotel } from './hotel'
+import { makeMeadow } from './meadow'
+import { meadowGround } from './meadow-layout'
+import { berryBasket, picnicBuns, trailSign, wateringCan } from './meadow-landmarks'
+import { meadowRestored, meadowStep } from '../game/meadow'
 import { fableArrived, fableSettled, type Save, wings, type Wing } from '../game/progress'
 import { makeKeeper } from '../characters/keeper'
 import { makeInn, makeBakery, makeWindowLight } from './landmarks'
@@ -15,7 +19,7 @@ import { riverbank } from './river'
 import { makeTerrain, Shade } from './terrain'
 import { makeSuitcase } from './interior'
 import { blanket, softShadow } from './props'
-import { clamp, inn, bakery, start, roomExit, Point, ground, point, smooth, visitorBase } from './layout'
+import { clamp, inn, bakery, start, roomExit, Point, ground, point, smooth, visitorBase, meadowGate, picnic } from './layout'
 
 const angle = T.MathUtils.degToRad(37)
 const normal = new T.Vector3(0, Math.sin(angle), Math.cos(angle))
@@ -61,6 +65,7 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     [inn.x, inn.z, 4.3, 3.86, 0.83],
     [inn.x, inn.z + 1.7, 3.3, 1.55, 0.57],
     [bakery.x, bakery.z, 3.57, 2.5, 0.8],
+    [meadowGate.x, meadowGate.z, 1.32, 1.02, 0.56],
   ]
   const house = makeInn(),
     shop = makeBakery()
@@ -69,38 +74,43 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
   shop.root.rotation.y = -0.12
   const water = riverbank(shades)
   const plantings = garden(shades)
+  const buns = picnicBuns()
+  buns.position.set(picnic.x + 1.06, 0.024, picnic.z + 0.78)
   scene.add(
     ...plantings,
     house,
     shop.root,
     ...water.pieces,
     blanket(shades),
+    buns,
+    trailSign(meadowGate),
   )
   // Remove foreground leaves and roof sections between the camera and the keeper.
   const focus = new T.Vector3()
-  const occluders = new Set<T.Material>()
-  scene.traverse((obj) => {
-    if (obj instanceof T.Mesh) occluders.add(obj.material)
-  })
-  occluders.forEach((material) => {
-    material.onBeforeCompile = (shader) => {
-      shader.uniforms.focus = { value: focus }
-      shader.fragmentShader =
-        'uniform vec3 focus;\n' +
-        shader.fragmentShader.replace(
-          '#include <clipping_planes_fragment>',
-          `
-        #include <clipping_planes_fragment>
-        vec3 offset=focus-vViewPosition;
-        if(dot(offset.yz,vec2(-.6018,.7986))>.68 && dot(offset.yz,vec2(.7986,.6018))>-.48){
-          float radius=length(offset.xy*vec2(1.,.91));
-          float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
-          if(radius<1.31+.65*noise)discard;
-        }
-      `,
-        )
-    }
-  })
+  function cutaway(root: T.Object3D) {
+    root.traverse((obj) => {
+      if (!(obj instanceof T.Mesh)) return
+      const material: T.Material = obj.material
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.focus = { value: focus }
+        shader.fragmentShader =
+          'uniform vec3 focus;\n' +
+          shader.fragmentShader.replace(
+            '#include <clipping_planes_fragment>',
+            `
+          #include <clipping_planes_fragment>
+          vec3 offset=focus-vViewPosition;
+          if(dot(offset.yz,vec2(-.6018,.7986))>.68 && dot(offset.yz,vec2(.7986,.6018))>-.48){
+            float radius=length(offset.xy*vec2(1.,.91));
+            float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+            if(radius<1.31+.65*noise)discard;
+          }
+        `,
+          )
+      }
+    })
+  }
+  cutaway(scene)
   const current = makeTerrain(scene, shades)
   const falls = waterfall()
   scene.add(...falls.pieces)
@@ -142,10 +152,20 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     zoom = 1,
     framing = 1
   let hotel: ReturnType<typeof makeHotel> | undefined
+  let meadow: ReturnType<typeof makeMeadow> | undefined
+  let jug: T.Group | undefined, basket: T.Group | undefined
   let room = ''
   function enter(id: string, state: Save) {
     room = id
-    if (room) {
+    if (room === 'meadow') {
+      if (!meadow) {
+        meadow = makeMeadow()
+        meadow.scene.add(sky.clone(), sun.clone(), rim.clone())
+        cutaway(meadow.scenery)
+      }
+      meadow.restore(state)
+      meadow.scene.add(player.root)
+    } else if (room) {
       hotel ??= makeHotel(touch)
       hotel.open(room, state)
       hotel.scene.add(player.root)
@@ -158,11 +178,18 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     const ratio = canvas.clientWidth / canvas.clientHeight
     const portrait = smooth(1.15, 0.68, ratio)
     framing += ((bakeryReveal ? 1.45 : zoom) - framing) * k
-    const baseWidth = room ? clamp(10.55 * ratio, 8.67, 30) : clamp(18.6 * ratio, 19.34, 42)
+    const baseWidth = room === 'meadow'
+      ? clamp(18.5 * ratio, 17.7, 38)
+      : room ? clamp(10.55 * ratio, 8.67, 30) : clamp(18.6 * ratio, 19.34, 42)
     width = baseWidth / framing
     height = width / ratio
     let x: number, z: number
-    if (room) {
+    if (room === 'meadow') {
+      const follow = smooth(29, 10, width)
+      x = target.x * (0.42 + follow * 0.58)
+      z = clamp(target.z - (4.15 - portrait * 2.67) / framing, -8, 9) * (0.58 + follow * 0.42)
+      player.root.scale.setScalar(1.18 + 0.16 * portrait)
+    } else if (room) {
       const follow = smooth(14, 5, width)
       x = target.x * follow
       // Keep the runner above the dock at normal zoom. Follow the keeper when zoomed in.
@@ -209,10 +236,15 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
   player.root.position.set(start.x, 0, start.z)
   resize()
   function position(p: Point) {
-    const y = room ? 0.023 : ground(p.x, p.z)
+    const y = room === 'meadow' ? meadowGround(p.x, p.z) : room ? 0.023 : ground(p.x, p.z)
     player.root.position.set(p.x, y, p.z)
   }
   function render(t: number) {
+    if (room === 'meadow' && meadow) {
+      meadow.update(t, camera, renderer.shadowMap.needsUpdate)
+      draw(meadow.scene, camera)
+      return
+    }
     if (room && hotel) {
       hotel.update(t)
       draw(hotel.scene, camera)
@@ -245,14 +277,24 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     get room() {
       return room
     },
+    get indoors() {
+      return !!room && room !== 'meadow'
+    },
     furnish: (state: Save) => {
+      const step = meadowStep(state)?.id
+      if (step === 'water') player.carry(jug ??= wateringCan(true))
+      else if (step === 'bake') player.carry(basket ??= berryBasket())
+      else player.carry()
       player.root.traverse(exclude)
       const arriving = fableArrived(state) && !fableSettled(state)
       if (suitcase.visible !== arriving) renderer.shadowMap.needsUpdate = true
       suitcase.visible = arriving
       windowLight.group.visible = fableSettled(state)
       windowLight.light.emissive.set(state.lamp === 'rose' ? 0xff9179 : 0xffdf84)
-      if (room && hotel?.refresh(state)) renderer.shadowMap.needsUpdate = true
+      buns.visible = meadowRestored(state)
+      if (room === 'meadow') {
+        if (meadow?.restore(state)) renderer.shadowMap.needsUpdate = true
+      } else if (room && hotel?.refresh(state)) renderer.shadowMap.needsUpdate = true
     },
     player,
     shop,

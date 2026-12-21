@@ -23,11 +23,13 @@ export const start = point(-0.7, 2.15)
 export const bridge = point(2.1, -1.65)
 export const dock = point(3.35, 12.6)
 export const picnic = point(2.0, 6.3)
+export const meadowGate = point(12.37, -1.19)
 export const stops = {
   inn: point(inn.x + 0.47, inn.z + 3.67),
   bakery: point(bakery.x, bakery.z + 2.1),
   picnic: point(picnic.x - 0.9, picnic.z - 0.94),
   dock: point(dock.x, dock.z + 1.1),
+  meadow: point(11.78, 0.51),
 }
 export type Stop = keyof typeof stops
 export const names: Record<Stop, string> = {
@@ -35,6 +37,7 @@ export const names: Record<Stop, string> = {
   bakery: 'Strawberry Bakery',
   picnic: 'Picnic lawn',
   dock: 'Shell pier',
+  meadow: 'Strawberry Meadow',
 }
 export function river(z: number) {
   return (

@@ -176,7 +176,7 @@
   gap: var(--row-gap);
   width: min(482px, 100% - 2 * var(--side-gap));
 }
-#hud [data-act='interact'] {
+#hud :is([data-act='interact'], [data-act='guide']) {
   justify-self: center;
   display: flex;
   align-items: center;
@@ -355,7 +355,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(276px, 53%);
     align-items: stretch;
   }
-  #hud [data-act='interact'] {
+  #hud :is([data-act='interact'], [data-act='guide']) {
     position: absolute;
     bottom: calc(100% + 9px);
     min-height: 37px;

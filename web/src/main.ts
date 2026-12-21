@@ -4,7 +4,9 @@ import { controls, makeHud } from './ui/hud'
 import { makeWorld, Place } from './world/world'
 import { makeScene } from './world/scene'
 import { roomNames } from './world/hotel'
-import { groundsMap } from './ui/map'
+import { groundsMap, meadowMap } from './ui/map'
+import { advanceMeadow, hasDone, meadowOpens, meadowRestored, meadowStep } from './game/meadow'
+import { firstBatch, lockedTrail, meadowVisit, pickBerries, recipe, trailCard, trailHint } from './ui/meadow'
 import { icon } from './ui/icons'
 import { names, type Point } from './world/layout'
 import { makeJournal, meter } from './ui/quests'
@@ -76,7 +78,7 @@ async function play() {
   function sync() {
     scene.player.dress(previewOutfit ?? state.wearing)
     const name = nearby && nearby in names ? names[nearby as keyof typeof names] : ''
-    const room = roomNames[scene.room] || ''
+    const room = scene.room === 'meadow' ? names.meadow : roomNames[scene.room] || ''
     scene.canvas.setAttribute(
       'aria-label',
       (room || 'Inn grounds') + '. Tap to walk or use the arrow keys.' +
@@ -87,6 +89,7 @@ async function play() {
       acorns: acorns(state),
       task: pending(state.tasks)[0],
       near: name || (nearby ? world.spotLabel(nearby) : ''),
+      guide: scene.room === 'meadow' && !meadowRestored(state) ? trailHint(state) : '',
       room,
       shortcuts,
     })
@@ -121,17 +124,16 @@ async function play() {
     save()
     world.celebrate()
     const opened = wings.find((w) => w.at === state.total)
-    earn(!!opened)
-    chime(opened ? [523, 659, 784, 1047, 1319] : [659, 831, 988])
-    hud.notice(
-      opened
-        ? opened.name + ' is open! ' + giftNote(opened.id)
-        : state.total === 1
-          ? '+1 acorn · Fable has arrived!'
-          : state.total === 2
-            ? '+1 acorn · Fable’s attic is lit! Read his story with him.'
-            : '+1 acorn · ' + state.total + ' tasks complete',
-    )
+    const step = meadowStep(state)
+    const ready = step?.at === state.total
+    earn(!!opened || ready)
+    chime(opened || ready ? [523, 659, 784, 1047, 1319] : [659, 831, 988])
+    if (state.total === meadowOpens) hud.notice('Strawberry Meadow is open! Find it on the map.')
+    else if (ready) hud.notice('+1 acorn · ' + step.name)
+    else if (opened) hud.notice(opened.name + ' is open! ' + giftNote(opened.id))
+    else if (state.total === 1) hud.notice('+1 acorn · Fable has arrived!')
+    else if (state.total === 2) hud.notice('+1 acorn · Fable’s attic is lit! Read his story with him.')
+    else hud.notice('+1 acorn · ' + state.total + ' tasks complete')
   }
   function arrive(place: Place) {
     world.stop()
@@ -143,8 +145,28 @@ async function play() {
         act('visit:lobby')
         break
       case 'bakery':
-        if (state.total >= wings[0].at) act('visit:bakery')
-        else lockedRoom(state, wings[0])
+        if (state.total >= wings[0].at) {
+          act('visit:bakery')
+          if (meadowStep(state)?.id === 'bake') world.walk('resident')
+        } else lockedRoom(state, wings[0])
+        break
+      case 'meadow':
+        if (state.total < meadowOpens) lockedTrail(state)
+        else {
+          world.visit('meadow')
+          chime([440, 659, 880])
+          hud.notice('Strawberry Meadow')
+        }
+        break
+      case 'home':
+        act('back')
+        break
+      case 'pip':
+      case 'greenhouse':
+      case 'windmill':
+      case 'pond':
+      case 'patch':
+        meadowVisit(state, place)
         break
       case 'desk':
         if (scene.room === 'attic') stay(state)
@@ -158,7 +180,8 @@ async function play() {
         break
       case 'resident': {
         const host = scene.room ? wings.find((w) => w.id === scene.room) : world.resident()
-        if (host) meet(host)
+        if (scene.room === 'bakery' && meadowStep(state)?.id === 'bake') meadowVisit(state, 'bakery')
+        else if (host) meet(host, state)
         break
       }
       case 'souvenir': {
@@ -170,9 +193,10 @@ async function play() {
         show(
           'picnic',
           'Picnic lawn',
-          fableSettled(state) ? 'A picnic for two' : 'A quiet spot',
+          meadowRestored(state) ? 'Paw buns on the lawn' : fableSettled(state) ? 'A picnic for two' : 'A quiet spot',
           fableSettled(state)
-            ? '<img class="portrait" src="' + art.fable + '" alt="Fable"><p class="lettering">“I saved you a seat. Shall we read my story together?”</p>' + button('book:0', 'Read with Fable')
+            ? '<img class="portrait" src="' + art.fable + '" alt="Fable"><p class="lettering">“I saved you a seat. Shall we read my story together?”</p>' +
+              button('book:0', 'Read with Fable') + (meadowRestored(state) ? button('recipe:0', 'Maple’s recipe book', 'secondary wide') : '')
             : '<p>After two real-life tasks, Fable will bring his new book to the picnic lawn.</p>' + meter(state) + button('quests', 'Open quests'),
         )
         break
@@ -196,6 +220,7 @@ async function play() {
         ' looks collected</p></div>' +
         meter(state) +
         list([
+          trailCard(state),
           card('rooms', icon('key'), 'Hotel directory', 'Guests and souvenirs'),
           card('help', icon('labels'), 'How to play', 'Walking, tasks and rewards'),
           card('sound', icon('paw'), 'Sound · ' + (state.sound ? 'On' : 'Off'), 'Tap to switch'),
@@ -210,6 +235,16 @@ async function play() {
         ? 'Your previous save could not be read. It is unchanged. New progress won’t be saved.'
         : 'Storage unavailable. Progress will be lost on reload.'
     return '<p class="small">' + status + '</p>'
+  }
+  function finishStep(id: string) {
+    const step = meadowStep(state)
+    if (!step || !advanceMeadow(state, id)) return
+    resume()
+    save()
+    world.celebrate()
+    chime([523, 659, 784, 988])
+    if (meadowRestored(state)) firstBatch()
+    else hud.notice(step.notice)
   }
   function act(command: string) {
     const [name, id] = command.split(':')
@@ -236,12 +271,47 @@ async function play() {
       case 'quests':
         journal()
         break
+      case 'guide': {
+        const step = meadowStep(state)
+        if (!step) recipe(0)
+        else if (state.total < meadowOpens) lockedTrail(state)
+        else if (step.place === 'bakery') act(scene.room === 'bakery' ? 'walk:resident' : 'walk:bakery')
+        else if (scene.room !== 'meadow') act('walk:meadow')
+        else if (state.total < step.at && !sheet.open) journal()
+        else act('walk:' + step.place)
+        break
+      }
+      case 'step': {
+        const step = meadowStep(state)
+        if (!step || id !== step.id || state.total < step.at) break
+        if (step.place === 'bakery' ? scene.room !== 'bakery' || nearby !== 'resident' :
+          scene.room !== 'meadow' || nearby !== step.place) break
+        if (id === 'pick') pickBerries(() => finishStep(id))
+        else finishStep(id)
+        break
+      }
+      case 'pick':
+        if (hasDone(state, 'pick')) pickBerries(() => {
+          resume()
+          world.celebrate()
+          chime([659, 784, 988])
+          hud.notice('A basket of berries for Pip!')
+        })
+        break
+      case 'recipe':
+        if (meadowRestored(state)) recipe(+id)
+        break
       case 'map':
+        if (scene.room === 'meadow') {
+          show('map', 'Tap a destination to walk there', names.meadow,
+            meadowMap(world.position(), state) + row(button('back', 'Inn grounds', 'secondary'), button('guide', trailHint(state), 'primary')))
+          break
+        }
         show(
           'map',
           'Tap a destination to walk there',
           'Inn grounds',
-          groundsMap(world.position(), state.total >= 5) +
+          groundsMap(world.position(), state.total) +
             row(
               button('rooms', 'Hotel directory', 'secondary'),
               button('quests', 'Open quests', 'primary'),

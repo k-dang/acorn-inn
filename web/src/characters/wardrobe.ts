@@ -113,6 +113,17 @@ export function headwear(id: string, material: T.Material) {
     piping('#9280e9', 0.409, 0.157, 0.067)
     star(0.117, 0.201, 0.472)
     oval('#ffcf55', 0, 0.923, 0, 0.084)
+  } else if (id === 'berry') {
+    spin('#f3b653', [[0,-0.045],[0.77,-0.09],[0.784,-0.032],[0.47,0.044],[0.436,0.27],[0.36,0.339],[0,0.355]])
+    piping('#ffdc85', 0.774, -0.05, 0.024)
+    piping('#d8444b', 0.459, 0.112, 0.061)
+    for (let i = 0; i < 6; i++) {
+      const a = i * PI / 3
+      oval(cream, -0.198 + 0.089 * cos(a), 0.149 + 0.089 * sin(a), 0.47, 0.066, 0.068, 0.047)
+    }
+    oval(honey, -0.198, 0.149, 0.512, 0.071)
+    for (const side of [-1, 1])
+      oval(leaf, -0.206 + 0.171 * side, 0.173, 0.411, 0.126, 0.048, 0.061, 0, 0.33)
   } else if (id === 'bakery') {
     spin(cream, [
       [0, -0.065],
@@ -265,7 +276,7 @@ export function headwear(id: string, material: T.Material) {
 }
 
 const coats: Record<string, string> = {
-  rain: '#ffca2e', artist: ink, bee: honey, reader: leaf, bunny: pink, wizard: plum,
+  rain: '#ffca2e', artist: ink, bee: honey, reader: leaf, bunny: pink, wizard: plum, berry: '#cb3448',
 }
 
 export function costume(id: string, material: T.Material) {
@@ -276,7 +287,20 @@ export function costume(id: string, material: T.Material) {
   spin(color, [[0, 0.443], [hem - 0.038, 0.443], [hem, 0.485], [0.559, 0.93], [0.49, 1.27], [0.33, 1.43], [0, 1.43]])
     .scale(1, 1, 0.925)
   piping(id === 'wizard' ? honey : cream, hem - 0.012, 0.484, 0.025)
-  if (id === 'bee') {
+  if (id === 'berry') {
+    oval(cream, 0, 0.835, 0.423, 0.44, 0.37, 0.146)
+    for (const side of [-1, 1]) {
+      paint(new T.SphereGeometry(1, 14, 8), cream)
+        .scale(0.063, 0.28, 0.048).rotateZ(-side * 0.36).translate(side * 0.23, 1.164, 0.425)
+      oval(honey, side * 0.187, 1.03, 0.536, 0.04)
+    }
+    oval(coral, 0, 0.775, 0.568, 0.14, 0.146, 0.046)
+    for (const side of [-1, 1]) {
+      oval(leaf, 0.053 * side, 0.902, 0.58, 0.086, 0.036, 0.035)
+      oval(honey, 0.052 * side, 0.796, 0.61, 0.013, 0.024, 0.009)
+    }
+    oval(honey, 0, 0.722, 0.61, 0.013, 0.024, 0.009)
+  } else if (id === 'bee') {
     for (const y of [0.619, 0.927, 1.202])
       paint(new T.CylinderGeometry(y > 1 ? 0.504 : 0.567, y > 1 ? 0.542 : 0.574, 0.145, 32), cocoa)
         .scale(1, 1, 0.93).translate(0, y, 0)

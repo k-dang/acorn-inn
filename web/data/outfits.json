@@ -4,5 +4,6 @@
   { "id": "bee", "name": "Honeybee", "at": 7 },
   { "id": "reader", "name": "Bookworm", "at": 10 },
   { "id": "bunny", "name": "Bunny pajamas", "at": 13 },
-  { "id": "wizard", "name": "Stargazer", "at": 18 }
+  { "id": "wizard", "name": "Stargazer", "at": 18 },
+  { "id": "berry", "name": "Berry picker", "at": 35 }
 ]

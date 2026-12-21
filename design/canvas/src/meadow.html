@@ -1,0 +1,112 @@
+<main id="meadowPage" aria-labelledby="meadowTitle" hidden>
+  <header>
+    <a href="#board" class="brand"><svg aria-hidden="true"><use href="#acorn"/></svg>
+      <span><b>The Little Acorn Inn</b><small>Game design canvas</small></span>
+    </a>
+    <a href="#board" class="toBoard"><svg aria-hidden="true"><use href="#arrow"/></svg>Back to canvas</a>
+  </header>
+  <div class="album">
+    <div class="meadowIntro">
+      <img class="pip" src="@@pip@@" alt="Pip in a straw hat carrying a basket of strawberries">
+      <div>
+        <p class="albumLabel">7 objectives · 42 screenshots</p>
+        <h1 id="meadowTitle" tabindex="-1">Strawberry Meadow</h1>
+        <p>Pip saved one strawberry plant from the storm. Help the garden grow again and bring the first harvest to Maple.</p>
+      </div>
+      <div class="comparison">
+        <button class="taped" data-photo="arrival"><img alt="">25 tasks · Arrival</button>
+        <button class="taped" data-photo="harvest"><img alt="">35 tasks · Restored</button>
+      </div>
+    </div>
+    <aside class="contents" aria-label="Meadow chapters">
+      <strong class="albumLabel">Chapters</strong>
+      <div id="chapters"></div>
+      <select aria-label="Jump to a chapter"></select>
+    </aside>
+    <div class="story">
+      <section>
+        <h2>The meadow trail</h2><small>24–25 tasks</small>
+        <button><img loading="lazy" src="@@meadow:01-quest-book@@" alt="">One task to go</button>
+        <button><img loading="lazy" src="@@meadow:02-inn-map@@" alt="">East of the bakery</button>
+        <button><img loading="lazy" src="@@meadow:03-locked-trail@@" alt="">Pip’s invitation</button>
+        <button><img loading="lazy" src="@@meadow:04-trail-opens@@" alt="">The trail opens</button>
+      </section>
+      <section class="three">
+        <h2>Meet Pip</h2><small>25 tasks</small>
+        <button id="arrival"><img loading="lazy" src="@@meadow:05-first-visit@@" alt="">First visit</button>
+        <button><img loading="lazy" src="@@meadow:06-landmarks@@" alt="">Find the landmarks</button>
+        <button><img loading="lazy" src="@@meadow:07-meet-pip@@" alt="">Pip’s story</button>
+      </section>
+      <section class="three">
+        <h2>Mend the greenhouse</h2><small>25 tasks</small>
+        <button><img loading="lazy" src="@@meadow:08-key@@" alt="">The greenhouse key</button>
+        <button><img loading="lazy" src="@@meadow:09-greenhouse@@" alt="">Fit the glass panes</button>
+        <button><img loading="lazy" src="@@meadow:10-new-roof@@" alt="">Sunlight through the new roof</button>
+      </section>
+      <section class="three">
+        <h2>Restart the windmill</h2><small>28 tasks</small>
+        <button><img loading="lazy" src="@@meadow:11-sails-tied@@" alt="">The sails are tied</button>
+        <button><img loading="lazy" src="@@meadow:12-windmill@@" alt="">Untie the red cord</button>
+        <button><img loading="lazy" src="@@meadow:13-flour@@" alt="">Flour for Maple</button>
+      </section>
+      <section class="three">
+        <h2>Fetch water at Lily Pond</h2><small>31 tasks</small>
+        <button><img loading="lazy" src="@@meadow:14-pond-map@@" alt="">Find the pond</button>
+        <button><img loading="lazy" src="@@meadow:15-lily-pond@@" alt="">Fill the watering can</button>
+        <button><img loading="lazy" src="@@meadow:16-watering-can@@" alt="">Carry water to the patch</button>
+      </section>
+      <section class="three">
+        <h2>Water the seedlings</h2><small>31–35 tasks</small>
+        <button><img loading="lazy" src="@@meadow:17-water@@" alt="">Water the patch</button>
+        <button><img loading="lazy" src="@@meadow:18-first-flowers@@" alt="">The first flowers</button>
+        <button><img loading="lazy" src="@@meadow:19-ripe@@" alt="">Ripe strawberries</button>
+      </section>
+      <section>
+        <h2>Pick strawberries</h2><small>35 tasks</small>
+        <button><img loading="lazy" src="@@meadow:20-pick@@" alt="">Start the harvest</button>
+        <button><img loading="lazy" src="@@meadow:21-basket@@" alt="">Choose three red berries</button>
+        <button><img loading="lazy" src="@@meadow:22-unripe@@" alt="">Leave green berries to grow</button>
+        <button><img loading="lazy" src="@@meadow:23-two-picked@@" alt="">One more to pick</button>
+      </section>
+      <section>
+        <h2>Bake with Maple</h2><small>35 tasks</small>
+        <button><img loading="lazy" src="@@meadow:24-packed@@" alt="">Basket packed</button>
+        <button><img loading="lazy" src="@@meadow:25-homeward@@" alt="">Back to the bakery</button>
+        <button><img loading="lazy" src="@@meadow:26-maple@@" alt="">Make paw prints with Maple</button>
+        <button><img loading="lazy" src="@@meadow:27-paw-buns@@" alt="">Paw buns for everyone</button>
+      </section>
+      <section>
+        <h2>Outfit and recipes</h2><small>Meadow gifts</small>
+        <button><img loading="lazy" src="@@meadow:28-bakery@@" alt="">Try on the new outfit</button>
+        <button><img loading="lazy" src="@@meadow:29-maple-after@@" alt="">Maple’s recipe book</button>
+        <button><img loading="lazy" src="@@meadow:30-berry-picker@@" alt="">Berry picker outfit</button>
+        <button><img loading="lazy" src="@@meadow:31-picnic@@" alt="">A picnic with Fable</button>
+        <button><img loading="lazy" src="@@meadow:32-paw-bun-recipe@@" alt="">Strawberry paw buns</button>
+        <button><img loading="lazy" src="@@meadow:33-jam@@" alt="">First-pick jam</button>
+        <button><img loading="lazy" src="@@meadow:34-meadow-milk@@" alt="">Meadow milk</button>
+        <button><img loading="lazy" src="@@meadow:35-picnic-blanket@@" alt="">Buns on the blanket</button>
+      </section>
+      <section class="three">
+        <h2>Return to the meadow</h2><small>After the harvest</small>
+        <button id="harvest"><img loading="lazy" src="@@meadow:36-restored@@" alt="">Restored after reloading</button>
+        <button><img loading="lazy" src="@@meadow:37-pip-after@@" alt="">Pip’s thank-you</button>
+        <button><img loading="lazy" src="@@meadow:38-repeat@@" alt="">Pick more berries</button>
+        <button><img loading="lazy" src="@@meadow:39-for-pip@@" alt="">A basket for Pip</button>
+        <button><img loading="lazy" src="@@meadow:40-story-complete@@" alt="">Quest book complete</button>
+        <button><img loading="lazy" src="@@meadow:41-trail-sign@@" alt="">Back at the trail sign</button>
+        <button class="panorama"><img loading="lazy" src="@@meadow:42-meadow-wide@@" alt="">Strawberry Meadow in full bloom</button>
+      </section>
+    </div>
+  </div>
+  <dialog id="meadowViewer" aria-labelledby="photoTitle">
+    <button class="round" aria-label="Close screenshot" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button>
+    <figure>
+      <button aria-label="Original size" title="Toggle original size" aria-pressed="false"><img alt=""></button>
+    </figure>
+    <div>
+      <button class="round" aria-label="Previous screenshot"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <p aria-live="polite"><small></small><b id="photoTitle"></b></p>
+      <button class="round" aria-label="Next screenshot"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </dialog>
+</main>

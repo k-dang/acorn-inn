@@ -84,6 +84,17 @@ export async function makeKeeper(url: string) {
 
   let hat: T.Mesh | undefined
   let clothing: T.Mesh | undefined
+  let carried: T.Group | undefined
+  function carry(item?: T.Group) {
+    if (item === carried) return
+    if (carried) cat.remove(carried)
+    carried = item
+    if (item) {
+      item.scale.setScalar(0.72)
+      item.position.set(0.797, 0.306, 0.551)
+      cat.add(item)
+    }
+  }
   function dress(id: string) {
     if (id === (hat?.name ?? '')) return
     if (hat) {
@@ -143,7 +154,10 @@ export async function makeKeeper(url: string) {
     expression[1] = blink * (1 - smile)
     expression[2] = interest * (1 - blink) * (1 - smile)
     PawL.rotation.set(-0.137 - 0.43 * stride - 0.31 * rise, 0, -0.85 * rise)
-    PawR.rotation.set(0.352 + 0.43 * stride - 0.21 * rise, 0, 0.93 * rise)
+    if (carried) {
+      PawR.rotation.set(-0.64, 0, 0.38)
+      carried.rotation.z = 0.08 * stride
+    } else PawR.rotation.set(0.352 + 0.43 * stride - 0.21 * rise, 0, 0.93 * rise)
     Tail.rotation.y = 0.28 * sin(seconds * 1.48) + 0.16 * stride
     Tail.rotation.z = 0.105 * sin(seconds * 1.74 + 0.37) + 0.065 * stride + 0.22 * rise
     FieldBag.rotation.z = -0.063 * stride
@@ -154,6 +168,7 @@ export async function makeKeeper(url: string) {
     root,
     update,
     dress,
+    carry,
     celebrate() {
       cheer = 0
     },

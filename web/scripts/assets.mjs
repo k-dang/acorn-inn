@@ -14,6 +14,7 @@ export function gameAssets(url) {
     'home',
     'lobby',
     'fable',
+    'pip',
     'desk',
     'cocoa',
     'berrycocoa',

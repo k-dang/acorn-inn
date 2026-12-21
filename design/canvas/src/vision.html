@@ -229,7 +229,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 .ideas button:hover b{color:var(--rust)}
 .ideas [data-id=leisure] img{object-position:67% 50%}
 #future .pill{padding:6px 12px;background:#ffe5a8;border-radius:18px}
-@media(max-width:1510px){
+@media(max-width:1540px){
   nav button{padding:8px 7px;font-size:13px}
   header{padding:0 14px;gap:8px}
   .brand b{font-size:18px}
@@ -326,6 +326,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   .dlgTop{padding:5px 10px}
   .film{padding:5px;gap:5px}
 }
+@@meadowStyles@@
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{
   @page{size:A3 landscape;margin:6mm}
@@ -443,12 +444,23 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   <symbol id="fitView" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M4 15v5h5M8 8h8v8H8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="hand" viewBox="0 0 24 24"><path d="M6.6 13.5V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 1 1 3 0v7-6a1.5 1.5 0 0 1 3 0v6-4a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5q-3 0-5.5-3L2 13q-1-2 1.5-2l3 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
+<div id="board">
 <header>
   <button class="brand" data-jump="all" title="Fit the whole canvas"><svg aria-hidden="true"><use href="#acorn"/></svg>
     <span><b>The Little Acorn Inn</b><small>Game design canvas</small></span></button>
   <nav aria-label="Focus a section"></nav>
   <label class="jump" id="desktopNav"></label>
-  <button class="round" id="info" aria-label="Canvas controls" title="Canvas controls (?)">?</button>
+  <div class="boardTools">
+    <a id="openMeadow" href="#strawberry-meadow" aria-label="Strawberry Meadow gallery">
+      <svg aria-hidden="true" viewBox="0 0 96 96" stroke="#67361d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="#eb6251" d="M47 24C10 4 3 46 23 70Q45 104 70 73C95 43 85 7 47 24Z"/>
+        <path fill="#81a754" d="M45 18Q33 3 22 12L32 22Q19 23 20 34Q34 36 42 30Q40 41 47 44Q55 40 55 30Q67 37 75 32Q75 24 62 22L74 11Q62 5 52 18L53 6H45Z"/>
+        <path stroke="#ffe076" d="M27 44 28 47M40 54V57M58 49V52M69 41 68 44M54 66V69M36 67V69M68 59V61"/>
+      </svg>
+      <span><span>Strawberry </span>Meadow</span>
+    </a>
+    <button class="round" id="info" aria-label="Canvas controls" title="Canvas controls (?)">?</button>
+  </div>
 </header>
 <div id="dots"></div>
 <main id="surface" aria-label="The Little Acorn Inn game design canvas" tabindex="0">
@@ -560,7 +572,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
           <div><dt>World</dt><dd>3D grounds &amp; 8 rooms<br>37° camera tilt</dd></div>
           <div><dt>Movement</dt><dd><button data-id="map">Tap, drag or use keys ↗</button></dd></div>
           <div><dt>Progress</dt><dd><button data-id="save">Local saves ↗</button></dd></div>
-          <div><dt>Wardrobe</dt><dd><button data-id="outfits">12 looks ↗</button></dd></div>
+          <div><dt>Wardrobe</dt><dd><button data-id="outfits">13 looks ↗</button></dd></div>
         </dl>
         <button class="smallButton" data-id="buildnotes">Inside the build <svg aria-hidden="true"><use href="#arr"/></svg></button>
       </div>
@@ -679,6 +691,8 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   <img data-src="star" src="@@star@@" alt="A small star waits by the dark woods">
   <img data-src="home" src="@@home@@" alt="The two friends reach a little acorn house">
 </div>
+</div>
+@@meadowPage@@
 <script>
 @@pan@@
 </script>
@@ -804,13 +818,14 @@ const notes=[
   ['motivation','Core loop','Why come back?','Each real-life task earns one acorn and counts toward every milestone.',
    'Water the plants and check it off. Fable arrives with his suitcase.',
    'Finish a second task to open the attic. Read his book and choose a lamp. Both acorns are still yours.',
-   'Three more tasks open the bakery. From there, every three tasks introduce another resident, up to Nova at twenty.'],
+   'Three more tasks open the bakery. From there, every three tasks introduce another resident, up to Nova at twenty.',
+   'At 25 tasks the trail opens to Strawberry Meadow. Help Pip restore the garden and bake with Maple at 35.'],
   ['quests','Core loop','One task, two rewards','Add a real task or pick a suggestion. Make one task current, edit it or set it to repeat each day.',
    'The checkmark earns one spendable acorn and advances the lifetime task total. Buying something never delays a room opening.',
    'A daily quest returns on the next local calendar day. Missing a day costs nothing.'],
-  ['outfits','Wardrobe','Six outfits and six hats','Complete tasks to unlock looks. Each costs two acorns, and you can switch between purchases for free.',
+  ['outfits','Wardrobe','Seven outfits and six hats','The shop has six outfits and six hats for two acorns each. You can switch between purchases for free.',
    'Outfit sets unlock at 2, 4, 7, 10, 13 and 18 tasks. Each new room unlocks its resident’s souvenir hat.',
-   'Wear one look at a time. Buying all twelve takes 24 acorns.'],
+   'Pip and Maple give you the Berry picker outfit when you bake your first batch of paw buns.'],
   ...sets.map(s=>[s.id,'Outfit set · '+s.at+' tasks',s.name,
     'After '+s.at+' tasks, this set is available in Outfits for two acorns.',
     'Choose the portrait to preview the full look. Select an equipped outfit again to return to the red scarf.']),
@@ -955,16 +970,24 @@ $('#back').onclick=()=>showNote(current-1);
 $('#forward').onclick=()=>showNote(current+1);
 all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 for(const dialog of [inspect,help])dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-let touch;
-$('#plate').addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
-$('#plate').addEventListener('touchend',e=>{
-  if(!touch)return;
-  const last=e.changedTouches[0],dx=last.clientX-touch.clientX;
-  if(Math.abs(dx)>54&&Math.abs(dx)>Math.abs(last.clientY-touch.clientY)*1.6)showNote(current-Math.sign(dx));
-  touch=null;
-},{passive:true});
+function swipePhotos(image, move) {
+  let start;
+  image.addEventListener('touchstart', e => {
+    start = e.touches.length === 1 ? e.touches[0] : null;
+  }, { passive: true });
+  image.addEventListener('touchend', e => {
+    if (!start) return;
+    const end = e.changedTouches[0], dx = end.clientX - start.clientX;
+    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(end.clientY - start.clientY) * 1.6) {
+      if (e.cancelable) e.preventDefault();
+      move(-Math.sign(dx));
+    }
+    start = null;
+  });
+}
+swipePhotos($('#plate'), step => showNote(current + step));
 document.addEventListener('keydown',event=>{
-  if(event.ctrlKey||event.metaKey||event.altKey||event.target.tagName==='SELECT'||help.open)return;
+  if($('#board').hidden||event.ctrlKey||event.metaKey||event.altKey||event.target.tagName==='SELECT'||help.open)return;
   const key=event.key;
   if(inspect.open){
     if(key==='ArrowLeft'||key==='ArrowRight'){event.preventDefault();showNote(current+(key==='ArrowLeft'?-1:1))}
@@ -987,6 +1010,9 @@ view.addEventListener('focusin',e=>{
   const r=e.target.getBoundingClientRect(),v=view.getBoundingClientRect();
   if(r.left<v.left||r.right>v.right||r.top<v.top||r.bottom>v.bottom)canvas.focus(e.target.closest('.zone'));
 });
+</script>
+<script>
+@@meadowScript@@
 </script>
 </body>
 </html>

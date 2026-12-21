@@ -3,12 +3,15 @@ import { makeNavigation, moveBy } from './navigation'
 import { icon } from '../ui/icons'
 import { floor, roomSpots, type Visit } from './hotel'
 import { Save, wings, fableArrived, fableSettled, type Wing } from '../game/progress'
+import { meadowOpens, meadowStep } from '../game/meadow'
+import { can, meadowEntry, meadowPlaces, meadowWalkable, type MeadowPlace } from './meadow-layout'
 import {
   bakery,
   clamp,
   distance,
   ground,
   inn,
+  meadowGate,
   names,
   point,
   roomExit,
@@ -20,7 +23,7 @@ import {
   type Stop,
 } from './layout'
 
-export type Place = Stop | Visit | 'exit'
+export type Place = Stop | MeadowPlace | Visit | 'exit'
 type Hooks = {
   shortcuts: () => boolean
   menu: (action: 'help' | 'labels') => void
@@ -35,8 +38,10 @@ const stationArt: Record<Stop, { center: Point; height: number; width: number; i
   bakery: { center: bakery, height: 1.9, width: 2.47, icon: 'berry' },
   picnic: { center: point(2, 6.3), height: 0.22, width: 1.8, icon: 'bag' },
   dock: { center: point(3.35, 12.7), height: 0, width: 1.44, icon: 'shell' },
+  meadow: { center: meadowGate, height: 1.28, width: 1.23, icon: 'berry' },
 }
 const places = Object.keys(stops) as Stop[]
+const meadowStops = Object.keys(meadowPlaces) as MeadowPlace[]
 const interactiveStops = places.filter((place) => place !== 'dock')
 const walkKeys = ['w', 'a', 's', 'd', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown']
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -50,6 +55,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
   const markers = document.getElementById('markers')!
   const sheet = document.querySelector('dialog')!
   const route = makeNavigation()
+  let meadowRoute: ReturnType<typeof makeNavigation> | undefined
   const keys = new Set<string>()
   const pointers = new Map<number, Point>()
   let pos = { ...start },
@@ -86,17 +92,16 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     markers.append(el)
     return el
   }
-  const signs = places.map((place) => {
-    const art = stationArt[place]
+  const signs = [...places, ...meadowStops].map((place) => {
+    const meadow = place in meadowPlaces
+    const art = meadow ? meadowPlaces[place as MeadowPlace] : stationArt[place as Stop]
+    const name = meadow ? meadowPlaces[place as MeadowPlace].name : names[place as Stop]
+    const short = place === 'bakery' ? 'Bakery' : place === 'meadow' ? 'Meadow' : name
     return {
       place,
+      meadow,
       art,
-      el: label(
-        'place',
-        icon(art.icon) + (place === 'bakery' ? 'Bakery' : names[place]),
-        place,
-        names[place],
-      ),
+      el: label('place', icon(art.icon) + short, place, name),
     }
   })
   function signsForRoom(id: string) {
@@ -130,18 +135,21 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
   }
   function groundsPosition() {
     if (!sc.room) return pos
+    if (sc.room === 'meadow') return stops.meadow
     return sc.room === 'bakery' ? stops.bakery : stops.inn
   }
-  const exitsOutside = () => sc.room === 'lobby' || sc.room === 'bakery'
+  const exitsOutside = () => sc.room === 'lobby' || sc.room === 'bakery' || sc.room === 'meadow'
   function visit(id: string, at?: Point) {
     stop()
     if (!id && sc.room) updateVisitor(true)
     hooks.notice('')
     if (!id && revealAt) revealAt = now + 0.08
     for (const sign of insideSigns) sign.el.remove()
-    insideSigns = id ? signsForRoom(id) : []
-    setSigns(!!id)
-    pos = at ?? (id ? roomEntry : groundsPosition())
+    const meadow = id === 'meadow'
+    if (meadow) meadowRoute ??= makeNavigation(meadowWalkable, meadowEntry)
+    insideSigns = id && !meadow ? signsForRoom(id) : []
+    setSigns(!!id && !meadow)
+    pos = at ?? (meadow ? meadowEntry : id ? roomEntry : groundsPosition())
     near = undefined
     sc.enter(id, state)
     sc.position(pos)
@@ -155,6 +163,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       canvas.animate([{ opacity: 0.46 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' })
   }
   function refresh() {
+    if (sc.room === 'meadow' && state.total < meadowOpens) visit('')
     const locked = wings.some((w) => w.id === sc.room && w.at > state.total)
     if (locked || (sc.room === 'attic' && !fableSettled(state))) visit('lobby')
     if (sc.room === 'lobby' && fableArrived(state) !== insideSigns.some((s) => s.id === 'fable')) {
@@ -178,7 +187,8 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
   refresh()
   function nearby() {
     let found: Place | undefined
-    if (sc.room && atExit(pos)) found = 'exit'
+    if (sc.room === 'meadow') found = meadowStops.find(id => distance(pos, meadowPlaces[id].at) < 1.4)
+    else if (sc.room && atExit(pos)) found = 'exit'
     else if (sc.room) found = insideSigns.find((spot) => distance(spot.at, pos) < 1.08)?.id
     else if (visitor && distance(pos, visitorBase) < 2) found = 'resident'
     else found = interactiveStops.find((p) => distance(pos, stops[p]) < (p === 'picnic' ? 1.79 : 1.37))
@@ -192,9 +202,21 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       visitorSign.hidden = !!sc.room || !showSigns
       if (!visitorSign.hidden) locate(visitorSign, visitorBase, 2.72)
     }
-    for (const { el, art } of signs) {
-      el.hidden = !!sc.room || !showSigns
-      if (!el.hidden) locate(el, art.center, art.height + 0.29)
+    const step = meadowStep(state)
+    for (const { el, art, place, meadow } of signs) {
+      const objective = step && step.at <= state.total &&
+        (step.place === place || (place === 'home' && step.place === 'bakery'))
+      el.hidden = sc.indoors || meadow !== (sc.room === 'meadow') || (!showSigns && !objective)
+      if (el.hidden) continue
+      el.classList.toggle('objective', !!objective)
+      if (!meadow && !objective) {
+        locate(el, art.center, art.height + 0.29)
+        continue
+      }
+      const p = sc.project(art.center, art.height + (place === 'pip' ? 1.25 : 0.83))
+      const half = el.offsetWidth / 2 + 5
+      const x = clamp(p.x, half, canvas.clientWidth - half)
+      el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(p.z - 20) + 'px) translate(-50%,-50%)'
     }
     for (const { el, prop, height } of insideSigns) {
       el.hidden = !showSigns
@@ -229,7 +251,11 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     stop()
     const station = insideSigns.find((s) => s.id === place)
     if (station) path = [station.at]
-    else {
+    else if (place in meadowPlaces) {
+      if (sc.room !== 'meadow') return
+      setSigns(false)
+      path = meadowRoute!(pos, meadowPlaces[place as MeadowPlace].at)
+    } else {
       if (sc.room) visit('')
       setSigns(false)
       const at = place === 'resident' && visitor ? visitorStop : stops[place as Stop]
@@ -240,7 +266,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     canvas.focus({ preventScroll: true })
   }
   function tap(p: Point) {
-    if (sc.room) {
+    if (sc.indoors) {
       const at = sc.pick(p.x, p.z)
       const spot = insideSigns.find((s) => Math.abs(s.prop.x - at.x) < s.width && at.z < 0.17)
       if (spot) walk(spot.id)
@@ -250,17 +276,23 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       }
       return
     }
-    if (sc.fable.root.visible && distance(p, sc.project(sc.fable.root.position, 1.37)) < 35) {
+    if (!sc.room && sc.fable.root.visible && distance(p, sc.project(sc.fable.root.position, 1.37)) < 35) {
       walk('picnic')
       return
     }
     const projected = sc.project(point(1, 0), 0).x - sc.project(point(0, 0), 0).x
-    if (visitor && distance(p, sc.project(visitorBase, 1.25)) < Math.max(24, projected * 0.99)) {
+    if (!sc.room && visitor && distance(p, sc.project(visitorBase, 1.25)) < Math.max(24, projected * 0.99)) {
       walk('resident')
       return
     }
-    for (const place of places) {
-      const { center, height, width } = stationArt[place]
+    const inMeadow = sc.room === 'meadow'
+    if (inMeadow && distance(p, sc.project(can, 0.55)) < Math.max(22, projected * 0.95)) {
+      walk('pond')
+      return
+    }
+    for (const { place, art, meadow } of signs) {
+      if (meadow !== inMeadow) continue
+      const { center, height, width } = art
       const v = sc.project(center, height)
       const w = width * projected
       if (Math.hypot((p.x - v.x) / w, (p.z - v.z) / (w * (place === 'inn' ? 1.02 : 0.84))) < 1) {
@@ -269,7 +301,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       }
     }
     setSigns(false)
-    path = route(pos, sc.pick(p.x, p.z))
+    path = (inMeadow ? meadowRoute! : route)(pos, sc.pick(p.x, p.z))
     destination = undefined
   }
 
@@ -299,7 +331,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
         drag = point((p.x - origin.x) / factor, (p.z - origin.z) / factor)
         path = []
         destination = undefined
-        if (!sc.room) setSigns(false)
+        if (!sc.indoors) setSigns(false)
       }
     }
   })
@@ -335,7 +367,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       keys.add(k)
       path = []
       destination = undefined
-      if (!sc.room) setSigns(false)
+      if (!sc.indoors) setSigns(false)
       e.preventDefault()
     } else if (k === 'e' && near && !e.repeat) hooks.arrive(near)
     else if (k === 'escape') {
@@ -366,8 +398,9 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
         point(key('d', 'arrowright') - key('a', 'arrowleft'), key('s', 'arrowdown') - key('w', 'arrowup'))
       const step = (speed * dt) / Math.max(1, Math.hypot(v.x, v.z))
       const slices = Math.ceil(step / 0.1)
-      if (sc.room) pos = floor(point(pos.x + v.x * step, pos.z + v.z * step))
-      else for (let i = 0; i < slices; i++) pos = moveBy(pos, (v.x * step) / slices, (v.z * step) / slices)
+      if (sc.indoors) pos = floor(point(pos.x + v.x * step, pos.z + v.z * step))
+      else for (let i = 0; i < slices; i++)
+        pos = moveBy(pos, (v.x * step) / slices, (v.z * step) / slices, sc.room === 'meadow' ? meadowWalkable : undefined)
     } else if (path.length) {
       let left = speed * dt
       while (left > 0 && path.length) {
@@ -393,7 +426,7 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     } else if (now - lastMove > 1.1) yaw = 0
     sc.position(pos)
     nearby()
-    const greeting = near === 'fable' || near === 'resident' || (near === 'picnic' && fableSettled(state))
+    const greeting = near === 'pip' || near === 'fable' || near === 'resident' || (near === 'picnic' && fableSettled(state))
     sc.player.update(now, dt, dt ? moved / dt : 0, yaw, greeting)
     if (reached) hooks.arrive(reached)
   }
@@ -451,9 +484,10 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
       sc.setZoom(zoom)
       sc.frame(pos, 1)
     },
-    position: groundsPosition,
+    position: () => sc.room === 'meadow' ? pos : groundsPosition(),
     resident: () => visitor,
     spotLabel: (place: Place) => {
+      if (place in meadowPlaces) return meadowPlaces[place as MeadowPlace].name
       if (!sc.room && place === 'resident') return visitor?.host ?? ''
       if (place === 'exit') return exitsOutside() ? 'Go outside' : 'Return to lobby'
       return insideSigns.find((s) => s.id === place)?.name ?? ''
@@ -468,8 +502,8 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     },
     toggleLabels: () => {
       setSigns(!showSigns)
-      if (!sc.room) sc.setZoom(1)
-      hooks.notice(showSigns && !sc.room ? 'Choose a place to walk there' : '')
+      if (!sc.indoors) sc.setZoom(1)
+      hooks.notice(showSigns && !sc.indoors ? 'Choose a place to walk there' : '')
     },
   }
 }

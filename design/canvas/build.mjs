@@ -16,6 +16,10 @@ const licenses = ['fonts/fraunces-LICENSE.txt', 'fonts/nunito-LICENSE.txt'].map(
 const html = read('src/vision.html')
   .replace('@@fonts@@', () => fonts)
   .replace('@@pan@@', () => read('src/pan.js'))
+  .replace('@@meadowStyles@@', () => read('src/meadow.css'))
+  .replace('@@meadowPage@@', () => read('src/meadow.html'))
+  .replace('@@meadowScript@@', () => read('src/meadow.js'))
+  .replace(/@@meadow:([a-z0-9-]+)@@/g, (_, id) => uri('captures/meadow/' + id + '.webp', 'image/webp'))
   .replace('@@wings@@', () => JSON.stringify(rooms.map(room => ({
     ...room, image: capture(room.id), portrait: uri('artwork/' + room.id + '.webp', 'image/webp'),
     souvenir: wardrobe(room.id),

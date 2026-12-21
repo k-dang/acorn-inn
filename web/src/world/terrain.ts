@@ -4,14 +4,15 @@ import { trails, edge, coast, ground, randomSequence, smooth } from './layout'
 export type Shade = [x: number, z: number, rx: number, rz: number, strength: number]
 const span = 72
 const size = 2048
-function lawn(shades: Shade[]) {
+type Landscape = { paths: typeof trails; bank: typeof edge; coastal: boolean }
+function lawn(shades: Shade[], { paths, coastal }: Landscape) {
   const rng = randomSequence(488)
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const g = canvas.getContext('2d')!
   g.scale(size / span, size / span)
   g.translate(span / 2, span / 2)
-  g.fillStyle = '#b0ce57'
+  g.fillStyle = coastal ? '#b0ce57' : '#b3cf62'
   g.fillRect(-36, -36, 72, 72)
   function blush(x: number, z: number, rx: number, rz: number, color: string) {
     g.save()
@@ -28,25 +29,27 @@ function lawn(shades: Shade[]) {
     const r = 0.35 + rng() * 3.6
     blush((rng() - 0.5) * 53, (rng() - 0.5) * 32, r, r * 0.82, rng() > 0.52 ? '#f4ed684b' : '#639f375c')
   }
-  g.beginPath()
-  for (let x = -36; x <= 36; x += 0.09) g.lineTo(x, coast(x) - 2.85 + 0.3 * Math.sin(x * 1.18))
-  g.lineTo(36, 36)
-  g.lineTo(-36, 36)
-  g.closePath()
-  g.save()
-  g.shadowBlur = 8
-  g.shadowColor = '#987e37'
-  g.fillStyle = '#ffe1a5'
-  g.fill()
-  g.restore()
+  if (coastal) {
+    g.beginPath()
+    for (let x = -36; x <= 36; x += 0.09) g.lineTo(x, coast(x) - 2.85 + 0.3 * Math.sin(x * 1.18))
+    g.lineTo(36, 36)
+    g.lineTo(-36, 36)
+    g.closePath()
+    g.save()
+    g.shadowBlur = 8
+    g.shadowColor = '#987e37'
+    g.fillStyle = '#ffe1a5'
+    g.fill()
+    g.restore()
+  }
   const track = document.createElement('canvas')
   track.width = track.height = size
   const ink = track.getContext('2d')!
   ink.scale(size / span, size / span)
   ink.translate(span / 2, span / 2)
   ink.lineCap = ink.lineJoin = 'round'
-  for (const path of trails) {
-    ink.lineWidth = path === trails[1] ? 1.68 : 2.08
+  for (const path of paths) {
+    ink.lineWidth = coastal && path !== trails[1] ? 2.08 : 1.68
     ink.beginPath()
     ink.moveTo(path[0].x, path[0].z)
     for (let i = 1; i < path.length - 1; i++) {
@@ -74,7 +77,7 @@ function lawn(shades: Shade[]) {
   }
   ink.putImageData(mask, 0, 0)
   g.drawImage(track, -36, -36, 72, 72)
-  blush(2.38, 10.65, 1.91, 1.35, '#ffda93')
+  if (coastal) blush(2.38, 10.65, 1.91, 1.35, '#ffda93')
   for (const color of ['#6843011f', '#fffbba59', '#ffffdf66']) {
     g.fillStyle = color
     for (let i = 0; i < 7900; i++) {
@@ -106,7 +109,7 @@ function lawn(shades: Shade[]) {
 }
 
 // A shared height field defines the curving shoreline and the shallows.
-function field(columns: number, rows: number, water: boolean) {
+function field(columns: number, rows: number, water: boolean, landscape: Landscape) {
   const geometry = new T.PlaneGeometry(span, span, columns, rows)
   geometry.rotateX(-Math.PI / 2)
   const pos = geometry.getAttribute('position')
@@ -124,9 +127,9 @@ function field(columns: number, rows: number, water: boolean) {
     pos.setX(i, x)
     pos.setZ(i, z)
     geometry.getAttribute('uv').setXY(i, 0.5 + x / span, 0.5 - z / span)
-    const d = edge(x, z)
-    const h = ground(x, z)
-    const beach = smooth(8, 11.5, z)
+    const d = landscape.bank(x, z)
+    const h = landscape.coastal ? ground(x, z) : 0
+    const beach = landscape.coastal ? smooth(8, 11.5, z) : 0
     const bank = smooth(0.26, -0.15, d)
     const elevation = Math.min(0, h) - 0.51 * bank * (1 - beach) - 0.48 * smooth(0.04, -0.95, d) * beach
     depth[i] = d
@@ -182,8 +185,8 @@ function ripples() {
   tex.needsUpdate = true
   return tex
 }
-export function makeTerrain(scene: T.Scene, shades: Shade[]) {
-  const land = new T.Mesh(field(225, 234, false), new T.MeshLambertMaterial({ map: lawn(shades) }))
+export function makeTerrain(scene: T.Scene, shades: Shade[], landscape: Landscape = { paths: trails, bank: edge, coastal: true }) {
+  const land = new T.Mesh(field(225, 234, false, landscape), new T.MeshLambertMaterial({ map: lawn(shades, landscape) }))
   land.receiveShadow = true
   scene.add(land)
   const clock = { value: 0 },
@@ -232,7 +235,7 @@ export function makeTerrain(scene: T.Scene, shades: Shade[]) {
     `,
       )
   }
-  const sea = new T.Mesh(field(145, 153, true), material)
+  const sea = new T.Mesh(field(145, 153, true, landscape), material)
   sea.receiveShadow = true
   scene.add(sea)
   return (seconds: number) => {

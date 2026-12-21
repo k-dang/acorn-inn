@@ -4,6 +4,7 @@ import {
   point,
   inn,
   bakery,
+  meadowGate,
   picnic,
   dock,
   bridge,
@@ -18,6 +19,10 @@ import {
   randomSequence,
   clamp,
 } from '../world/layout'
+import { meadowPaths, meadowPlaces, meadowTrees, pond, type MeadowPlace } from '../world/meadow-layout'
+import { meadowOpens, meadowStep, hasDone } from '../game/meadow'
+import type { Save } from '../game/progress'
+import { art } from './dialog'
 
 // One world metre takes up twelve units of paper. All landmarks, paths and
 // shores use the playable layout, with room for the pier at the bottom.
@@ -146,6 +151,13 @@ function landscape() {
 }
 
 const landmarks = {
+  meadow: `
+    <path d="M35 19H45V56H35Z" fill="#ae703a"/>
+    <path d="M6 9H59L76 25 59 42H6Z" fill="#f4b770"/>
+    <path d="M10 13H57L69 25 57 38H10Z" fill="#4d9369"/>
+    <path d="M42 25H59M52 18L59 25 52 32" fill="none" stroke="#fff8c9" stroke-width="4"/>
+    <path d="M25 16C4 9 13 35 25 37C36 34 45 10 25 16Z" fill="#fb694f"/>
+    <path d="M25 13L15 10 20 17 17 21 26 18 33 21 30 16 35 11Z" fill="#b1d34b"/>`,
   inn: `
     <path d="M55 22V6H65V29" fill="#dda377"/>
     <path d="M12 25H68V47Q68 55 40 55Q12 55 12 47Z" fill="#ffe7b0"/>
@@ -193,15 +205,17 @@ function stall(open: boolean) {
     <path d="M9 19 15 5H25L21 20Q14 26 9 19ZM34 5H46V20Q40 26 34 20ZM55 5H65L71 19Q66 26 59 20Z" fill="#f2765c" stroke="none"/>`
 }
 
-const stops: [Stop, Point, string, number, number][] = [
+type Pin<T = Stop | MeadowPlace> = [T, Point, string, number, number]
+const stops: Pin<Stop>[] = [
   ['inn', inn, 'Inn', -27, -2],
   ['bakery', bakery, 'Bakery', 10, -1],
   ['picnic', picnic, 'Picnic', 15, -1],
   ['dock', dock, 'Pier', 8, 3],
+  ['meadow', meadowGate, 'Meadow', 4, 25],
 ]
 
 // Fit the portrait into the nearest open patch, even on arrival at a stop.
-function portrait(x: number, y: number) {
+function portrait(x: number, y: number, locations: Pin[]) {
   for (let r = 23; r < 100; r += 9) {
     for (let i = 0; i < 12; i++) {
       const angle = (i * Math.PI) / 6
@@ -209,7 +223,7 @@ function portrait(x: number, y: number) {
         v = y - Math.cos(angle) * r
       if (u < 21 || v < 21 || u > 369 || v > 299) continue
       if (
-        stops.every(([, p, , dx, dy]) => {
+        locations.every(([, p, , dx, dy]) => {
           const [sx, sy] = paper(p)
           return Math.abs(u - sx - dx) > 54 || Math.abs(v - sy - dy) > 53
         })
@@ -219,9 +233,9 @@ function portrait(x: number, y: number) {
   }
   return [clamp(x, 21, 369), clamp(y - 23, 21, 299)]
 }
-function pin(player: Point) {
+function pin(player: Point, locations: Pin[]) {
   const [x, y] = paper(player)
-  const [u, v] = portrait(x, y)
+  const [u, v] = portrait(x, y, locations)
   return `
     <path d="M${x} ${y}L${u} ${v}" stroke="#fff9dd" stroke-width="6"/>
     <path d="M${x} ${y}L${u} ${v}" stroke="#bc4228" stroke-width="2.5"/>
@@ -234,10 +248,12 @@ function pin(player: Point) {
     </g>`
 }
 
-export function groundsMap(player: Point, bakeryOpen: boolean): string {
+export function groundsMap(player: Point, total: number): string {
+  const bakeryOpen = total >= 5
   const buttons = stops.map(([id, at, label, dx, dy]) => {
     const [x, y] = paper(at)
-    const title = names[id] + (id === 'bakery' && !bakeryOpen ? ' (closed)' : '')
+    const title = names[id] + (id === 'bakery' && !bakeryOpen ? ' (closed)' :
+      id === 'meadow' && total < meadowOpens ? ' (opens at ' + meadowOpens + ' tasks)' : '')
     return `<button type="button" data-go="${id}" title="${title}" aria-label="Walk to ${title}"
         style="left:${((x + dx) / 390) * 100}%;top:${((y + dy) / 320) * 100}%">
       <svg aria-hidden="true" viewBox="0 0 80 58" stroke="#6a4022" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
@@ -246,7 +262,73 @@ export function groundsMap(player: Point, bakeryOpen: boolean): string {
     </button>`
   })
   return `<div class="grounds-map">
-    <svg viewBox="0 0 390 320" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">${landscape()}${pin(player)}</svg>
+    <svg viewBox="0 0 390 320" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">${landscape()}${pin(player, stops)}</svg>
     ${buttons.join('')}
   </div>`
+}
+
+const meadowPins: Pin<MeadowPlace>[] = [
+  ['home', meadowPlaces.home.center, 'Inn', -32, -4],
+  ['pip', meadowPlaces.pip.center, 'Pip', 0, 10],
+  ['greenhouse', meadowPlaces.greenhouse.center, 'Greenhouse', -22, -12],
+  ['windmill', meadowPlaces.windmill.center, 'Mill', 27, -9],
+  ['pond', pond, 'Pond', 32, 37],
+  ['patch', meadowPlaces.patch.center, 'Patch', -16, 32],
+]
+
+export function meadowMap(player: Point, s: Save) {
+  const paths = meadowPaths.map(trail).join('')
+  const step = meadowStep(s)
+  const rand = randomSequence(3542)
+  const drawings = {
+    home: landmarks.inn,
+    pip: `<image href="${art.pip}" x="6" y="-8" width="68" height="68"/>`,
+    greenhouse: `
+      <path d="M8 22L40 4L72 22V54H8Z" fill="#8ad6c8"/>
+      <path d="M40 5V54M8 25H72M19 18V54M61 18V54M8 40H72" stroke="#fff9d5"/>
+      <path fill="#549979" d="M2 23L40 1L78 23L73 28L40 9L7 28ZM30 54V39A10 10 0 0 1 50 39V54Z"/>
+      ${hasDone(s, 'mend') ? '<circle cx="44" cy="44" r="2" fill="#ffc341"/>' :
+        '<path d="M28 33L52 53M52 33L28 53" stroke="#975330" stroke-width="6"/>'}`,
+    windmill: `
+      <path fill="#ffdf9f" d="M23 18L15 55H65L57 18Z"/><path d="M13 21L40 1L67 21Z" fill="#ed6853"/>
+      <path d="M35 55V44Q40 38 45 44V55" fill="#4d987d"/>
+      <path d="M11 3L69 47M11 47L69 3" stroke-width="8"/><path d="M11 3L69 47M11 47L69 3" stroke="#fff6cd" stroke-width="4"/>
+      <circle cx="40" cy="25" r="6" fill="#ffbd46"/>`,
+    patch: `
+      <path d="M40 16C-1-9 8 41 40 55C69 46 83-7 40 16Z" fill="#fa6451"/>
+      <path d="M40 11L23 6 29 14 21 21 36 19 40 25 45 18 57 21 51 12 57 6Z" fill="#94b444"/>
+      <path d="M27 30V32M43 34V36M38 43V45M55 25V27" stroke="#fff3ad" stroke-width="4"/>`,
+    pond: `
+      <ellipse cx="40" cy="43" rx="33" ry="11" fill="#70b650"/>
+      <path d="M40 44Q13 42 11 17Q24 17 30 24Q30 14 40 3Q50 13 50 24Q58 16 69 17Q61 45 40 44Z" fill="#ffa6ae"/>
+      <circle cx="40" cy="34" r="7" fill="#ffcf46"/>`,
+  }
+  const buttons = meadowPins.map(([id, at, label, dx, dy]) => {
+    const [x, y] = paper(at)
+    const current = step && (step.place === id || (step.place === 'bakery' && id === 'home'))
+    return `<button data-go="${id}" aria-label="Walk to ${meadowPlaces[id].name}" class="${current ? 'next' : ''}"
+        style="left:${(x + dx) / 3.9}%;top:${(y + dy) / 3.2}%">
+      <svg viewBox="0 0 80 58" aria-hidden="true" stroke="#764322" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        ${drawings[id]}
+      </svg><span>${label}</span></button>`
+  })
+  return `<div class="grounds-map">
+    <svg viewBox="0 0 390 320" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+      <rect width="390" height="320" fill="#cce38a"/>
+      <path fill="#a7cb6d" d="M0 236Q64 204 152 253T300 235T390 198V320H0Z"/>
+      <path d="${paths}" fill="none" stroke="#b69a56" stroke-width="21"/>
+      <path d="${paths}" fill="none" stroke="#ffe9b2" stroke-width="18"/>
+      <path d="${paths}" fill="none" stroke="#c98b52" stroke-width="2" stroke-dasharray="1 7"/>
+      ${Array.from({ length: 90 }, () => `<path transform="translate(${rand()*390 | 0} ${rand()*320 | 0})" d="M-3 0H3M0 -3V3" stroke="${rand() < 0.5 ? '#fff9d4' : '#ed9a88'}" stroke-width="3"/>`).join('')}
+      ${meadowTrees.map(([x,z,r], i) => `<g transform="translate(${xy(point(x,z))}) scale(${r})" stroke="#789d4f" stroke-width="1.6">
+        <rect x="-2" y="-10" width="4" height="15" fill="#ae6d32"/>
+        <path d="M-10-4Q-22-9-13-20Q-12-34 1-32Q16-31 14-20Q25-5 9-4Q0 1-10-4Z" fill="${i%3 === 1 ? '#95bf51' : '#ffb2a5'}"/>
+        <path d="M-8-20Q-7-26-3-25" fill="none" stroke="#fff1bf" stroke-width="3"/></g>`).join('')}
+      <g transform="translate(${xy(pond)})">
+        <ellipse rx="40" ry="31" fill="#67c7c4" stroke="#fff8dd" stroke-width="4"/>
+        <path d="M-35 0H36" stroke="#897456" stroke-width="10" stroke-dasharray="1 11"/>
+        <path d="M-35 0H36" stroke="#f4ddba" stroke-width="8" stroke-dasharray="1 11"/>
+      </g>
+      ${pin(player, meadowPins)}
+    </svg>${buttons.join('')}</div>`
 }

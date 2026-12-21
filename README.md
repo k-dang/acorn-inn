@@ -13,6 +13,8 @@ bun run dev
 
 Open http://127.0.0.1:3000 in a WebGL 2 browser. Bun serves the game directly from source. CSS edits update in place and TypeScript edits reload the page. Development loads assets by URL and skips the offline service worker. Run `bun run build` only when you need the portable HTML or installable site.
 
+[Play Strawberry Meadow](http://127.0.0.1:3000/?play=meadow) starts a temporary preview with all task thresholds met. Meet Pip to begin. Use **×** on the preview bar to return to your saved game.
+
 ## Build and verify
 
 After installing dependencies, run `bun run setup:browser` once per machine. Repeat it if a Playwright upgrade requires a new Chromium version.

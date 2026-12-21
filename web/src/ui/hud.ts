@@ -7,6 +7,7 @@ type HudState = {
   acorns: number
   task: Task | undefined
   near: string
+  guide: string
   room: string
 }
 
@@ -46,6 +47,7 @@ export function makeHud(host: HTMLElement, act: (name: string) => void) {
     <div class="visually-hidden" role="status" id="location"></div>
     <div class="dock">
       <button data-act="interact" class="biscuit" hidden>${icon('paw')}<span></span></button>
+      <button data-act="guide" class="biscuit" hidden>${icon('berry')}<span></span></button>
       <div class="quest-strip biscuit">
         <button data-act="quests">
           <span class="quest-art"></span>
@@ -69,6 +71,7 @@ export function makeHud(host: HTMLElement, act: (name: string) => void) {
   const profile = find('[data-act=profile]')
   const wallet = find('.counters [data-act=wallet]')
   const interact = find('[data-act=interact]')
+  const guide = find('[data-act=guide]')
   const quest = find('.quest-strip [data-act=quests]')
   const finish = find('[data-act=finish]')
   const message = find('.hud-notice')
@@ -82,7 +85,7 @@ export function makeHud(host: HTMLElement, act: (name: string) => void) {
 
   let timeout: number
   return {
-    set({ level, acorns, task, near, room, shortcuts }: HudState) {
+    set({ level, acorns, task, near, guide: hint, room, shortcuts }: HudState) {
       help.title = shortcuts ? 'Controls (?)' : 'Controls'
       labels.title = shortcuts ? 'Show or hide labels (L)' : 'Show or hide labels'
       if (shortcuts) {
@@ -98,6 +101,8 @@ export function makeHud(host: HTMLElement, act: (name: string) => void) {
       wallet.querySelector('span')!.textContent = String(acorns)
       wallet.setAttribute('aria-label', 'Outfits, ' + acorns + (acorns === 1 ? ' acorn' : ' acorns'))
       interact.hidden = !near
+      guide.hidden = !!near || !hint
+      guide.querySelector('span')!.textContent = hint
       interact.querySelector('span')!.textContent = near
       const description = (room || 'Inn grounds') + (near ? '. Nearby · ' + near : '') +
         (near && shortcuts ? '. Press E to interact.' : '')

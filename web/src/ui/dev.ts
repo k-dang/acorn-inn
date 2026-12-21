@@ -1,5 +1,6 @@
 import { game } from '../main'
 import { saveKey, startingGame, wardrobe, wings, type Save } from '../game/progress'
+import { harvestAt, meadowOpens, meadowSteps } from '../game/meadow'
 import { bridge, point, start, stops, type Point } from '../world/layout'
 import { art, portrait, row, sheet, show } from './dialog'
 import { icon } from './icons'
@@ -14,8 +15,13 @@ type Preview = {
 
 const player = await game
 if (player) {
-  const full = Math.max(...wings.map(w => w.at), wardrobe.length * 2)
-  const all = () => ({ ...startingGame(), total: full, owned: wardrobe.map(item => item.id) })
+  const all = () => ({
+    ...startingGame(), total: harvestAt, meadow: meadowSteps.length, owned: wardrobe.map(item => item.id),
+  })
+  const meadowTrip: Preview = {
+    name: 'Strawberry Meadow', detail: 'Play the whole story', image: art.pip,
+    run: () => player.explore({ ...startingGame(), total: harvestAt }, 'meadow'),
+  }
   const visit = (room: string, total: number, lamp: Save['lamp'] = 'gold') =>
     () => player.explore({ ...startingGame(), total, lamp }, room)
   const outside = (name: string, image: string, total: number, at: Point): Preview => ({
@@ -47,6 +53,10 @@ if (player) {
       })),
     ],
     Grounds: [
+      meadowTrip,
+      outside('Meadow trail', art.pip, meadowOpens, stops.meadow),
+      { name: 'Harvest day', detail: 'Restored meadow', image: portrait('berry'),
+        run: () => player.explore({ ...all(), wearing: 'berry' }, 'meadow') },
       outside('First morning', art.lobby, 0, start),
       outside('Picnic with Fable', art.fable, 2, stops.picnic),
       ...wings.map(w => {
@@ -103,7 +113,8 @@ if (player) {
     player.stop()
     const items = groups[category]
     show('dev', 'Dev menu · Previews won’t save', 'Explore unlocks',
-      `<button class="primary wide" data-all>Play fully unlocked</button>
+      `<button class="primary wide" data-meadow>${icon('berry')} Play Strawberry Meadow</button>
+      <button class="secondary wide" data-all>Play fully unlocked</button>
       <div class="dev-tabs">${Object.keys(groups).map(name =>
         `<button aria-pressed="${name === category}" data-category="${name}">${name}</button>`
       ).join('')}</div>
@@ -133,6 +144,7 @@ if (player) {
       }
     }
     sheet.querySelector<HTMLButtonElement>('[data-all]')!.onclick = () => select(freePlay, 'Rooms')
+    sheet.querySelector<HTMLButtonElement>('[data-meadow]')!.onclick = () => select(meadowTrip, 'Grounds')
     sheet.querySelectorAll<HTMLButtonElement>('[data-category]').forEach(button => {
       button.onclick = () => open(button.dataset.category!)
     })
@@ -150,6 +162,7 @@ if (player) {
   next.onclick = () => cycle(1)
   close.onclick = () => {
     player.endPreview()
+    if (location.search === '?play=meadow') history.replaceState(null, '', location.pathname)
     bar.hidden = true
     launch.hidden = false
     launch.focus()
@@ -159,4 +172,5 @@ if (player) {
     event.stopImmediatePropagation()
     close.click()
   }, true)
+  if (location.search === '?play=meadow') select(meadowTrip, 'Grounds')
 }

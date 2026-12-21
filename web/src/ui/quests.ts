@@ -1,13 +1,18 @@
 import { Save, Task, pending, nextMilestone, today } from '../game/progress'
 import { sheet, show, text, button, list, row } from './dialog'
 import { icon } from './icons'
+import { trailCard } from './meadow'
+import { meadowRestored, meadowStep, meadowOpens } from '../game/meadow'
 
 export function meter(s: Save, track?: { name: string; at: number }[]) {
-  const next = nextMilestone(s, track)
-  const heading = next
-    ? next.name + ' · ' + s.total + ' / ' + next.at + (next.at === 1 ? ' task' : ' tasks')
-    : 'Every room is open'
-  return `<div class="accent">${heading}</div><div class="meter"><span style="width:${next ? (100 * s.total) / next.at : 100}%"></span></div>`
+  const next = nextMilestone(s, track) ?? (!track && s.total >= meadowOpens ? meadowStep(s) : undefined)
+  let heading = !track && meadowRestored(s) ? 'Strawberry Meadow restored' : 'Every room is open'
+  if (next) {
+    const count = s.total + ' / ' + next.at + (next.at === 1 ? ' task' : ' tasks')
+    heading = next.name + ' · ' + (s.total >= next.at ? 'Ready' : count)
+  }
+  const percent = next ? Math.min(100, (100 * s.total) / next.at) : 100
+  return `<div class="accent">${heading}</div><div class="meter"><span style="width:${percent}%"></span></div>`
 }
 export function makeJournal(state: Save, save: () => void, finish: (task: Task) => void) {
   const suggestions = [
@@ -100,6 +105,7 @@ export function makeJournal(state: Save, save: () => void, finish: (task: Task) 
         'Your day',
         meter(state) +
           '<p class="small">Each task earns one acorn. Spending never slows the next opening.</p>' +
+          trailCard(state) +
           form +
           `<div class="suggestions">${unused.map((title) => `<button data-example="${title}">+ ${title}</button>`).join('')}</div>` +
           (active.length

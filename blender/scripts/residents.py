@@ -110,6 +110,9 @@ def fur(p):
     if room == 'tea':
         patch(.34-((x+.42)**2+(z-.38)**2), '594048')
         patch(.29-((x-.51)**2+(z-.28)**2), 'ee9851')
+    if room == 'pip':
+        patch(.115-z-abs(x)*1.48, cream)
+        patch(-z-.07+.08*cos(7*x), cream)
     if room in ('bakery','hollow','snow'):
         for i in [-1,0,1]:
             patch(min(.048-abs(x-i*(.11+.18*z)),z-.21-.055*abs(i)), stripe)
@@ -135,7 +138,7 @@ def head():
                 oval(coat if not j else cream,(s*(.594-.045*j),.045,1.265-.106*j),(.085,.145,.182),s*(1.36+j*.45),.5)
         for j in range(2):
             cord('e3cee4' if room=='moon' else '714539',[(s*.395,.483,1.24-j*.04),(s*.56,.432,1.26-j*.069),(s*.74,.39,1.26-j*.104)],[.008,.007,.001])
-    oval('fa9097' if room=='moon' else '783d39',(0,.557,1.244),(.055,.03,.034),taper=-.4)
+    oval('fa9097' if room in ('moon','pip') else '783d39',(0,.557,1.244),(.055,.03,.034),taper=-.4)
     for s in [-1,1]:
         cord('ffccbc' if room=='moon' else ink,[(0,.55,1.234),(0,.543,1.199),(s*.032,.535,1.178),(s*.065,.53,1.18),(s*.094,.526,1.204)],[.01,.011,.011,.009,.004])
     if room=='bakery':
@@ -161,6 +164,13 @@ def head():
         oval('286e79',(0,0,1.83),(.455,.405,.285),.12)
         oval('57b4b0',(0,0,1.81),(.498,.45,.102))
         bead(cream,.104,0,2.144,.123)
+    elif room=='pip':
+        oval('f5bc5c',(0,-.05,1.834),(.782,.605,.07),-.07,n=36)
+        oval('ffcf74',(0,-.052,1.928),(.417,.388,.274),-.07,n=32)
+        oval('df4a47',(0,-.04,1.911),(.435,.402,.074),-.07,n=32)
+        flower(-.35,.316,1.894,.144)
+        for i in [-1,1]:
+            oval('4c8e53',(-.342+i*.122,.278,1.97),(.053,.032,.134),i*1.15,.44)
     else:
         star(.427,.323,1.756,.132)
         star(.255,.414,1.70,.06)
@@ -225,12 +235,20 @@ def body():
         oval('a35329',(0,.474,.68),(.194,.149,.017))
         oval('7d9c41',(.048,.483,.697),(.066,.026,.009))
         flower(0,.669,.546,.064)
-    elif room=='hollow':
+    elif room in ('hollow','pip'):
         oval('b86832',(0,.49,.427),(.328,.202,.157),taper=-.29)
         for z in [.39,.45,.51]:
             oval('e09c4b',(0,.49,z),(.34,.216,.036))
-        for i in [-1,1]:
-            mushroom(.116*i,.511,.573+.041*i,.114)
+        if room=='pip':
+            for i in [-1,0,1]:
+                x,d,z = .158*i,.55-.047*abs(i),.621-.055*abs(i)
+                oval('f74240',(x,d,z),(.104,.097,.114),.2*i,-.33)
+                for j in [-1,1]:
+                    oval('65a534',(x+.034*j,d,z+.09),(.078,.044,.028),-.32*j)
+                    bead('ffe5a3',x+.035*j,d+.09,z,.011)
+        else:
+            for i in [-1,1]:
+                mushroom(.116*i,.511,.573+.041*i,.114)
     elif room=='bakery':
         oval('9b5230',(0,.5,.435),(.39,.235,.042))
         oval('eda04d',(0,.511,.54),(.274,.171,.127))
@@ -272,13 +290,14 @@ cast = [
     ('tea','Mallow','fff2da','ed8747','779c65','f08094','ffca6c'),
     ('snow','Fig','9a9baa','55556a','556378','266573','e4533b'),
     ('moon','Nova','302d50','5e5082','ffb922','49318a','8872ce'),
+    ('pip','Pip','433941','776064','b2c653','388167','ee6146'),
 ]
 roots = []
 for i,(room,name,coat,stripe,iris,jacket,trim) in enumerate(cast):
     paw = '514472' if room=='moon' else cream
     root = bpy.data.objects.new(name,None)
     scene.collection.objects.link(root)
-    root.location.x = (i-2.5)*2.25
+    root.location.x = (i-(len(cast)-1)/2)*2.25
     roots.append(root)
     head()
     body()
@@ -312,7 +331,7 @@ for pos,w,size,color in [((-3,-4,6),450,4,(1,.88,.75)),((3,-3,3),200,4,(.8,.9,1)
     light = bpy.context.object
     light.data.energy,light.data.size,light.data.color = w,size,color
     look(light,(0,0,1))
-cam.data.ortho_scale = 14
+cam.data.ortho_scale = 16
 scene.render.resolution_x = 3000
 scene.render.resolution_y = 600
 bpy.ops.wm.save_as_mainfile(filepath=str(base/'blender/models/Residents.blend'),compress=True)

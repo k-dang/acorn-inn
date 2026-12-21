@@ -55,6 +55,11 @@
   font-weight: 950;
   pointer-events: none;
 }
+#sheet .grounds-map [data-go].next span {
+  background: #a8322b;
+  border-color: #fff8cb;
+  color: white;
+}
 #sheet .grounds-map [data-go]:hover,
 #sheet .grounds-map [data-go]:focus-visible {
   z-index: 1;

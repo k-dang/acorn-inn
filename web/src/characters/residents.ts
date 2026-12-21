@@ -43,6 +43,7 @@ export function makeResident(id: string) {
           head.rotation.z = breath * 0.08
           arms.rotation.z = breath * 0.06
           break
+        case 'pip':
         case 'hollow': // Peek into the basket
           head.rotation.x += lift ** 3 * 0.39
           head.rotation.z = -lift * 0.15

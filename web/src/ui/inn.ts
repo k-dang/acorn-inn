@@ -1,6 +1,8 @@
 import { art, button, card, list, photo, portrait, row, show } from './dialog'
 import { icon } from './icons'
 import { meter } from './quests'
+import { meadowRestored } from '../game/meadow'
+import { trailHint } from './meadow'
 import { acorns, fableArrived, fableSettled, hotelRooms, hotelWings, Outfit, Save, sets, souvenirs, wardrobe, Wing } from '../game/progress'
 
 const pages = [
@@ -100,12 +102,15 @@ export function stay(s: Save) {
       button(rose ? 'lamp:gold' : 'lamp:rose', rose ? 'Use the acorn lamp' : 'Use the strawberry lamp', 'secondary wide'),
   )
 }
-export function meet(w: Wing) {
+export function meet(w: Wing, s: Save) {
+  const maple = w.id === 'bakery'
+  const line = maple && meadowRestored(s) ? 'Pip left a floury paw print in my recipe book. I think I’ll keep it there.' : w.greeting
   show(
     'resident',
     w.name,
     w.host,
-    `<p class="lettering">“${w.greeting}”</p>` + button('look:' + w.id, 'See the ' + w.hat.toLowerCase()),
+    `<p class="lettering">“${line}”</p>` + button('look:' + w.id, 'See the ' + w.hat.toLowerCase()) +
+    (maple ? button('guide', trailHint(s), 'secondary wide') : ''),
   )
 }
 export function lockedRoom(s: Save, w: Wing) {
@@ -127,6 +132,7 @@ export function outfits(s: Save) {
         ? 'Wearing'
         : s.owned.includes(item.id)
           ? 'Owned'
+          : item.id === 'berry' ? 'Meadow gift'
           : s.total < item.at
             ? item.at + ' tasks'
             : '2 acorns'
@@ -152,7 +158,9 @@ export function look(s: Save, w: Outfit) {
     acorns(s) + ' acorns · ' + (w.host ? w.host + '’s souvenir' : 'Outfit set'),
     w.name,
     `<img class="portrait" src="${portrait(w.id)}" alt="Keeper preview · ${w.name}">` +
-      (s.total >= w.at && (owned || acorns(s) >= 2)
+      (w.id === 'berry' && !owned
+        ? '<p>Help Pip restore Strawberry Meadow and bake with Maple to earn this gift.</p>' + button('guide', trailHint(s))
+        : s.total >= w.at && (owned || acorns(s) >= 2)
         ? button('wear:' + w.id, cost)
         : (s.total < w.at
             ? `<p>Unlocks at ${w.at} tasks. You’ve finished ${s.total} so far.</p>`

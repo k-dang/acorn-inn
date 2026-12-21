@@ -45,6 +45,16 @@
 #hud .dev-picker img {
   border-radius: 10px;
 }
+@media (max-width: 350px) {
+  #hud .dev-menu .dev-picker {
+    font-size: 12px;
+  }
+  #hud .dev-picker img {
+    width: 32px;
+    height: 32px;
+    margin-right: 3px;
+  }
+}
 #hud .dev-picker:focus-visible {
   outline-offset: 0;
 }

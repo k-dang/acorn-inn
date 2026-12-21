@@ -18,6 +18,7 @@ import {
   scopeBase,
   visitorBase,
   lanternBases,
+  meadowGate,
 } from './layout'
 
 const step = 0.2,
@@ -43,6 +44,7 @@ export function walkable(p: Point) {
   )
     return false
   if (Math.abs(x - bakery.x) < 2.62 && Math.abs(z - bakery.z) < 1.79) return false
+  if (distance(p, meadowGate) < 0.8) return false
   if (distance(p, point(picnic.x + 0.99, picnic.z - 0.3)) < 0.66) return false
   if (distance(p, point(picnic.x - 0.7, picnic.z - 0.3)) < 0.53) return false
   if (distance(p, snowBase) < 0.94 || distance(p, scopeBase) < 0.9 || distance(p, visitorBase) < 1) return false
@@ -54,19 +56,19 @@ export function walkable(p: Point) {
   return true
 }
 
-export function clearLine(a: Point, b: Point) {
+export function clearLine(a: Point, b: Point, canWalk = walkable) {
   const steps = Math.ceil(distance(a, b) / 0.012)
   for (let i = 1; i <= steps; i++) {
     const t = i / steps
-    if (!walkable(point(a.x + t * (b.x - a.x), a.z + t * (b.z - a.z)))) return false
+    if (!canWalk(point(a.x + t * (b.x - a.x), a.z + t * (b.z - a.z)))) return false
   }
   return true
 }
 
 // Flood the walkable grid once to exclude isolated pockets between scenery.
 // Each tap searches only this small component, then straightens the route.
-export function makeNavigation() {
-  const grid = Uint8Array.from({ length: width * height }, (_, i) => Number(walkable(fromIndex(i))))
+export function makeNavigation(canWalk = walkable, entry = start) {
+  const grid = Uint8Array.from({ length: width * height }, (_, i) => Number(canWalk(fromIndex(i))))
   const queue = new Int32Array(grid.length),
     prev = new Int32Array(grid.length)
   function flood(first: number, last = -1) {
@@ -89,7 +91,7 @@ export function makeNavigation() {
       }
     }
   }
-  flood(index(start))
+  flood(index(entry))
   const accessible: number[] = []
   for (let i = 0; i < grid.length; i++) {
     if (prev[i] === -1) grid[i] = 0
@@ -113,8 +115,8 @@ export function makeNavigation() {
   return function route(from: Point, to: Point) {
     const first = snap(from),
       last = snap(to)
-    const dest = walkable(to) && clearLine(fromIndex(last), to) ? to : fromIndex(last)
-    if (clearLine(from, dest)) return [dest]
+    const dest = canWalk(to) && clearLine(fromIndex(last), to, canWalk) ? to : fromIndex(last)
+    if (clearLine(from, dest, canWalk)) return [dest]
     flood(first, last)
     const back = [dest]
     for (let i = last; i !== first; i = prev[i]) back.push(fromIndex(i))
@@ -122,7 +124,7 @@ export function makeNavigation() {
     const path: Point[] = []
     let at = from
     while (back.length) {
-      let next = back.findIndex((p) => clearLine(at, p))
+      let next = back.findIndex((p) => clearLine(at, p, canWalk))
       if (next < 0) next = back.length - 1
       at = back[next]
       path.push(at)
@@ -132,13 +134,13 @@ export function makeNavigation() {
   }
 }
 
-export function moveBy(p: Point, dx: number, dz: number) {
+export function moveBy(p: Point, dx: number, dz: number, canWalk = walkable) {
   // Axis sliding keeps keyboard and touch steering smooth along fences.
   const target = point(p.x + dx, p.z + dz)
-  if (walkable(target)) return target
+  if (canWalk(target)) return target
   target.x = p.x
-  if (dz && walkable(target)) return target
+  if (dz && canWalk(target)) return target
   target.x += dx
   target.z = p.z
-  return walkable(target) ? target : p
+  return canWalk(target) ? target : p
 }
