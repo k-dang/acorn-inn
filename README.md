@@ -4,7 +4,7 @@ Play as a silver cat who runs a woodland inn. Completing real-life tasks earns a
 
 ## Play locally
 
-Run these commands from the repository root with Bun.
+Run these commands from the repository root with Bun. The examples use Bun 1.4.4.
 
 ```sh
 bun install --frozen-lockfile
@@ -22,8 +22,8 @@ After installing dependencies, run `bun run setup:browser` once per machine. Rep
 | Command | Result |
 | --- | --- |
 | `bun run verify` | Type-check, run unit tests, build and play the site on mobile and desktop |
-| `bun run build` | Installable site in `dist/Acorn-Inn-Web/` |
-| `bun run check` | Type-check the game |
+| `bun run build` | Package the game, models and offline cache in `dist/Acorn-Inn-Web/` |
+| `bun check` | Type-check the game |
 | `bun test` | Check navigation and progression |
 | `bun run test:e2e` | Build and play through the offline game in Chromium |
 | `bun run build:canvas` | Build the standalone design reference at `dist/Acorn-Inn.html` |
@@ -33,14 +33,15 @@ Run `bun run verify` from the root before a PR. Each browser run prints its evid
 
 ## Cloudflare deployment
 
-Use Node.js 22.19 or newer for the project-local Cloudflare CLI. Run `bun run cf auth whoami` to check the active account. If needed, sign in with `bun run cf auth login`.
+Connect the `acorn-inn` Worker to this repository in [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/#connect-an-existing-worker). Use the repository root, set `main` as the production branch and enable preview builds for other branches.
 
-Both commands rebuild the game and publish only `dist/Acorn-Inn-Web/` to the `acorn-inn` Worker.
+| Workers Builds setting | Command |
+| --- | --- |
+| Build | `bun check && bun test && bun run build` |
+| Deploy | `npx wrangler deploy` |
+| Preview | `npx wrangler preview` |
 
-- `bun run deploy:preview` publishes a preview for the current branch.
-- `bun run deploy` publishes to production.
-
-Append `--dry-run` to either command to skip uploads. The production dry run prepares the static assets locally. The preview dry run validates arguments only.
+Cloudflare runs the checks and builds the game on push. Its default deploy and preview commands use [wrangler.jsonc](wrangler.jsonc) to publish only `dist/Acorn-Inn-Web/`.
 
 ## Project files
 

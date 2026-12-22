@@ -217,6 +217,7 @@ try {
       await cmd('stay')
       await cmd('book:0')
       await panel('book')
+      await page.locator('#sheet .bookart').evaluate(img => img.decode())
       await capture('03-story')
       await tap('#sheet .close')
       await page.keyboard.press('Escape')

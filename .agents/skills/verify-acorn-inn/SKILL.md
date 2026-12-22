@@ -27,4 +27,4 @@ The harness closes its listener and disposable browser on success or error. Let 
 
 ## Helpers
 
-`bun run check` isolates type failures. `bun test` isolates navigation and progression rules. Both run inside verify.
+`bun check` isolates type failures. `bun test` isolates navigation and progression rules. Both run inside verify.

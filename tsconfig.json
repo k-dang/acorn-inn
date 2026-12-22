@@ -5,5 +5,5 @@
     "resolveJsonModule": true, "strict": true, "noEmit": true,
     "noUnusedLocals": true, "noUnusedParameters": true, "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["web/src/**/*.ts"]
 }

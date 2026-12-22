@@ -35,7 +35,7 @@ The game saves automatically in this browser under `acorn-inn/grounds-v1`. A dif
 
 ## Hosting and phone installation
 
-Publish the entire `dist/Acorn-Inn-Web/` directory on an HTTPS static host. For Cloudflare Workers Static Assets, use `bun run build` and point the assets directory at `dist/Acorn-Inn-Web`. The generated `_headers` file enables immutable caching for fingerprinted files under `/assets/` when hosted at the domain root. Serve `sw.js` as JavaScript and `manifest.webmanifest` as a web manifest.
+Set up [Cloudflare Workers Builds](../README.md#cloudflare-deployment) to publish `dist/Acorn-Inn-Web/` on push. The generated `_headers` file enables immutable caching for fingerprinted files under `/assets/` when hosted at the domain root. Serve `sw.js` as JavaScript and `manifest.webmanifest` as a web manifest.
 
 Open the directory URL on the phone, wait for the garden to load, then use the browser’s **Add to Home Screen** or **Install** option. The service worker saves the full game for offline play and reuses unchanged assets on updates. Close all game tabs to activate a pending update. Keep the URL stable for subsequent releases.
 
@@ -45,7 +45,7 @@ Run from the repository root with Bun. The supplied meshes, lighting and portrai
 
 ```sh
 bun install --frozen-lockfile
-bun run check
+bun check
 bun test
 bun run build
 ```
