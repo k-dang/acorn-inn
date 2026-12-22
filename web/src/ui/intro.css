@@ -1,0 +1,356 @@
+/* The opening shares the game's modal input and focus handling, with the garden as its stage. */
+body:has(#sheet[open] .opening) :is(#hud, #markers) {
+  visibility: hidden;
+}
+dialog#sheet:has(.opening) {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+#sheet:has(.opening)::backdrop {
+  background: none;
+  backdrop-filter: none;
+}
+.opening {
+  --serif: Fraunces, Georgia, serif;
+  --gap: clamp(14px, 3.5vmin, 34px);
+  --inset: max(var(--gap), env(safe-area-inset-left), env(safe-area-inset-right));
+  min-height: 100%;
+  padding: max(64px, env(safe-area-inset-top) + 52px) var(--inset) max(4dvh, env(safe-area-inset-bottom) + 12px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: linear-gradient(#35230d38, transparent 40%, #20170057);
+}
+.opening picture, .opening picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+#sheet .opening .skip {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: var(--inset);
+  padding: 0 19px;
+  min-height: 42px;
+  font-weight: 900;
+  color: #fff7dd;
+  border-radius: 24px;
+  background: #352110c9;
+  border: 1px solid #fff4cf87;
+}
+#sheet .opening .skip:focus-visible {
+  outline-color: white;
+}
+.opening .paper {
+  position: relative;
+  width: min(100%, 425px);
+  border-radius: 27px;
+  padding: clamp(20px, 5.6vmin, 30px);
+  background: linear-gradient(166deg, #fffaeb, var(--cream) 65%, #ffe8ba);
+  border: 2px solid #82461f;
+  box-shadow: inset 0 0 0 4px #fff5d6, inset 0 0 0 5px #d6a768, 0 4px #663a19a8, 0 14px 35px #3c1f0d52;
+  animation: unfold .4s both cubic-bezier(.18,.78,.29,1);
+}
+#sheet .opening p {
+  margin: 0;
+  font-size: clamp(16px, 4.6vmin, 19px);
+  line-height: 1.35;
+  font-weight: 820;
+  text-wrap: pretty;
+}
+#sheet .opening .primary {
+  margin-top: 17px;
+  min-height: 49px;
+  font-size: 17px;
+}
+#sheet .opening h2 {
+  font: 750 clamp(22px, 6vmin, 29px)/1.12 var(--serif);
+  margin: 0 0 12px;
+  letter-spacing: -.04em;
+}
+.welcome {
+  text-align: center;
+  background: linear-gradient(#172812a6, #27230838 33%, transparent 50%, #20170052);
+}
+.welcome h1 {
+  font: 850 clamp(44px, min(13vw, 8dvh), 88px)/.97 var(--serif);
+  color: #fff4cb;
+  letter-spacing: -.055em;
+  margin: 2dvh auto auto;
+  padding-bottom: 30px;
+  text-shadow: 0 .05em #803913, 0 .08em #512207, 0 .13em .28em #311809c9;
+  animation: unfold .7s ease-out both;
+}
+.welcome h1 span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  font-size: .64em;
+  margin-bottom: .19em;
+  filter: drop-shadow(0 2px 3px #45260ca6);
+}
+.welcome h1 span::before, .welcome h1 span::after {
+  content: '';
+  width: 1.7em;
+  height: 3px;
+  border-radius: 100%;
+  background: #ffe094;
+}
+#sheet .welcome p {
+  text-wrap: balance;
+}
+.letter {
+  background: #97552a;
+}
+.letter .paper {
+  border-radius: 9px;
+  background: linear-gradient(225deg, #edc68a 18px, #fff7db 19px, #fff0c9);
+  rotate: -1.5deg;
+  margin-top: 70px;
+  padding: clamp(23px, 6.5vmin, 34px);
+}
+.letter .author {
+  position: absolute;
+  bottom: calc(100% - 14px);
+  width: 26%;
+  right: 2%;
+  filter: drop-shadow(1px 4px 2px #72330652);
+}
+#sheet .letter p {
+  font: 500 clamp(18px, 4.9vmin, 22px)/1.36 var(--serif);
+  margin-top: 13px;
+}
+#sheet .letter .signature {
+  font-style: italic;
+  font-size: 1.4em;
+  color: #77381c;
+}
+.signature .icon {
+  margin-left: 5px;
+  rotate: 15deg;
+  width: 1.1em;
+}
+.first-quest {
+  background: linear-gradient(#2131180a, #172d1b63);
+}
+#sheet .first-quest p {
+  font-size: 16px;
+  margin-bottom: 14px;
+}
+#sheet .first-quest label {
+  position: relative;
+  border: 1px solid #dca96c;
+  padding: 7px 11px;
+  min-height: 49px;
+  border-radius: 14px;
+  background: #fffbeb;
+  font-weight: 850;
+  font-size: 16px;
+  gap: 10px;
+  margin-top: 9px;
+}
+#sheet .first-quest label:has(:checked) {
+  color: #214f3a;
+  background: #eaf1d5;
+  border-color: #36784c;
+  box-shadow: inset 0 0 0 1px #36784c;
+}
+#sheet .first-quest label:has(:focus-visible) {
+  outline: 3px solid #1a665a;
+  outline-offset: 2px;
+}
+.first-quest input[type=radio] {
+  position: absolute;
+  opacity: 0;
+}
+.first-quest .icon {
+  width: 28px;
+  height: 28px;
+}
+.first-quest .icon-check {
+  visibility: hidden;
+  margin-left: auto;
+  width: 22px;
+}
+.first-quest :checked ~ .icon-check {
+  visibility: visible;
+  color: var(--leaf);
+}
+.first-quest input[type=text] {
+  margin-top: 10px;
+  width: 100%;
+}
+#sheet .first-quest .error {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.arrival {
+  background: #693417;
+  animation: story-fade .4s both ease-out;
+}
+.first-acorn {
+  position: absolute;
+  top: max(5dvh, env(safe-area-inset-top) + 16px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 20px 8px 14px;
+  border-radius: 30px;
+  background: var(--baked);
+  box-shadow: var(--glaze);
+  border: 1px solid #87441d;
+  font-size: 21px;
+  font-weight: 1000;
+  animation: coin-pop .55s .2s both;
+}
+.arrival .paper {
+  animation-delay: .35s;
+}
+#sheet .arrival h2 {
+  position: absolute;
+  top: -22px;
+  background: #9e4324;
+  color: #fff2d1;
+  border: 2px solid #ffebb7;
+  border-radius: 25px;
+  font: 1000 19px Nunito, sans-serif;
+  padding: 6px 21px;
+  letter-spacing: 0;
+}
+#sheet .arrival p {
+  margin-top: 6px;
+}
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(20px); }
+}
+@keyframes coin-pop {
+  0% { opacity: 0; transform: scale(.55); }
+  60% { transform: scale(1.13); }
+}
+@keyframes story-fade {
+  from { opacity: 0; }
+}
+@media (orientation: landscape) {
+  .opening:not(.welcome) {
+    align-items: flex-end;
+    justify-content: center;
+    padding-right: max(6vw, var(--inset));
+  }
+  .opening:not(.welcome) .paper {
+    width: min(45vw, 425px);
+  }
+  .opening picture {
+    background: linear-gradient(90deg, #955328, #63341d);
+  }
+  .opening picture img {
+    object-position: 56% 50%;
+    width: 68%;
+    mask-image: linear-gradient(to right, black 77%, transparent);
+  }
+  .first-acorn {
+    left: 29%;
+    translate: -50%;
+  }
+}
+@media (max-height: 610px) {
+  .opening {
+    padding-bottom: 14px;
+  }
+  .opening .paper {
+    padding: 17px;
+  }
+  .welcome h1 {
+    margin-top: 0;
+    font-size: min(8dvh, 11vw);
+  }
+  #sheet .opening p, #sheet .opening label {
+    font-size: 15px;
+  }
+  #sheet .opening h2 {
+    font-size: 21px;
+  }
+  #sheet .opening .primary, #sheet .first-quest label {
+    min-height: 43px;
+    margin-top: 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  .welcome {
+    padding-top: 15px;
+  }
+  .opening:not(.welcome) {
+    padding-block: 10px;
+    padding-right: var(--inset);
+  }
+  #sheet :is(.letter, .first-quest) .skip {
+    right: auto;
+    left: var(--inset);
+  }
+  .opening:is(.letter, .first-quest) .paper {
+    width: min(53vw, 410px);
+  }
+  #sheet .first-quest h2, #sheet .first-quest p {
+    margin-bottom: 6px;
+  }
+  #sheet .first-quest label {
+    padding-block: 4px;
+  }
+  .first-quest input[type=text] {
+    margin-top: 6px;
+  }
+  .letter .paper {
+    margin-top: 49px;
+  }
+  #sheet .letter p {
+    margin-top: 6px;
+  }
+  .letter .author {
+    width: 66px;
+  }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  .opening.first-quest .paper {
+    width: min(100% - 76px, 600px);
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    column-gap: 14px;
+    align-items: center;
+  }
+  .first-quest .paper > div {
+    grid-row: 1 / span 6;
+  }
+  #sheet .first-quest label {
+    font-size: 14px;
+    gap: 6px;
+  }
+  #sheet .first-quest label:first-of-type {
+    margin-top: 0;
+  }
+}
+@media (min-aspect-ratio: 4/5) and (orientation: portrait) {
+  .arrival picture img {
+    object-position: center 43%;
+  }
+}
+@media (max-width: 360px) {
+  .first-acorn {
+    top: max(14px, env(safe-area-inset-top));
+    left: var(--inset);
+    font-size: 17px;
+  }
+}

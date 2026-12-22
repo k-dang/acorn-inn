@@ -7,11 +7,11 @@ description: Verify Acorn Inn gameplay, offline installation and local autosave 
 
 ## Launch
 
-After installing dependencies, run `bun run setup:browser` once per user on each machine and again if Playwright requires a new Chromium version. Run `bun run verify` from the repo root. It checks types and rules, builds the web release and runs `web/tests/check.mjs`. No dev server is needed. Wait for the evidence path and then `01-offline`. The private loopback server has already stopped at that point. Use a separate checkout for concurrent builds.
+After installing dependencies, run `bun run setup:browser` once per user on each machine and again if Playwright requires a new Chromium version. Run `bun run verify` from the repo root. It checks types and rules, builds the web release and runs `web/tests/check.mjs`. No dev server is needed. Wait for the evidence path and then `00-welcome`. The private loopback server has already stopped at that point. Use a separate checkout for concurrent builds.
 
 ## Doctor
 
-Use the directory printed after `Evidence` by this run. Open `01-offline.png` there and confirm the garden and Water the plants are visible. This checkpoint follows cache checks, server shutdown and a service-worker reload. If the screenshot is missing, check the run output for errors before trying gameplay.
+Use the directory printed after `Evidence` by this run. Check the garden in `00-welcome.png`, Fable’s letter in `00-letter.png` and the choices in `00-first-quest.png`. In `01-offline.png`, confirm Water the herbs appears after reload. In `01-fable.png`, look for the first acorn and the suitcase. If the screenshot is missing, check the run output for errors before trying gameplay.
 
 ## Drive
 

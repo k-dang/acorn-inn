@@ -26,10 +26,10 @@ const build = await Bun.build({
 if (!build.success) throw new AggregateError(build.logs, 'Could not build the game')
 const art = gameAssets(resource)
 const script = await build.outputs[0].text()
-const licenses = ['../node_modules/three/LICENSE', 'assets/fonts/nunito-LICENSE.txt'].map(read).join('\n')
+const licenses = ['../node_modules/three/LICENSE', 'assets/fonts/nunito-LICENSE.txt', 'assets/fonts/fraunces-LICENSE.txt'].map(read).join('\n')
 const game =
   read('index.html')
-    .replace('assets/fonts/nunito-game.woff2', () => resource('assets/fonts/nunito-game.woff2'))
+    .replace(/assets\/fonts\/[\w-]+\.woff2/g, path => resource(path))
     .replace('assets/portraits/keeper.webp', () => art['hat-keeper'])
     .replace(/<link rel="stylesheet" href="(.+?)">/g, (_, path) => {
       return '<link rel="stylesheet" href="' + resource(path) + '">'

@@ -108,7 +108,9 @@ export function makeHud(host: HTMLElement, act: (name: string) => void) {
         (near && shortcuts ? '. Press E to interact.' : '')
       if (location.textContent !== description) location.textContent = description
 
-      const illustration = !task ? 'plus' : /water|plant|garden/i.test(task.title) ? 'water' : 'quests'
+      const illustration = !task ? 'plus'
+        : /drink.*water/i.test(task.title) ? 'glass'
+        : /water|plant|garden/i.test(task.title) ? 'water' : 'quests'
       if (art.dataset.icon !== illustration) {
         art.dataset.icon = illustration
         art.innerHTML = icon(illustration)

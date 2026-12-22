@@ -135,12 +135,12 @@ if (player) {
       sheet.querySelector<HTMLButtonElement>('[data-cancel]')!.onclick = () => open(category)
       sheet.querySelector<HTMLButtonElement>('[data-confirm]')!.onclick = () => {
         try {
-          localStorage.setItem(saveKey, JSON.stringify(startingGame()))
+          localStorage.removeItem(saveKey)
         } catch {
           sheet.querySelector('.error')!.textContent = 'Could not restart. Check browser storage permissions.'
           return
         }
-        location.reload()
+        location.replace(location.pathname)
       }
     }
     sheet.querySelector<HTMLButtonElement>('[data-all]')!.onclick = () => select(freePlay, 'Rooms')
@@ -161,8 +161,11 @@ if (player) {
   prev.onclick = () => cycle(-1)
   next.onclick = () => cycle(1)
   close.onclick = () => {
+    if (location.search === '?play=meadow') {
+      location.replace(location.pathname)
+      return
+    }
     player.endPreview()
-    if (location.search === '?play=meadow') history.replaceState(null, '', location.pathname)
     bar.hidden = true
     launch.hidden = false
     launch.focus()

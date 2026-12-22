@@ -80,6 +80,7 @@ try {
     await server.stop(true)
   }
   await ready()
+  await choose('skip')
   await capture('phone')
   await load(5, 'bakery', 'rose')
   await capture('grounds')

@@ -207,14 +207,31 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     }
     center.x += (x - center.x) * k
     center.z += (z - center.z) * k
+    aim(center.x, center.z, width, height)
+  }
+  function opening(progress: number, choosing: boolean) {
+    // Follow the stream from the falls. Frame the keeper in the space left by the quest card.
+    const ratio = canvas.clientWidth / canvas.clientHeight
+    const w = clamp(15 * ratio, 14, 36) * (0.65 + 0.35 * progress)
+    const h = w / ratio
+    let x = T.MathUtils.lerp(4, start.x, progress)
+    let z = T.MathUtils.lerp(-9, start.z - 1.5, progress)
+    if (choosing) {
+      if (ratio > 1) x += w * 0.24
+      else z += h * clamp(218 / canvas.clientHeight, 0.19, 0.32) / normal.y
+    }
+    player.root.scale.setScalar(1.4)
+    aim(x, z, w, h)
+  }
+  function aim(x: number, z: number, width: number, height: number) {
     camera.left = -width / 2
     camera.right = width / 2
     camera.top = height / 2
     camera.bottom = -height / 2
     camera.position.copy(normal).multiplyScalar(40)
-    camera.position.x += center.x
-    camera.position.z += center.z
-    camera.lookAt(center.x, 0, center.z)
+    camera.position.x += x
+    camera.position.z += z
+    camera.lookAt(x, 0, z)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
     focus.copy(player.root.position)
@@ -307,6 +324,7 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     },
     gifts,
     position,
+    opening,
     frame,
     render,
     resize,

@@ -20,6 +20,13 @@ const paw = `
 
 const drawings = new Map(
   Object.entries({
+    glass: `
+      <path fill="#fffcf0" d="M18 13H78L69 83Q48 90 27 83Z"/>
+      <path fill="url(#aqua)" d="M24 36Q34 31 48 36T72 36L66 78Q48 84 30 78Z"/>
+      <ellipse cx="48" cy="13" rx="30" ry="6" fill="#e5faf7"/>
+      <path d="M31 25L36 68" stroke="white" stroke-width="5"/>
+      <circle cx="53" cy="49" r="5" fill="white" stroke="none"/>
+      <circle cx="59" cy="63" r="3" fill="white" stroke="none"/>`,
     labels: `
     <g transform="rotate(13 48 51)">
       <rect x="39" y="3" width="18" height="17" rx="6" fill="url(#brass)"/>

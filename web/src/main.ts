@@ -1,6 +1,7 @@
 import { giftNote } from './game/gifts'
 import { earn } from './world/effects'
 import { controls, makeHud } from './ui/hud'
+import { welcome, letter, firstQuest, arrival } from './ui/intro'
 import { makeWorld, Place } from './world/world'
 import { makeScene } from './world/scene'
 import { roomNames } from './world/hotel'
@@ -30,7 +31,7 @@ import { foyer, lockedRoom, look, meet, outfits, rooms, stay, story } from './ui
 
 async function play() {
   const scene = await makeScene(document.querySelector('canvas')!, art.keeper, art.residents)
-  const { state, invalid } = readGame()
+  const { state, invalid, firstVisit } = readGame()
   for (const src of [art.cocoa, art.berrycocoa]) {
     const image = new Image()
     image.fetchPriority = 'low'
@@ -117,11 +118,22 @@ async function play() {
     if (sheet.open) sheet.close()
     scene.canvas.focus({ preventScroll: true })
   }
+  function start(title?: string) {
+    if (title) state.tasks = [{ title, daily: false }]
+    resume()
+    save()
+  }
   function finish(t?: Task) {
     if (!t || performance.now() - finished < 550 || !complete(state, t)) return
     finished = performance.now()
     resume()
     save()
+    if (state.total === 1) {
+      world.stop()
+      chime([523, 659, 784, 1047, 1319])
+      arrival()
+      return
+    }
     world.celebrate()
     const opened = wings.find((w) => w.at === state.total)
     const step = meadowStep(state)
@@ -131,7 +143,6 @@ async function play() {
     if (state.total === meadowOpens) hud.notice('Strawberry Meadow is open! Find it on the map.')
     else if (ready) hud.notice('+1 acorn · ' + step.name)
     else if (opened) hud.notice(opened.name + ' is open! ' + giftNote(opened.id))
-    else if (state.total === 1) hud.notice('+1 acorn · Fable has arrived!')
     else if (state.total === 2) hud.notice('+1 acorn · Fable’s attic is lit! Read his story with him.')
     else hud.notice('+1 acorn · ' + state.total + ' tasks complete')
   }
@@ -251,6 +262,15 @@ async function play() {
     const w = wings.find((item) => item.id === id)
     const outfit = wardrobe.find((item) => item.id === id)
     switch (name) {
+      case 'letter':
+        letter()
+        break
+      case 'first-quest':
+        firstQuest(start)
+        break
+      case 'skip':
+        start()
+        break
       case 'close':
         sheet.close()
         break
@@ -395,13 +415,23 @@ async function play() {
     }
     if (sheet.open) world.stop()
   }
+  sheet.addEventListener('cancel', event => {
+    if (sheet.querySelector('[data-do=skip]')) {
+      event.preventDefault()
+      start()
+    }
+  })
   sheet.addEventListener('click', (event) => {
     const b = (event.target as Element).closest<HTMLButtonElement>('button')
     if (b?.dataset.go) act('walk:' + b.dataset.go)
     else if (b?.dataset.do) act(b.dataset.do)
   })
   window.addEventListener('storage', (event) => {
-    if (event.key !== saveKey || !event.newValue) return
+    if (event.key !== saveKey) return
+    if (event.newValue === null) {
+      location.reload()
+      return
+    }
     const latest = readGame()
     if (latest.invalid) return
     if (original) {
@@ -428,7 +458,10 @@ async function play() {
   }
   document.addEventListener('visibilitychange', checkDay)
   setInterval(checkDay, 30000)
-  save()
+  if (firstVisit) {
+    sync()
+    welcome()
+  } else save()
   document.getElementById('splash')!.remove()
   function beginPreview() {
     original ??= { state: structuredClone(state), location: world.location() }

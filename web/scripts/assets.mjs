@@ -16,6 +16,10 @@ export function gameAssets(url) {
     'fable',
     'pip',
     'desk',
+    'mail',
+    'mailtall',
+    'outside',
+    'outsidetall',
     'cocoa',
     'berrycocoa',
   ]) {

@@ -16,6 +16,7 @@ import {
   point,
   roomExit,
   runnerHalfWidth,
+  smooth,
   start,
   stops,
   visitorBase,
@@ -452,9 +453,18 @@ export function makeWorld(sc: Grounds, state: Save, hooks: Hooks) {
     const dt = last ? clamp((stamp - last) * 0.001, 0, 0.105) : 0
     if (last && dt < 0.015) return
     last = stamp
-    if (paused || (sheet.open && !dirty) || !canvas.clientWidth || !canvas.clientHeight) return
+    const panel = sheet.open ? sheet.dataset.panel : undefined
+    const opening = panel === 'welcome' || panel === 'first-quest'
+    if (paused || (sheet.open && !dirty && !opening) || !canvas.clientWidth || !canvas.clientHeight) return
     dirty = false
     now += dt
+    if (opening) {
+      sc.player.update(now, dt, 0, 0, true)
+      const tour = panel === 'welcome' && !reduced.matches
+      sc.opening(tour ? smooth(0, 4.2, now) : 1, panel === 'first-quest')
+      sc.render(now)
+      return
+    }
     if (!sheet.open) advance(dt)
     const showing = !sc.room && revealAt > 0 && now >= revealAt
     if (showing) {

@@ -104,11 +104,11 @@ export function parseSave(data: unknown): Save | undefined {
 export function readGame() {
   try {
     const raw = localStorage.getItem(saveKey)
-    if (raw === null) return { state: startingGame(), invalid: false }
+    if (raw === null) return { state: startingGame(), invalid: false, firstVisit: true }
     const saved = parseSave(JSON.parse(raw))
     if (saved) return { state: saved, invalid: false }
   } catch (e) {
-    if (!(e instanceof SyntaxError)) return { state: startingGame(), invalid: false }
+    if (!(e instanceof SyntaxError)) return { state: startingGame(), invalid: false, firstVisit: true }
   }
   return { state: startingGame(), invalid: true }
 }

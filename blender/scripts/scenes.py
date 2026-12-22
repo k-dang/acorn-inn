@@ -941,7 +941,7 @@ def attic():
             rod(tip-delta*.121,tip-delta*.074,(.001,.011),dark,n=8)
             rod(cap,cap+delta*.077,.032,bronze,n=8)
             rod(cap+delta*.077,cap+delta*.162,.031,'d4655d',b=.012)
-            # A firefly at the window gives Pip an idea.
+            # A firefly at the window gives Fable an idea.
             insect=pivot((-.027,1.793,2.091),(0,-.276,.155))
             for s in (-1,1):
                 ell((s*.069,0,.081),(.084,.013,.046),mat('fffbd4',glow=.916),(0,-.688*s,0),insect)
@@ -1010,7 +1010,7 @@ def keepsake(loc,angle):
         star((x,y,.189),r,foil,(-pi/2,0,.17),p)
     inscription((.054,-.184,.192),'Two Little',.116,foil,p)
     inscription((.054,-.298,.192),'Lights',.136,foil,p)
-    inscription((.056,-.42,.192),'by Pip',.065,foil,p)
+    inscription((.056,-.42,.192),'by Fable',.065,foil,p)
     box((-.198,-.581,.075),(.083,.214,.009),red,.002,P=p)
 def note(loc,angle):
     p=pivot(loc,(0,.207,angle))
@@ -1096,7 +1096,7 @@ if shot=='mail':
     write_frame(shot)
 
 
-# Pip's picture book is a miniature paper theatre.
+# Fable's picture book is a miniature paper theatre.
 def smallstar(x,z,r,happy):
     p=pivot((x,-.143,z),(0,.158 if happy else -.183,.158))
     p.scale=(r,)*3

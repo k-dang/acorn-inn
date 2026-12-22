@@ -3,7 +3,7 @@ import { gameAssets } from './assets.mjs'
 
 const assets = gameAssets(path => path)
 const routes = { '/': index }
-for (const path of [...Object.values(assets), 'assets/fonts/nunito-game.woff2']) {
+for (const path of [...Object.values(assets), 'assets/fonts/nunito-game.woff2', 'assets/fonts/fraunces.woff2']) {
   routes['/' + path] = () => new Response(Bun.file(new URL('../' + path, import.meta.url)))
 }
 

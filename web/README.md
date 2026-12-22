@@ -4,6 +4,10 @@ Run `bun run dev` from the repository root and open http://127.0.0.1:3000 in a W
 
 ## First visit
 
+Read Fable’s letter, then pick a real-life task or write your own. **Set my quest** puts it on the garden screen. When you’ve done it, tap the checkmark to earn your first acorn and **Show Fable inside** to meet him in the lobby.
+
+**Skip** or Escape starts with *Water the plants*. The introduction only appears without a saved game. If you close the game before choosing or skipping, it starts again at the garden gate.
+
 - Tap a path or building. Drag to steer. Pinch or scroll to zoom. Tap **?** beside the paw for controls. **Labels** (bottom left) toggles signs, and **Map** plans a walk to a destination. Indoor signs stay visible as you move and zoom.
 - On a keyboard, press **?** for controls and **L** to toggle labels. Walk with WASD or the arrow keys, interact with E and close menus with Escape. Use + and − to zoom and 0 to reset. Turn off single-character shortcuts in **Controls** for the current session if they conflict with assistive technology.
 - Open **Quests** to add, edit or prioritize a real task. A daily task comes back on the next local calendar day. Every checkmark earns an acorn.
@@ -58,10 +62,11 @@ Choose **Dev → Play Strawberry Meadow** or open [the meadow playtest](http://1
 
 Preview changes are temporary. **×** on the preview bar or **Escape** outside a dialog returns to your game. Reloading also discards the preview. The production build omits the menu.
 
-Choose **Dev → Restart progress** and confirm to start again on the first morning. This permanently resets the saved quests, rewards and settings for this site in this browser, even if a preview is open.
+Choose **Dev → Restart progress** and confirm to replay the introduction. This permanently resets the saved quests, rewards and settings for this site in this browser, even if a preview is open.
 
 | Area | Source |
 | --- | --- |
+| Welcome, first quest and Fable’s arrival | `web/src/ui/intro.ts`, `web/src/ui/intro.css`, `web/src/world/scene.ts` |
 | Game rules, save validation and tasks | `web/src/game/progress.ts`, `web/src/ui/quests.ts` |
 | Rooms, guests and milestones | `web/data/wings.json`, `web/src/ui/inn.ts`, `web/src/game/gifts.ts` |
 | Controls, movement and camera | `web/src/world/world.ts`, `web/src/world/navigation.ts`, `web/src/world/layout.ts`, `web/src/world/scene.ts` |
@@ -78,4 +83,4 @@ Run `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/reside
 
 To re-export the keeper from Blender, run `blender -b --disable-autoexec blender/models/Silver-Meadow.blend --python-exit-code 1 -P blender/scripts/export.py` before regenerating the portraits. The optional Cycles scene script in `blender/scripts/scenes.py` uses OptiX. For example, `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/scenes.py -- lobby final` renders `.temp/inn/lobby.png`. Convert it to `web/assets/artwork/lobby.webp` to update that scene.
 
-The build embeds the Three.js and Nunito licenses. The bundled Nunito has a heavier default so the interface stays readable on browsers that ignore variable weights. It was made from `web/assets/fonts/nunito.woff2` with `fonttools varLib.instancer web/assets/fonts/nunito.woff2 wght=700:850:1000 -o web/assets/fonts/nunito-game.woff2`.
+The build embeds the Three.js, Nunito and Fraunces licenses. The bundled Nunito has a heavier default so the interface stays readable on browsers that ignore variable weights. It was made from `web/assets/fonts/nunito.woff2` with `fonttools varLib.instancer web/assets/fonts/nunito.woff2 wght=700:850:1000 -o web/assets/fonts/nunito-game.woff2`.
