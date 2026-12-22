@@ -2,31 +2,46 @@
 // shut down that origin before the player opens a single quest.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 
 const bundle = new URL('../../dist/Acorn-Inn-Web/', import.meta.url)
-const portable = new URL('../Little-Acorn-Inn.html', bundle)
 const output = resolve(import.meta.dir, '../../dist/verification', new Date().toISOString().replaceAll(':', '-'))
 mkdirSync(output, { recursive: true })
 console.log('Evidence', output)
 const types = {
   html: 'text/html; charset=utf-8',
   js: 'application/javascript',
+  css: 'text/css',
+  glb: 'model/gltf-binary',
+  webp: 'image/webp',
+  woff2: 'font/woff2',
   png: 'image/png',
   webmanifest: 'application/manifest+json',
 }
-const files = ['index.html', 'manifest.webmanifest', 'keeper-192.png', 'keeper-512.png', 'sw.js']
+const assets = readdirSync(new URL('assets/', bundle)).map(name => 'assets/' + name)
+const files = ['index.html', 'manifest.webmanifest', 'keeper-192.png', 'keeper-512.png', ...assets]
+// First serve an older stylesheet, then upgrade to the actual release.
+const css = assets.find(name => name.startsWith('assets/hud.'))
+const previous = 'assets/hud.previous.css'
+let upgrading = false
+const downloads = []
 const server = createServer((req, res) => {
   const name = req.url?.startsWith('/game/') ? req.url.slice(6) || 'index.html' : ''
-  if (!files.includes(name)) {
+  if (!files.includes(name) && name !== 'sw.js' && (upgrading || name !== previous)) {
     res.writeHead(404).end()
     return
   }
+  let body = readFileSync(new URL(name === previous ? css : name, bundle))
+  if (!upgrading) {
+    if (name === previous) body = '/* old */\n' + body
+    if (name === 'index.html' || name === 'sw.js') body = body.toString().replaceAll(css, previous)
+    if (name === 'sw.js') body = body.replace('const cacheName = prefix +', "const cacheName = prefix + 'old-' +")
+  } else if (name.startsWith('assets/')) downloads.push(name)
   res
     .writeHead(200, { 'Content-Type': types[name.split('.').pop()] })
-    .end(readFileSync(new URL(name, bundle)))
+    .end(body)
 })
 const browser = await chromium.launch({
   args:
@@ -74,14 +89,33 @@ try {
   await page.goto(url)
   await ready()
   await page.waitForFunction(() => navigator.serviceWorker.controller)
-  const cached = await page.evaluate(async () =>
-    Promise.all(
-      ['index.html', 'manifest.webmanifest', 'keeper-192.png', 'keeper-512.png'].map(async (name) =>
-        Boolean(await caches.match('./' + name)),
-      ),
-    ),
-  )
-  assert.ok(cached.every(Boolean))
+  upgrading = true
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready
+    await registration.update()
+    const worker = registration.installing ?? registration.waiting
+    while (worker.state === 'installing') {
+      await new Promise(resolve => worker.addEventListener('statechange', resolve, { once: true }))
+    }
+    if (worker.state !== 'installed') throw new Error('Offline update failed')
+  })
+  assert.deepEqual(downloads, [css])
+  await page.goto('about:blank')
+  await page.goto(url)
+  await ready()
+  const cached = await page.evaluate(async () => {
+    const names = await caches.keys()
+    if (names.length !== 1) throw new Error('Stale release cache after upgrade')
+    const cache = await caches.open(names[0])
+    return (await cache.keys()).map(request => request.url)
+  })
+  assert.deepEqual(cached.sort(), files.map(name => url + (name === 'index.html' ? '' : name)).sort())
+  console.log('Upgrade downloaded only', css, 'and cached all', files.length, 'files')
+  const desktop = await openGame('desktop', {})
+  await desktop.goto(url)
+  await desktop.waitForFunction(() => navigator.serviceWorker.controller)
+  await desktop.goto('about:blank')
+  current = page
   await new Promise((resolve) => {
     server.close(resolve)
     // Chromium can preconnect without sending a request on the spare socket.
@@ -90,6 +124,8 @@ try {
   await ctx.setOffline(true)
   const response = await page.reload()
   assert.ok(response.fromServiceWorker())
+  assert.ok(await page.locator('link[rel=stylesheet]').evaluateAll((links, path) =>
+    links.some(link => link.href.endsWith(path) && link.sheet), css))
   await ready()
   await capture('01-offline')
   const focused = (selector) => page.locator(selector + ':focus').waitFor({ timeout: 3000 })
@@ -361,8 +397,9 @@ try {
   await page.locator('canvas[aria-label^="Inn grounds"]').waitFor()
   await page.close()
 
-  const desktop = await openGame('desktop', { offline: true })
-  await desktop.goto(portable.href)
+  current = desktop
+  await desktop.context().setOffline(true)
+  assert.ok((await desktop.goto(url)).fromServiceWorker())
   const profile = desktop.getByRole('button', { name: /Innkeeper profile/ })
   await profile.click()
   assert.match(await desktop.locator('#sheet .profile').innerText(), /^0 tasks completed\s+0 acorns to spend/)

@@ -1,6 +1,6 @@
 # The Little Acorn Inn
 
-Open `dist/Little-Acorn-Inn.html` in a desktop browser with WebGL 2 and hardware acceleration. The file includes the models, artwork, font and game code. Explore the grounds, the bakery across the bridge, the inn with its lobby and six rooms, and Strawberry Meadow.
+Run `bun run dev` from the repository root and open http://127.0.0.1:3000 in a WebGL 2 browser with hardware acceleration. Explore the grounds, the bakery across the bridge, the inn with its lobby and six rooms, and Strawberry Meadow.
 
 ## First visit
 
@@ -29,9 +29,11 @@ The paw in the upper left opens the keeper profile. Toggle chimes and check whet
 
 The game saves automatically in this browser under `acorn-inn/grounds-v1`. A different browser, a new location for the HTML file, a home screen app or clearing browsing data can leave you with a fresh game. In temporary mode, changes are lost when you reload or close the tab.
 
-## Phone installation
+## Hosting and phone installation
 
-Serve all five files from `dist/Acorn-Inn-Web/` together in the same directory on an HTTPS static host. The web ZIP contains those files at its root. Serve `sw.js` as JavaScript and `manifest.webmanifest` as a web manifest. Open the directory URL on the phone, wait for the garden to load, then use the browser’s **Add to Home Screen** or **Install** option. The web build caches the game for offline use after the first successful installation. Keep the URL stable for subsequent releases.
+Publish the entire `dist/Acorn-Inn-Web/` directory on an HTTPS static host. For Cloudflare Workers Static Assets, use `bun run build` and point the assets directory at `dist/Acorn-Inn-Web`. The generated `_headers` file enables immutable caching for fingerprinted files under `/assets/` when hosted at the domain root. Serve `sw.js` as JavaScript and `manifest.webmanifest` as a web manifest.
+
+Open the directory URL on the phone, wait for the garden to load, then use the browser’s **Add to Home Screen** or **Install** option. The service worker saves the full game for offline play and reuses unchanged assets on updates. Close all game tabs to activate a pending update. Keep the URL stable for subsequent releases.
 
 ## Build and check
 
@@ -44,9 +46,9 @@ bun test
 bun run build
 ```
 
-The build writes `dist/Little-Acorn-Inn.html` and `dist/Acorn-Inn-Web/`. Run `bun run setup:browser` once to install Chromium. Run `bun run verify` for all game checks, or `bun run test:e2e` to rebuild and repeat just the browser journey. Chromium installs the site from a temporary loopback server. The check shuts down the server, plays offline with touch and keyboard, and checks that progress survives a reload. It also verifies that the portable desktop game remembers the sound setting. Screenshots and traces stay in `dist/verification/`.
+The web build writes `dist/Acorn-Inn-Web/`. Run `bun run setup:browser` once to install Chromium. Run `bun run verify` for all game checks, or `bun run test:e2e` to rebuild and repeat just the browser journey. Chromium installs the site from a temporary loopback server and verifies cache reuse across a stylesheet update. The check shuts down the server, plays offline with touch and keyboard, and checks that progress survives a reload. It also verifies that the desktop browser remembers the sound setting. Screenshots and traces stay in `dist/verification/`.
 
-Run `bun web/scripts/capture.mjs` after building to save sample playthrough screenshots to `dist/captures/` using a disposable browser profile.
+Run `bun web/scripts/capture.mjs` after `bun run build` to save sample playthrough screenshots to `dist/captures/` using a disposable browser profile.
 
 ## Editing
 
@@ -54,7 +56,7 @@ Run `bun run dev` and open **Dev** below the profile. **Play fully unlocked** op
 
 Choose **Dev → Play Strawberry Meadow** or open [the meadow playtest](http://127.0.0.1:3000/?play=meadow) with the dev server running. The preview starts at 35 tasks with all seven story steps still to play. **Grounds → Meadow trail** starts at the 25-task entrance and **Grounds → Harvest day** shows the restored meadow.
 
-Preview changes are temporary. **×** on the preview bar or **Escape** outside a dialog returns to your game. Reloading also discards the preview. The portable and installable builds omit the menu.
+Preview changes are temporary. **×** on the preview bar or **Escape** outside a dialog returns to your game. Reloading also discards the preview. The production build omits the menu.
 
 Choose **Dev → Restart progress** and confirm to start again on the first morning. This permanently resets the saved quests, rewards and settings for this site in this browser, even if a preview is open.
 
@@ -76,4 +78,4 @@ Run `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/reside
 
 To re-export the keeper from Blender, run `blender -b --disable-autoexec blender/models/Silver-Meadow.blend --python-exit-code 1 -P blender/scripts/export.py` before regenerating the portraits. The optional Cycles scene script in `blender/scripts/scenes.py` uses OptiX. For example, `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/scenes.py -- lobby final` renders `.temp/inn/lobby.png`. Convert it to `web/assets/artwork/lobby.webp` to update that scene.
 
-Both builds embed the Three.js and Nunito licenses. The bundled Nunito has a heavier default so the interface stays readable on browsers that ignore variable weights. It was made from `web/assets/fonts/nunito.woff2` with `fonttools varLib.instancer web/assets/fonts/nunito.woff2 wght=700:850:1000 -o web/assets/fonts/nunito-game.woff2`.
+The build embeds the Three.js and Nunito licenses. The bundled Nunito has a heavier default so the interface stays readable on browsers that ignore variable weights. It was made from `web/assets/fonts/nunito.woff2` with `fonttools varLib.instancer web/assets/fonts/nunito.woff2 wght=700:850:1000 -o web/assets/fonts/nunito-game.woff2`.

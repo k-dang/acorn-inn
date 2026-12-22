@@ -11,7 +11,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open http://127.0.0.1:3000 in a WebGL 2 browser. Bun serves the game directly from source. CSS edits update in place and TypeScript edits reload the page. Development loads assets by URL and skips the offline service worker. Run `bun run build` only when you need the portable HTML or installable site.
+Open http://127.0.0.1:3000 in a WebGL 2 browser. Bun serves the game directly from source. CSS edits update in place and TypeScript edits reload the page. Development loads assets by URL and skips the offline service worker.
 
 [Play Strawberry Meadow](http://127.0.0.1:3000/?play=meadow) starts a temporary preview with all task thresholds met. Meet Pip to begin. Use **×** on the preview bar to return to your saved game.
 
@@ -21,8 +21,8 @@ After installing dependencies, run `bun run setup:browser` once per machine. Rep
 
 | Command | Result |
 | --- | --- |
-| `bun run verify` | Type-check, run unit tests, build and play both releases |
-| `bun run build` | Standalone `dist/Little-Acorn-Inn.html` and installable `dist/Acorn-Inn-Web/` |
+| `bun run verify` | Type-check, run unit tests, build and play the site on mobile and desktop |
+| `bun run build` | Installable site in `dist/Acorn-Inn-Web/` |
 | `bun run check` | Type-check the game |
 | `bun test` | Check navigation and progression |
 | `bun run test:e2e` | Build and play through the offline game in Chromium |
@@ -30,6 +30,17 @@ After installing dependencies, run `bun run setup:browser` once per machine. Rep
 | `bun run test:canvas` | Check the offline canvas on desktop and mobile |
 
 Run `bun run verify` from the root before a PR. Each browser run prints its evidence directory under `dist/verification/`. Inspect the screenshots there. Open either trace locally with `bun --bun playwright show-trace <path-to-zip>`. A successful run records the Chromium version in `passed.json`. Use separate worktrees for concurrent builds because they share `dist/`.
+
+## Cloudflare deployment
+
+Use Node.js 22.19 or newer for the project-local Cloudflare CLI. Run `bun run cf auth whoami` to check the active account. If needed, sign in with `bun run cf auth login`.
+
+Both commands rebuild the game and publish only `dist/Acorn-Inn-Web/` to the `acorn-inn` Worker.
+
+- `bun run deploy:preview` publishes a preview for the current branch.
+- `bun run deploy` publishes to production.
+
+Append `--dry-run` to either command to skip uploads. The production dry run prepares the static assets locally. The preview dry run validates arguments only.
 
 ## Project files
 

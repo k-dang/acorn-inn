@@ -4,8 +4,8 @@ import outfits from '../data/outfits.json'
 export function gameAssets(url) {
   const wings = rooms.map((w) => w.id)
   const art = {
-    keeper: url('assets/models/keeper.glb', 'model/gltf-binary'),
-    residents: url('assets/models/residents.glb', 'model/gltf-binary'),
+    keeper: url('assets/models/keeper.glb'),
+    residents: url('assets/models/residents.glb'),
   }
   for (const name of [
     ...wings,

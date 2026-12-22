@@ -7,7 +7,7 @@ description: Verify Acorn Inn gameplay, offline installation and local autosave 
 
 ## Launch
 
-After installing dependencies, run `bun run setup:browser` once per user on each machine and again if Playwright requires a new Chromium version. Run `bun run verify` from the repo root. It checks types and rules, builds both releases and runs `web/tests/check.mjs`. No dev server is needed. Wait for the evidence path and then `01-offline`. The private loopback server has already stopped at that point. Use a separate checkout for concurrent builds.
+After installing dependencies, run `bun run setup:browser` once per user on each machine and again if Playwright requires a new Chromium version. Run `bun run verify` from the repo root. It checks types and rules, builds the web release and runs `web/tests/check.mjs`. No dev server is needed. Wait for the evidence path and then `01-offline`. The private loopback server has already stopped at that point. Use a separate checkout for concurrent builds.
 
 ## Doctor
 

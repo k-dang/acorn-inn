@@ -7,4 +7,5 @@ __pycache__/
 
 # Generated pages, web build and downloadable archives
 /dist/
+/.cloudflare/
 /*.zip

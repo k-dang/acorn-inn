@@ -1,4 +1,4 @@
-// Capture the standalone game after bun run build.
+// Capture the web release after bun run build.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
@@ -16,7 +16,6 @@ try {
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
-    offline: true,
     reducedMotion: 'reduce',
   })
   const ready = () => page.locator('#splash').waitFor({ state: 'detached' })
@@ -64,7 +63,22 @@ try {
     await capture(name)
   }
 
-  await page.goto(new URL('../../dist/Little-Acorn-Inn.html', import.meta.url).href)
+  const root = new URL('../../dist/Acorn-Inn-Web/', import.meta.url)
+  const server = Bun.serve({
+    hostname: '127.0.0.1',
+    port: 0,
+    fetch(request) {
+      const path = new URL(request.url).pathname.slice(1) || 'index.html'
+      if (!/^(assets\/)?[\w-]+(?:\.[\w-]+)*$/.test(path)) return new Response(null, { status: 404 })
+      return new Response(Bun.file(new URL(path, root)))
+    },
+  })
+  try {
+    await page.goto(server.url.href)
+    await page.waitForFunction(() => navigator.serviceWorker.controller)
+  } finally {
+    await server.stop(true)
+  }
   await ready()
   await capture('phone')
   await load(5, 'bakery', 'rose')

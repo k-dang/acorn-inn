@@ -18,4 +18,4 @@ In the offline desktop game, open the paw profile, click Sound · Off and reload
 
 ## Gotchas
 
-Keep the same browser context and URL across each reload. The portable game starts in its own fresh context.
+Keep the same browser context and URL across each reload. Desktop and mobile install the same site in separate browser contexts.

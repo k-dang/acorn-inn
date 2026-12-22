@@ -1,15 +1,23 @@
 const base = new URL('./', self.location.href)
 const prefix = 'little-acorn-inn:' + base.pathname + ':'
 const cacheName = prefix + '@@version@@'
-const files = ['index.html', 'manifest.webmanifest', 'keeper-192.png', 'keeper-512.png']
+const files = '@@files@@'
+const locationFor = name => new URL(name === 'index.html' ? './' : name, base)
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(cacheName)
-      .then((cache) =>
-        cache.addAll(files.map((name) => new Request(new URL(name, base), { cache: 'reload' }))),
-      ),
+    (async () => {
+      const cache = await caches.open(cacheName)
+      await Promise.all(files.map(async name => {
+        const url = locationFor(name)
+        if (name.startsWith('assets/')) {
+          const saved = await caches.match(url)
+          if (saved) return cache.put(url, saved)
+          return cache.add(url)
+        }
+        return cache.add(new Request(url, { cache: 'reload' }))
+      }))
+    })(),
   )
 })
 self.addEventListener('activate', (event) => {
@@ -31,7 +39,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(cacheName)
-      return (await cache.match(new URL(file, base))) || fetch(event.request)
+      return (await cache.match(locationFor(file))) || fetch(event.request)
     })(),
   )
 })
