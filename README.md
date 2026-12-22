@@ -1,6 +1,23 @@
 # The Little Acorn Inn
 
-Play as a silver cat who runs a woodland inn. Completing real-life tasks earns acorns, welcomes new guests and opens rooms.
+Play as a silver cat who runs a woodland inn. It starts with a letter from Fable, your first guest, and one small real-life task. Each task you complete earns an acorn. Over time your tasks restore Strawberry Bakery and the inn's rooms, bring new residents and open Strawberry Meadow. The game runs in the browser, saves there and can be installed on a phone for offline play.
+
+![The restored grounds of The Little Acorn Inn, with the silver cat keeper by the bridge](screenshots/restored.jpg)
+
+| Explore the grounds | Add real-life tasks | Dress up your keeper |
+| :---: | :---: | :---: |
+| <img src="screenshots/grounds.jpg" alt="The garden with the daily quest below" width="260"> | <img src="screenshots/quests.jpg" alt="The quest book with two tasks" width="260"> | <img src="screenshots/outfits.jpg" alt="Six outfit sets for the keeper" width="260"> |
+
+## What your tasks unlock
+
+```mermaid
+flowchart LR
+  A["1 task<br>Fable arrives"] --> B["2 tasks<br>Attic"]
+  B --> C["5 tasks<br>Strawberry Bakery"]
+  C --> D["8 to 20 tasks<br>A new room every 3"]
+  D --> E["25 tasks<br>Strawberry Meadow"]
+  E --> F["35 tasks<br>Berry harvest"]
+```
 
 ## Play locally
 
