@@ -466,8 +466,25 @@ dialog#sheet {
     0 18px 60px #44241061;
   overscroll-behavior: contain;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #b56a29 #fff2d6;
+}
+/* A slim pill with no arrows, stopping short of the rounded corners. The standard
+   scrollbar properties override these pseudo-elements, so only Firefox gets them. */
+#sheet::-webkit-scrollbar {
+  width: 14px;
+}
+#sheet::-webkit-scrollbar-track {
+  margin-block: 22px;
+}
+#sheet::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 99px;
+  background: #d4a063 padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  #sheet {
+    scrollbar-width: thin;
+    scrollbar-color: #d4a063 transparent;
+  }
 }
 #sheet::backdrop {
   background: #37240b66;
