@@ -2,7 +2,7 @@
 
 Run `bun run build:canvas` from the repository root. Open `dist/Acorn-Inn.html` in a browser or copy that single file anywhere for offline viewing. The build needs only Bun and the contents of this folder.
 
-Choose **Strawberry Meadow** in the header to open its own page, or open `dist/Acorn-Inn.html#strawberry-meadow` directly. The two photos at the top compare the meadow at 25 and 35 tasks. Jump to a chapter, open a screenshot and swipe or use the arrow keys to browse all 42. Tap the image to toggle between fitting the screen and its original size. **Back to canvas** returns to the same position and zoom.
+Choose **Worlds → Strawberry Meadow** in the header to open its own page, or open `dist/Acorn-Inn.html#strawberry-meadow` directly. The two photos at the top compare the meadow at 25 and 35 tasks. Jump to a chapter, open a screenshot and swipe or use the arrow keys to browse all 42. Tap the image to toggle between fitting the screen and its original size. **Back to canvas** returns to the same position and zoom.
 
 - Open the center comparison to switch between the art target, arrival, five tasks and twenty tasks.
 - In **Core loop**, open **Why come back?** for the immediate reward, Fable’s first stay and the longer restoration goal.

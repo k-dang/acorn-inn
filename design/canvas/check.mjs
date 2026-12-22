@@ -53,13 +53,7 @@ try {
       await page.locator('#plate').evaluate(img => img.decode());
     }
     await click('#inspect [data-close]');
-    async function jump(id) {
-      const next = 'nav [data-jump='+id+']';
-      if (await page.locator(next).isVisible()) await click(next);
-      else await page.locator('.jump select:visible').selectOption(id);
-      assert.equal(await page.locator(next).getAttribute('aria-pressed'), 'true');
-    }
-    await jump('residents');
+    await click('[data-jump=residents]');
     for (const wing of wings) {
       await click('#cats [data-id=cat-'+wing.id+']');
       assert.equal(await page.locator('#subject').textContent(), wing.host);
@@ -69,19 +63,25 @@ try {
       }
       await click('#inspect [data-close]');
     }
-    await jump('wardrobe');
+    await click('#fit');
+    await click('[data-jump=wardrobe]');
     await click('#sets button:first-child');
     await options.getByRole('button', {name: 'Stargazer'}).click();
     assert.equal(await page.locator('#subject').textContent(), 'Stargazer');
     await click('#inspect [data-close]');
-    await jump('later');
+    await click('#fit');
+    await click('[data-jump=later]');
     await click('#later [data-id=testphone]');
     assert.equal(await page.locator('#status').textContent(), 'Proposed');
     await click('#inspect [data-close]');
 
     const boardPosition = () => page.locator('#paper').evaluate(paper => paper.style.transform);
     const position = await boardPosition();
-    await click('#openMeadow');
+    await click('#worlds');
+    await page.keyboard.press('Escape');
+    assert.equal(await boardPosition(), position);
+    await click('#worlds');
+    await click('#worldList a[href="#strawberry-meadow"]');
     await page.locator('#meadowPage').waitFor();
     assert.equal(new URL(page.url()).hash, '#strawberry-meadow');
     assert.equal(await page.locator('#surface').isVisible(), false);

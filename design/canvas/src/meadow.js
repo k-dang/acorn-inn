@@ -4,11 +4,12 @@
   function showPage() {
     const meadow = location.hash === '#strawberry-meadow';
     if (board.hidden === meadow) return;
+    $('#worldList').hidePopover();
     for (const dialog of all('dialog[open]')) dialog.close();
     board.hidden = meadow;
     page.hidden = !meadow;
     document.title = meadow ? 'Strawberry Meadow · The Little Acorn Inn' : boardTitle;
-    (meadow ? $('#meadowTitle') : $('#openMeadow')).focus({ preventScroll: true });
+    (meadow ? $('#meadowTitle') : $('#worlds')).focus({ preventScroll: true });
     if (meadow) highlightChapter();
   }
 

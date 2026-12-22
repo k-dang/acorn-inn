@@ -29,20 +29,14 @@ svg{width:1em;height:1em;flex-shrink:0}
 img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
 .defs{position:absolute;width:0;height:0;pointer-events:none}
 h1,h2,h3,p,ul,figure,dl,dd{margin:0}
-header,.brand,nav,.jump,.dock,.zoom,.guide,.stageTitle,.smallButton,.legend,.pill,.helpRow{display:flex;align-items:center}
+header,.brand,.dock,.zoom,.guide,.stageTitle,.smallButton,.legend,.pill,.helpRow{display:flex;align-items:center}
 header{position:fixed;z-index:5;inset:0 0 auto;justify-content:space-between;padding:0 22px;height:var(--bar);background:#fffcf5f7;border-bottom:1px solid #cfc6b2;gap:16px;box-shadow:0 1px 5px #5b381408}
 .brand{text-align:left;gap:9px;color:var(--leaf)}
 .brand>svg{width:37px;height:40px;filter:drop-shadow(0 1px 0 #ae772849)}
 .brand b{font:710 20px/1.07 var(--head);letter-spacing:-.035em;display:block}
 .brand small{display:block;margin-top:3px;font-weight:790;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
-nav{gap:3px}
-nav button,.jump{font-size:14px;font-weight:780;color:#59564a;gap:6px;padding:8px 12px;border-radius:8px;white-space:nowrap}
-nav button[aria-pressed="true"]{color:var(--leaf);background:#e3ebde}
-nav button:hover,.round:hover,.jump:hover,.zoom button:hover{background:#efe8da}
+.round:hover,.zoom button:hover{background:#efe8da}
 .round{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:50%;color:#625745;font-weight:850}
-.jump{display:none;position:relative;cursor:pointer;background:#eee9dc;align-items:center;justify-content:center}
-.jump select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
-.jump:focus-within{outline:2px solid var(--leaf)}
 #surface{position:absolute;inset:var(--bar) 0 var(--foot);touch-action:none;user-select:none;cursor:grab;overflow:hidden;overflow:clip;outline:none}
 #dots{position:fixed;z-index:-1;inset:0;background-image:radial-gradient(circle,#95815c50 1px,transparent 1.25px);background-size:20px 20px}
 #surface.panning,#surface.panning *{cursor:grabbing!important}
@@ -170,7 +164,6 @@ h3{font:680 28px/1.1 var(--head);letter-spacing:-.03em;color:var(--leaf)}
 #fit{border:1px solid var(--rule);padding:0 12px;margin-left:9px}
 #map{position:absolute;bottom:calc(var(--foot) + 16px);right:17px;z-index:2;width:164px;padding:7px;background:#fffff5f5;border-radius:10px;box-shadow:0 4px 20px #503f1b2c;border:1px solid var(--rule);cursor:crosshair}
 #map svg{width:100%;height:auto;pointer-events:none}
-#mobileNav{display:none}
 #toast{position:fixed;bottom:calc(var(--foot) + 11px);left:50%;z-index:6;transform:translateX(-50%);border-radius:18px;background:#203d33;color:#fff5dc;padding:10px 17px;text-align:center;box-shadow:var(--lift);font-size:14px;max-width:84vw;width:max-content}
 dialog{border:0;padding:0;max-width:none;color:var(--ink);background:var(--card);box-shadow:0 8px 50px #0003;border-radius:18px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#15251ed9;backdrop-filter:blur(9px)}
@@ -230,14 +223,8 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 .ideas [data-id=leisure] img{object-position:67% 50%}
 #future .pill{padding:6px 12px;background:#ffe5a8;border-radius:18px}
 @media(max-width:1540px){
-  nav button{padding:8px 7px;font-size:13px}
   header{padding:0 14px;gap:8px}
   .brand b{font-size:18px}
-}
-@media(max-width:1280px){
-  nav{display:none}
-  .jump{display:flex}
-  #jumpTitle{overflow:hidden;text-overflow:ellipsis;max-width:148px}
 }
 @media(max-width:850px){
   .detail{grid-template-columns:1fr}
@@ -258,30 +245,24 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 @media(max-width:700px){
   :root{--bar:58px;--foot:60px}
   .guide{display:none}
-  .dock{padding:0 12px;gap:6px}
+  .dock{justify-content:center}
   .brand>svg{width:30px;height:34px}
   .brand{gap:5px}
   .brand b{font-size:16px}
   .brand small{font-size:9px;letter-spacing:.08em}
-  .jump{display:none}
   .round{width:32px;height:32px}
   .zoom{gap:1px}
   .zoom button{height:37px;min-width:32px}
   #pct{min-width:50px}
   #fit{margin-left:3px;width:39px;padding:0}
   #fit span{display:none}
-  #mobileNav{display:flex;max-width:calc(100vw - 202px)}
   #map{right:10px;bottom:calc(var(--foot) + 12px);width:93px;padding:5px}
   .dlgTop strong,.dlgTop small{font-size:13px}
-  .jump{font-size:13px;padding:10px}
   header{padding:0 11px}
 }
 @media(max-width:376px){
   .brand>svg{width:24px}
   .brand b{font-size:15px}
-  .jump{font-size:12px}
-  .dock{padding-inline:6px}
-  #mobileNav{max-width:calc(100vw - 174px)}
 }
 @media screen and (max-aspect-ratio:4/5){
   #paper{width:1000px;height:3370px}
@@ -448,17 +429,26 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 <header>
   <button class="brand" data-jump="all" title="Fit the whole canvas"><svg aria-hidden="true"><use href="#acorn"/></svg>
     <span><b>The Little Acorn Inn</b><small>Game design canvas</small></span></button>
-  <nav aria-label="Focus a section"></nav>
-  <label class="jump" id="desktopNav"></label>
   <div class="boardTools">
-    <a id="openMeadow" href="#strawberry-meadow" aria-label="Strawberry Meadow gallery">
-      <svg aria-hidden="true" viewBox="0 0 96 96" stroke="#67361d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <path fill="#eb6251" d="M47 24C10 4 3 46 23 70Q45 104 70 73C95 43 85 7 47 24Z"/>
-        <path fill="#81a754" d="M45 18Q33 3 22 12L32 22Q19 23 20 34Q34 36 42 30Q40 41 47 44Q55 40 55 30Q67 37 75 32Q75 24 62 22L74 11Q62 5 52 18L53 6H45Z"/>
-        <path stroke="#ffe076" d="M27 44 28 47M40 54V57M58 49V52M69 41 68 44M54 66V69M36 67V69M68 59V61"/>
+    <button id="worlds" popovertarget="worldList">
+      <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path fill="#ffdf98" d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3z"/>
+        <path fill="#aec88c" d="M9 2v17l6 3V5z"/>
       </svg>
-      <span><span>Strawberry </span>Meadow</span>
-    </a>
+      Worlds
+      <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div id="worldList" popover role="navigation" aria-label="World galleries">
+      <a href="#strawberry-meadow" autofocus>
+        <svg aria-hidden="true" viewBox="0 0 96 96" stroke="#67361d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <path fill="#eb6251" d="M47 24C10 4 3 46 23 70Q45 104 70 73C95 43 85 7 47 24Z"/>
+          <path fill="#81a754" d="M45 18Q33 3 22 12L32 22Q19 23 20 34Q34 36 42 30Q40 41 47 44Q55 40 55 30Q67 37 75 32Q75 24 62 22L74 11Q62 5 52 18L53 6H45Z"/>
+          <path stroke="#ffe076" d="M27 44 28 47M40 54V57M58 49V52M69 41 68 44M54 66V69M36 67V69M68 59V61"/>
+        </svg>
+        Strawberry Meadow
+        <svg aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </div>
     <button class="round" id="info" aria-label="Canvas controls" title="Canvas controls (?)">?</button>
   </div>
 </header>
@@ -631,7 +621,6 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   <div class="guide">
     <svg aria-hidden="true"><use href="#hand"/></svg>Drag to pan<span class="space"></span>Scroll to zoom<span class="space wide"></span><span class="wide">Select artwork for design notes</span>
   </div>
-  <label class="jump" id="mobileNav"></label>
   <div class="zoom" aria-label="Zoom controls">
     <button id="out" aria-label="Zoom out" title="Zoom out (−)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
     <button id="pct" title="Actual size (1)" aria-label="Zoom to 100%">100%</button>
@@ -701,16 +690,8 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 'use strict';
 const $=selector=>document.querySelector(selector);
 const all=selector=>Array.from(document.querySelectorAll(selector));
-const topics={all:'Overview',art:'Art direction',cast:'Characters',loop:'Core loop',rooms:'First stay',build:'Build',reward:'Unlocks',residents:'Residents',wardrobe:'Outfits',later:'Up next',future:'Future stays'};
 const view=$('#surface'),paper=$('#paper'),map=$('#map'),extent=$('#extent');
 const inspect=$('#inspect'),help=$('#help');
-const entries=Object.entries(topics);
-$('nav').innerHTML=entries.map(([id,label])=>'<button data-jump="'+id+'">'+label+'</button>').join('');
-for(const menu of all('.jump')){
-  menu.innerHTML='<span>Overview</span><span aria-hidden="true">⌄</span><select aria-label="Focus a section">'+
-    entries.map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('')+'</select>';
-  menu.querySelector('select').addEventListener('change',e=>jump(e.target.value));
-}
 function layoutMap(){
   map.querySelector('svg').setAttribute('viewBox','0 0 '+paper.offsetWidth+' '+paper.offsetHeight);
   $('#boxes').innerHTML=all('.zone').map(el=>{
@@ -719,16 +700,6 @@ function layoutMap(){
   }).join('');
 }
 new ResizeObserver(layoutMap).observe(paper);
-let activeTopic='';
-function markTopic(id){
-  if(activeTopic===id)return;
-  activeTopic=id;
-  all('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.jump===id)));
-  all('.jump').forEach(el=>{
-    el.querySelector('span').textContent=topics[id]||'Jump to';
-    el.querySelector('select').value=id;
-  });
-}
 const canvas=enableCanvas(view,paper,({x,y,scale,fit})=>{
   $('#pct').textContent=Math.round(scale*100)+'%';
   const step=scale*30*(scale<.35?3:scale<.56?2:1);
@@ -740,10 +711,6 @@ const canvas=enableCanvas(view,paper,({x,y,scale,fit})=>{
   extent.setAttribute('x',left);extent.setAttribute('y',top);
   extent.setAttribute('width',Math.max(0,Math.min(paper.offsetWidth,(w-x)/scale)-left));
   extent.setAttribute('height',Math.max(0,Math.min(paper.offsetHeight,(h-y)/scale)-top));
-  if(scale<=fit*1.03){markTopic('all');return}
-  const cx=(w*.5-x)/scale,cy=(h*.5-y)/scale;
-  const target=all('.zone').find(el=>cx>=el.offsetLeft&&cx<=el.offsetLeft+el.offsetWidth&&cy>=el.offsetTop&&cy<=el.offsetTop+el.offsetHeight);
-  markTopic(target?.id==='anchor'?'':target?.id||'');
 });
 function jump(id){
   if(id==='all')canvas.fit();
@@ -987,7 +954,7 @@ function swipePhotos(image, move) {
 }
 swipePhotos($('#plate'), step => showNote(current + step));
 document.addEventListener('keydown',event=>{
-  if($('#board').hidden||event.ctrlKey||event.metaKey||event.altKey||event.target.tagName==='SELECT'||help.open)return;
+  if($('#board').hidden||event.ctrlKey||event.metaKey||event.altKey||help.open||$('#worldList').matches(':popover-open'))return;
   const key=event.key;
   if(inspect.open){
     if(key==='ArrowLeft'||key==='ArrowRight'){event.preventDefault();showNote(current+(key==='ArrowLeft'?-1:1))}
