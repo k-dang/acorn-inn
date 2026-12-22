@@ -232,7 +232,6 @@ async function play() {
         meter(state) +
         list([
           trailCard(state),
-          card('rooms', icon('key'), 'Hotel directory', 'Guests and souvenirs'),
           card('help', icon('labels'), 'How to play', 'Walking, tasks and rewards'),
           card('sound', icon('paw'), 'Sound · ' + (state.sound ? 'On' : 'Off'), 'Tap to switch'),
         ]) +

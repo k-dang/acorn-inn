@@ -17,12 +17,9 @@ export function meter(s: Save, track?: { name: string; at: number }[]) {
 export function makeJournal(state: Save, save: () => void, finish: (task: Task) => void) {
   const suggestions = [
     'Drink water',
-    'Water the plants',
+    'Feed soup',
     'Stretch',
-    'Fold laundry',
     'Go for a walk',
-    'Read a page',
-    'Call a friend',
   ]
   function open(editing?: Task, focusSelector?: string) {
     const active = pending(state.tasks)
@@ -36,9 +33,9 @@ export function makeJournal(state: Save, save: () => void, finish: (task: Task) 
       }
       open(undefined, target ? `[data-edit="${state.tasks.indexOf(target)}"]` : '#task-name')
     }
-    const unused = suggestions
-      .filter((title) => !state.tasks.some((t) => t.title.toLowerCase() === title.toLowerCase()))
-      .slice(0, 3)
+    const unused = suggestions.filter(
+      (title) => !state.tasks.some((t) => t.title.toLowerCase() === title.toLowerCase()),
+    )
     const form = `<form>
       <label for="task-name">Task name</label>
       <div class="new-task">
