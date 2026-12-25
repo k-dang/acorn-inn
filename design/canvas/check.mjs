@@ -40,9 +40,9 @@ try {
     assert.equal(await page.locator('#status').textContent(), 'Design snapshot');
     await click('#inspect [data-close]');
     await click('#future [data-id=friends]');
-    for (const label of ['Decor', 'Collections', 'Seasons', 'Free play', 'Time away']) {
+    for (const label of ['Decor', 'Collections', 'Gallery', 'Seasons', 'Islands', 'Time away']) {
       await options.getByRole('button', {name: label, exact: true}).click();
-      assert.match(await page.locator('#status').textContent(), /^Proposed/);
+      assert.match(await page.locator('#status').textContent(), ['Seasons','Time away'].includes(label) ? /^Proposed/ : /^Playable$/);
       await page.locator('#plate').evaluate(img => img.decode());
     }
     await click('#inspect [data-close]');
@@ -77,6 +77,23 @@ try {
 
     const boardPosition = () => page.locator('#paper').evaluate(paper => paper.style.transform);
     const position = await boardPosition();
+    await click('#board header .playLink');
+    await page.locator('#playPage').waitFor();
+    const gallery = page.locator('[data-play] img');
+    assert.equal(await gallery.count(), 24);
+    await gallery.evaluateAll(images => Promise.all(images.map(img => img.decode())));
+    assert.ok(await page.locator('#playPage').evaluate(el => el.scrollWidth <= el.clientWidth && (el.clientWidth < 1040 || el.scrollHeight <= el.clientHeight)));
+    await click('[data-play=tank]');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('#photoTitle').textContent(), 'Earn the golden acorn');
+    await page.keyboard.press('Escape');
+    await click('[data-play=bay]');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('#photoTitle').textContent(), 'Trace the sleeping cat');
+    await click('[aria-label="Close screenshot"]');
+    await click('#playPage .toBoard');
+    await page.locator('#surface').waitFor();
+    assert.equal(await boardPosition(), position);
     await click('#worlds');
     await page.keyboard.press('Escape');
     assert.equal(await boardPosition(), position);
@@ -86,13 +103,25 @@ try {
     assert.equal(new URL(page.url()).hash, '#strawberry-meadow');
     assert.equal(await page.locator('#surface').isVisible(), false);
     const shots = page.locator('.story button');
-    assert.equal(await shots.count(), 42);
+    assert.equal(await shots.count(), 51);
+    await shots.locator('img').evaluateAll(images => Promise.all(images.map(img => {
+      const photo = new Image();
+      photo.src = img.src;
+      return photo.decode();
+    })));
+    await click('[data-photo=photo-fable-jam]');
+    assert.equal(await page.locator('#photoTitle').textContent(), 'Share jam with Fable');
+    await click('[aria-label="Close screenshot"]');
     if (mobile) await page.locator('.contents select').selectOption({ label: 'Pick strawberries' });
     else await page.getByRole('button', { name: /Pick strawberries/ }).click();
     await page.locator('#chapters [aria-current]').filter({ hasText: 'Pick strawberries' }).waitFor({ state: 'attached' });
-    await click('.story button:has-text("Leave green berries")');
+    await click('.story button:has-text("Pick straight from the plant")');
     await page.keyboard.press('ArrowRight');
-    assert.equal(await page.locator('#photoTitle').textContent(), 'One more to pick');
+    assert.equal(await page.locator('#photoTitle').textContent(), 'Lift the full basket');
+    await page.keyboard.press('Escape');
+    await click('.story button:has-text("Offer jam or paw buns")');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('#photoTitle').textContent(), 'Clover spots the tiny paw pads');
     await page.keyboard.press('Escape');
     await click('.panorama');
     await page.locator('#meadowViewer img').evaluate(img => img.decode());
@@ -102,7 +131,7 @@ try {
     assert.equal(await page.locator('#photoTitle').textContent(), 'One task to go');
     assert.equal(await page.getByRole('button', { name: 'Original size' }).getAttribute('aria-pressed'), 'false');
     await click('[aria-label="Close screenshot"]');
-    await click('.toBoard');
+    await click('#meadowPage .toBoard');
     await page.locator('#surface').waitFor();
     assert.equal(await boardPosition(), position);
     assert.deepEqual(failures, []);

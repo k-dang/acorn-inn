@@ -58,6 +58,18 @@ const drawings = new Map(
       </g>
       <path d="M49 34q6 5 6 14" stroke="#ffc59a" stroke-width="2.5"/>
     </g>`,
+    album: `
+    <g transform="rotate(-9 48 48)">
+      <rect x="15" y="12" width="67" height="77" rx="9" fill="url(#leather)"/>
+      <rect x="16" y="66" width="64" height="19" rx="7" fill="url(#paper)"/>
+      <rect x="15" y="6" width="67" height="70" rx="8" fill="url(#aqua)"/>
+      <path d="M27 7V75" stroke="#316648"/>
+      <path d="M57 79V93L64 88L71 93V79Z" fill="url(#red)" stroke-width="2"/>
+      <g transform="rotate(8 54 40)">
+        <rect x="34" y="19" width="40" height="44" rx="3" fill="url(#paper)" stroke-width="2"/>
+        <path d="M54 54C27 38 48 25 54 35C61 25 80 38 54 54Z" fill="url(#red)" stroke-width="2"/>
+      </g>
+    </g>`,
     bag: `
     <g transform="rotate(8 48 48)">
       <path fill="url(#leather)" d="M59 23L76 22Q83 23 91 60Q94 77 73 80L65 72Q85 70 82 61L71 26Z"/>
@@ -138,6 +150,27 @@ const drawings = new Map(
     <path fill="url(#red)" d="M47 24C10 4 3 46 23 70Q45 104 70 73C95 43 85 7 47 24Z"/>
     <path d="M45 18Q33 3 22 12L32 22Q19 23 20 34Q34 36 42 30Q40 41 47 44Q55 40 55 30Q67 37 75 32Q75 24 62 22L74 11Q62 5 52 18L53 6H45Z" fill="url(#leaf)"/>
     <path d="M27 44 28 47M40 54V57M58 49V52M69 41 68 44M54 66V69M36 67V69M68 59V61" stroke="#ffe076" stroke-width="4"/>`,
+    apple: `
+    <path d="M48 34Q54 18 42 9" stroke="#844516" stroke-width="7"/>
+    <path fill="url(#leaf)" d="M50 25Q50 5 77 7Q75 26 50 25Z"/>
+    <path fill="url(#red)" d="M48 31C5 9 1 61 26 85Q38 93 48 86Q67 96 79 72C100 24 69 18 48 31Z"/>
+    <path d="M24 52Q23 40 34 40" stroke="#ffeec4" stroke-width="6"/>`,
+    mushroom: `
+    <path fill="url(#paper)" d="M37 43Q11 90 48 88T59 43Z"/>
+    <path fill="url(#red)" d="M7 46C10 2 77-12 89 44Q94 60 48 58T7 46Z"/>
+    <g fill="#fff3cf" stroke="none"><circle cx="29" cy="32" r="8"/><circle cx="63" cy="26" r="9"/><circle cx="48" cy="46" r="5"/></g>`,
+    fish: `
+    <path fill="url(#aqua)" d="M8 24Q22 25 30 40Q62 3 91 47Q63 92 30 56Q22 72 8 72Q18 48 8 24Z"/>
+    <path fill="url(#gold)" d="M54 35Q19 32 44 58Z"/>
+    <circle cx="71" cy="43" r="4" fill="#572b16"/><path d="M64 30Q52 47 64 64"/>`,
+    butterfly: `
+    <path fill="url(#gold)" d="M48 46C11-18-13 35 24 53C-3 81 41 98 48 63C55 98 99 81 72 53C109 35 85-18 48 46Z"/>
+    <path d="M48 44Q48 21 35 19M48 44Q48 21 61 19"/><path d="M48 43V67" stroke-width="9"/>
+    <g fill="#ff8757" stroke="none"><circle cx="23" cy="30" r="8"/><circle cx="73" cy="30" r="8"/><circle cx="31" cy="65" r="7"/><circle cx="65" cy="65" r="7"/></g>`,
+    bottle: `
+    <g transform="rotate(26 48 48)"><rect x="38" y="6" width="20" height="19" rx="3" fill="url(#leather)"/>
+    <path fill="url(#aqua)" d="M36 19H60V35Q77 41 75 55V78Q75 89 63 89H33Q21 89 21 78V55Q20 41 36 35Z"/>
+    <path d="M34 21H62" stroke-width="6"/><path d="M28 51H68V76H28Z" fill="url(#paper)"/><path d="M28 51L48 66L68 51"/></g>`,
     shell: `
     <path fill="url(#rose)" d="M31 81Q22 86 20 76L24 69C-2 52 1 35 14 31Q15 17 29 17Q45 0 61 15Q78 13 80 28C101 38 89 59 71 68Q82 82 65 81Q49 91 31 81Z"/>
     <path d="M15 33Q19 47 31 62M30 20Q32 39 40 59M60 18Q60 37 54 59M79 30Q74 48 63 60M25 70Q46 80 71 69" stroke="#e38274"/>

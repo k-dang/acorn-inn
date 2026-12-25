@@ -103,6 +103,6 @@ export function arrival() {
     <div class="paper">
       <h2 id="title" tabindex="-1">Fable</h2>
       <p>“You kept the light on for me! Is there room for my suitcase, too?”</p>
-      ${button('visit:lobby', 'Show Fable inside')}
+      ${button('welcome-fable', 'Show Fable inside')}
     </div>`)
 }

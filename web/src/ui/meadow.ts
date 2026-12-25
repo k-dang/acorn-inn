@@ -1,7 +1,7 @@
 import { harvestAt, hasDone, meadowOpens, meadowRestored, meadowStep, meadowSteps } from '../game/meadow'
-import type { Save } from '../game/progress'
+import { picnicMemories, type PicnicMemory, type Save } from '../game/progress'
 import { meadowPlaces, type MeadowPlace } from '../world/meadow-layout'
-import { art, button, card, portrait, row, sheet, show } from './dialog'
+import { art, button, card, portrait, row, show } from './dialog'
 import { icon } from './icons'
 
 export function trailHint(s: Save) {
@@ -32,8 +32,9 @@ export function lockedTrail(s: Save) {
 
 function description(s: Save, place: MeadowPlace) {
   switch (place) {
-    case 'pip': return meadowRestored(s)
-      ? '“Maple sent the smallest bun back for me. I knew it was yours by the paw print.”'
+    case 'pip': return s.picnics.includes('pip-buns') ? '“I kept the smallest paw bun for our next picnic. Shall we make another batch?”' :
+      s.picnics.includes('pip-jam') ? '“That first jam tasted like sunshine. Shall we grow some more?”' : meadowRestored(s)
+      ? '“Look at all the runners! Shall we grow another batch?”'
       : '“Maple always saved the first strawberry of the summer for me. This year I’m saving it for her.”'
     case 'greenhouse': return hasDone(s, 'mend')
       ? 'The new panes are warm to the touch. Strawberry runners are spilling out of the window boxes.'
@@ -64,33 +65,15 @@ export function meadowVisit(s: Save, place: MeadowPlace | 'bakery') {
       : button('guide', trailHint(s))
   const tag = active ? name + ' · ' + (s.meadow + 1) + ' of ' + meadowSteps.length : 'Strawberry Meadow'
   show('meadow', tag, title, pic + '<p class="lettering">' + line + '</p>' + action +
-    (place === 'patch' && hasDone(s, 'pick') ? button('pick', 'Pick more berries', 'secondary wide') : ''))
+    (place === 'patch' && meadowRestored(s) ? button('grow', 'Grow another batch', 'secondary wide') : ''))
 }
 
-export function pickBerries(done: () => void) {
-  const berries = [true, false, true, false, true, false]
-  const targets = berries.map((ripe, i) =>
-    '<button class="' + (ripe ? 'ripe' : 'unripe') + '" aria-label="' +
-      (ripe ? 'Ripe strawberry ' : 'Unripe strawberry ') + (i + 1) + '">' + icon('berry') + '</button>')
-  show('pick', 'Strawberry Meadow · Harvest', 'Fill the basket',
-    '<p>Pick three plump red berries. Leave the little green ones to grow.</p>' +
-    '<div class="berry-patch">' + targets.join('') + '</div>' +
-    '<p class="basket" role="status">0 of 3 berries picked</p>')
-  const status = sheet.querySelector<HTMLElement>('.basket')!
-  let count = 0
-  sheet.querySelectorAll<HTMLButtonElement>('.berry-patch button').forEach((berry, i) => {
-    berry.onclick = () => {
-      if (!berries[i]) {
-        status.textContent = 'Still growing! Try a bigger one.'
-        return
-      }
-      berry.disabled = true
-      berry.innerHTML = icon('check')
-      berry.setAttribute('aria-label', 'Picked strawberry ' + (i + 1))
-      status.textContent = ++count + ' of 3 berries picked'
-      if (count === 3) done()
-    }
-  })
+export function memories(s: Save) {
+  show('memories', 'Strawberry Meadow · ' + s.picnics.length + ' / 4', 'Picnic memories',
+    s.picnics.map(key => {
+      const [friend, food, quote] = picnicMemories[key]
+      return '<div class="accent">' + food + ' with ' + friend + '</div><p class="lettering">“' + quote + '”</p>'
+    }).join('') + '<p>Grow another batch at the berry patch to share a different treat.</p>')
 }
 
 const recipes = [
@@ -133,9 +116,10 @@ function dish(id: string) {
   </svg>`
 }
 
-export function firstBatch() {
-  show('batch', 'Meadow story complete', 'Paw buns for everyone',
-    dish('bun') + '<p class="lettering">“See the little one? That’s Pip’s. Let’s leave the rest on the picnic blanket for our friends.”</p>' +
+export function firstBatch(key: PicnicMemory) {
+  const [friend, food, quote] = picnicMemories[key]
+  show('batch', 'Meadow story complete', food + ' with ' + friend,
+    dish(key.endsWith('-jam') ? 'jam' : 'bun') + '<p class="lettering">“' + quote + '”</p>' +
     '<div class="reward"><img alt="" src="' + portrait('berry') + '">' +
     '<span>Berry picker outfit<small>A gift from Maple and Pip</small></span></div>' +
     button('wear:berry', 'Wear the new outfit') +

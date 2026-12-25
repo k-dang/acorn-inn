@@ -55,8 +55,13 @@ try {
       await page.locator('[data-go=bakery]').tap()
       await page.locator('.indoor[data-place=resident]').waitFor()
     } else {
-      await choose('rooms')
-      await choose('visit:' + id)
+      await page.locator('[data-go=inn]').tap()
+      const stairs = page.locator('[data-place=stairs]')
+      await stairs.waitFor()
+      if (id !== 'lobby') {
+        await stairs.tap()
+        await choose('enter:' + id)
+      }
     }
     await act('labels')
     await page.locator('#markers .indoor:visible').first().waitFor({ state: 'hidden' })

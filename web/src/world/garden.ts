@@ -1,5 +1,6 @@
 import { Shapes } from './shapes'
 import {
+  orchard,
   bakery,
   bridge,
   pedestals,
@@ -111,7 +112,8 @@ export function mushroom(bits: Shapes, x: number, y: number, z: number, s: numbe
 export function garden(shades: Shade[]) {
   const rng = randomSequence(1831)
   const pick = (palette: string[]) => palette[Math.floor(rng() * palette.length)]
-  const grove = new Shapes(),
+  const fruitTrees: Shapes[] = [],
+    grove = new Shapes(),
     floor = new Shapes(),
     border = new Shapes()
   function bush(x: number, y: number, z: number, s: number, fruit = false) {
@@ -154,7 +156,8 @@ export function garden(shades: Shade[]) {
     }
   }
   function tree(x: number, z: number, s: number, kind: number, far = false) {
-    const bits = far ? border : grove
+    const bits = far ? border : kind === 2 ? new Shapes() : grove
+    if (kind === 2) fruitTrees.push(bits)
     const trunk = '#a76536'
     shades.push([x, z, s * 1.91, s * 1.63, 0.43], [x, z, 0.81 * s, 0.74 * s, 0.65])
     bits.add('stem', trunk, x, s * 1.08, z, s * 0.347, 2.24 * s, s * 0.347)
@@ -229,11 +232,12 @@ export function garden(shades: Shade[]) {
     }
     if (kind === 2) {
       for (let i = 0; i < 5; i++) {
+        if (i === 2) continue // The front apple moves independently when it falls.
         const a = [-0.52, 0.53, 0.04, -1.13, 1.28][i]
         const fx = x + 1.99 * s * sin(a),
           fz = z + 1.99 * s * cos(a),
           fy = (2.42 + 0.48 * sin(4 * i)) * s
-        const red = x > 0
+        const red = x > 0 || x === orchard[0].x
         bits.add('fruit', red ? '#f5533d' : '#ffad0d', fx, fy, fz, 0.39 * s, 0.437 * s, 0.39 * s)
         bits.add(
           'leaf',
@@ -431,5 +435,5 @@ export function garden(shades: Shade[]) {
     mushroom(grove, x, 0, z, 0.61)
     mushroom(grove, x + 0.44, 0, z + 0.22, 0.37)
   }
-  return [grove.build(), floor.build(false), border.build(false)]
+  return { trees: [grove.build(), floor.build(false), border.build(false)], fruitTrees: fruitTrees.map(b => b.build()) }
 }

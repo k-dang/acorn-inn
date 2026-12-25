@@ -1,5 +1,35 @@
 .boardTools,#worlds,#worldList a,.toBoard{display:flex;align-items:center}
 .boardTools{gap:10px}
+.playLink,#playPage a{color:var(--leaf);font-weight:850;text-decoration:none}
+.playLink{background:var(--leaf);color:white;padding:9px 15px;border-radius:11px;font-size:14px}
+.playLink:hover{background:#244b3c}
+#playPage{position:fixed;inset:0;overflow:auto;background:var(--paper)}
+#playPage header{position:sticky;top:0;display:grid;grid-template-columns:1fr auto 1fr}
+#playPage header a:last-child{justify-self:end}
+#playTitle{font:700 26px var(--head);color:var(--leaf);outline:none}
+.playGrid{max-width:1500px;margin:auto;padding:0 3% 12px}
+.playGrid section{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 12px;margin-top:11px}
+.playGrid h2{grid-column:1/-1;display:flex;align-items:center;gap:14px;font:680 22px var(--head);color:var(--leaf)}
+.playGrid h2:after{content:"";border-top:1px dashed #bfa684;flex:auto}
+.playGrid small{font:800 12px var(--body);color:var(--muted)}
+.playGrid button{background:var(--card);padding:5px 5px 8px;border:1px solid #bfa68477;border-radius:12px;box-shadow:0 3px 7px #57300e12;font:800 clamp(12px,1vw,14px)/1.2 var(--body)}
+.playGrid button:hover{box-shadow:0 0 0 2px var(--rust)}
+.playGrid img{height:clamp(80px,calc((100dvh - 420px)/4),178px);border-radius:8px;margin-bottom:6px}
+[data-play=gallery] img,[data-play=garden] img,[data-play=tank] img{object-position:center top}
+[data-play=picnic] img,[data-play=room] img,[data-play=gift] img{object-position:center 40%}
+@media(max-width:1040px){
+  .playGrid section{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px;gap:10px 14px}
+  .playGrid img{height:auto;aspect-ratio:1.6}
+}
+@media(max-width:650px){
+  #board .brand span{display:none}
+  .playGrid section{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .playGrid h2{font-size:18px;gap:8px;flex-wrap:wrap}
+  .playGrid button{font-size:12px}
+  #playPage header{padding:0 12px;gap:6px;display:flex}
+  #playTitle{font-size:18px}
+  #playPage header a{font-size:11px}
+}
 #worlds{gap:8px;padding:8px 12px;border:1px solid #ddc49a;border-radius:11px;background:#fff2d9;color:#774722;font:850 14px/20px var(--body)}
 #worlds svg{width:20px;height:20px}
 #worlds svg:last-child{width:15px;height:15px;transition:transform .15s}
@@ -33,6 +63,21 @@
 
 #meadowPage{position:fixed;inset:0;overflow:auto;overscroll-behavior:contain;scroll-padding-top:calc(var(--bar) + 22px);background:radial-gradient(#95815c38 .85px,transparent 1px) 0 0/20px 20px,var(--paper)}
 #meadowPage header{position:sticky;top:0;background:var(--card)}
+#meadowPage .playLink{margin-left:auto}
+.harvestStrip{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.harvestStrip button{background:var(--card);padding:6px 6px 10px;border:1px solid var(--rule);border-radius:13px;box-shadow:var(--lift);font:680 18px var(--head);color:var(--leaf);cursor:zoom-in}
+.harvestStrip button:hover{outline:2px solid var(--rust)}
+.harvestStrip img{aspect-ratio:1.7;height:auto;object-position:center 44%;border-radius:8px;margin-bottom:9px}
+.harvestStrip [data-photo=photo-stir] img{object-position:center 58%}
+.harvestStrip [data-photo=photo-fable-jam] img{object-position:center 39%}
+@media(max-width:940px){
+  .harvestStrip{margin:20px 0;gap:10px}
+  .harvestStrip button{font-size:15px}
+}
+@media(max-width:650px){
+  #meadowPage .brand span{display:none}
+  .harvestStrip{grid-template-columns:1fr 1fr}
+}
 .toBoard{gap:7px;font-size:14px;font-weight:840;color:var(--leaf);padding:10px 0}
 .toBoard svg,#meadowViewer div button:first-child svg{transform:rotate(180deg)}
 .toBoard:hover{color:var(--rust)}

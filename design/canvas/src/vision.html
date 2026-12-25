@@ -221,7 +221,6 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 .ideas button:hover{outline:3px solid var(--rust);outline-offset:2px}
 .ideas button:hover b{color:var(--rust)}
 .ideas [data-id=leisure] img{object-position:67% 50%}
-#future .pill{padding:6px 12px;background:#ffe5a8;border-radius:18px}
 @media(max-width:1540px){
   header{padding:0 14px;gap:8px}
   .brand b{font-size:18px}
@@ -430,6 +429,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
   <button class="brand" data-jump="all" title="Fit the whole canvas"><svg aria-hidden="true"><use href="#acorn"/></svg>
     <span><b>The Little Acorn Inn</b><small>Game design canvas</small></span></button>
   <div class="boardTools">
+    <a class="playLink" href="#gameplay">Gameplay</a>
     <button id="worlds" popovertarget="worldList">
       <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
         <path fill="#ffdf98" d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3z"/>
@@ -597,18 +597,18 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
       </div>
       <div class="lineup" id="sets"></div>
     </section>
-    <section id="future" class="zone" aria-label="Future stays">
+    <section id="future" class="zone" aria-label="Between tasks">
       <div class="stageTitle">
-        <button data-jump="future"><h2>Future stays</h2></button>
-        <span class="pill">Proposed</span>
+        <button data-jump="future"><h2>Between tasks</h2></button>
+        <a href="#gameplay" class="playLink">Explore gameplay ↗</a>
         <button class="smallButton" data-id="rest">No penalties for time away ↗</button>
       </div>
       <div class="ideas">
-        <button data-id="friends"><span><b>Friendships</b>Guests remember the little things you did for them.</span></button>
-        <button data-id="decor"><span><b>Decorating</b>Pick wallpaper, place furniture and plant a garden.</span></button>
-        <button data-id="collect"><span><b>Collections</b>Fill a scrapbook with outfits, recipes and keepsakes.</span></button>
-        <button data-id="seasons"><span><b>A living inn</b>Meet a travelling merchant on a snowy evening.</span></button>
-        <button data-id="leisure"><span><b>Free play</b>Fish, garden, cook or explore with an empty task list.</span></button>
+        <button data-id="friends"><span><b>Friendships</b>Join six residents on walks. They remember your answers.</span></button>
+        <button data-id="decor"><span><b>Decorating</b>Furnish a room and share a picnic treat.</span></button>
+        <button data-id="collect"><span><b>Scrapbook</b>Follow six clues and save shared memories.</span></button>
+        <button data-id="leisure"><span><b>Island ferry</b>Water the tide garden and trace a cat in the stars.</span></button>
+        <button data-id="gallery"><span><b>Nature Gallery</b>Grow exhibits, cook and craft with finds.</span></button>
       </div>
     </section>
   </div>
@@ -682,6 +682,7 @@ kbd{font:750 14px/1.4 var(--body);display:inline-block;background:#f2eddf;border
 </div>
 </div>
 @@meadowPage@@
+@@playPage@@
 <script>
 @@pan@@
 </script>
@@ -769,7 +770,7 @@ const notes=[
    'Look for the newest resident by the picnic path. Fable also reads on the picnic blanket once his attic opens.'],
   ['restored','Inn grounds · 20 tasks','A fully restored inn','Look for Pearl’s lanterns on the pier, mushroom lights on the path and blossoms on the bridge.',
    'Fig builds a snowman beside the bakery. Nova brings a telescope to the beach.',
-   'The directory lists Fable’s attic and five other rooms. Visit the bakery across the bridge or choose it on the map.'],
+   'Take the lobby stairs to Fable’s attic, the five resident rooms, the guest room or the Nature Gallery. Visit the bakery across the bridge or choose it on the map.'],
   ['inn','Art direction','The first inn','The early tree hotel set the mood for the interiors. Look for the brass keys and warm timber behind the reception desk.',
    'The current grounds use a red petal roof and green door. Amber light carries the warmth of the original painting indoors.'],
   ['cat','Character design','From photo to 3D','The real cat’s full cheeks, olive eyes, forehead stripes and ringed tail gave the keeper a distinct silhouette.',
@@ -838,28 +839,31 @@ const notes=[
   ['guest','Up next · Guest stories','A morning with Maple','What if the bakery’s first guest asked the keeper to help pack breakfast for Fable?',
    'Try one small choice between a warm roll and a jar of strawberry jam. Let the choice change the picnic and the next conversation.',
    'Keep the fifth task as the bakery unlock. This story would be optional.'],
-  ['friends','Future stays · Relationships','A familiar face','Fable could return with his sister. She would recognize the lamp that helped him write her story.',
-   'Give each guest a habit and a reason to return. Fable likes quiet corners. Maple always brings an extra bun.',
-   'Let a remembered choice change the next conversation. A shared outing can show how the friendship has grown.'],
-  ['decor','Future stays · Personalization','A room of your own','The lamp is a first taste of decorating. Let the keeper choose the wallpaper, move a chair to the window and plant flowers outside.',
-   'Preview a piece in the room before spending acorns. Let the player rearrange owned pieces freely.',
-   'Show the change on the next visit. A guest might even choose the chair the keeper placed.'],
-  ['collect','Future stays · Collections','A scrapbook of stays','Build on the wardrobe with handwritten recipes, pressed flowers and seasonal souvenirs.',
-   'A strawberry jam recipe could sit beside a sketch of Maple’s bakery. Opening the page would recall the breakfast they packed for Fable.',
-   'Let seasonal items return. A blank space should offer a clue about where to look next.'],
+  ['friends','Grounds · Friends','A walk together','Join Maple, Pearl, Moss, Mallow, Fig or Nova on the grounds or from the scrapbook.',
+   'Choose an answer after your first outing. Your friend recalls it the next time you talk.',
+   'A walk with Pearl or Nova earns an island chart.'],
+  ['decor','Inn · Guest room','Make someone feel at home','Find Clover’s letter in a bottle. Pebble and Dusk write after you solve their island puzzles.',
+   'Take the lobby stairs to the guest room. Walk to the quilt, lamp or table to change its style. Match both requests, then ring the bell.',
+   'Offer pie, soup or an extra Meadow treat at the bell. Each guest leaves a thank-you letter and can stay again.'],
+  ['collect','Grounds · Collections','My scrapbook','Follow six illustrated clues to gather fruit, shells, mushrooms, butterflies, fish and a letter.',
+   'Tap Scrapbook on the bottom toolbar. Each find shows what you can make or grow in the Nature Gallery.',
+   'Share jam or buns with Pip or Fable for four picnic memories. Each picnic packs one extra portion for a guest.'],
+  ['gallery','Inn · Nature Gallery','Six discoveries, six exhibits','Take the lobby stairs to the Nature Gallery. The Scrapbook shows directions. Your first finds stay on display, even after cooking or crafting. Find all six to earn the golden acorn above the stove.',
+   'Meet more skippers and ribbonfins to fill the butterfly garden and aquarium with up to five of each.',
+   'Walk up to the kitchen to bake apple pie or cook seasonal mushroom soup. At the aquarium, pair shells with sea glass to hang up to three ornaments.'],
   ['seasons','Future stays · A living world','Lanterns at dusk','Imagine arriving in a shower of rain. The bakery lights are on and a travelling merchant is sheltering under the awning.',
    'Daylight, weather and seasons could change the view, the visitors and what the keeper finds on a walk.',
    'Let events repeat each season. A player who missed the snow festival can still meet its guests.'],
-  ['leisure','Future stays · Free play','An afternoon off','The task list is empty. The keeper could still fish from the pier, tend the garden, cook with Maple or explore a path beyond the bridge.',
-   'Try a short outing first. Catch a fish, pick a herb and make soup to share at the picnic blanket.',
-   'Keep these activities open without spending acorns or adding tasks. Reward the outing with a recipe or a moment with a friend.'],
+  ['leisure','Shell pier · Island ferry','Two island charts','Comb the beach with Pearl to reach Seashell Bay. Turn the channels to bring water to the flowers.',
+   'Search for letters with Nova to reach Moonmilk Isle. Follow seven stars to trace a sleeping cat.',
+   'Walk down the dock to return. Completed puzzles stay solved.'],
   ['rest','Future stays · Design rule','Always welcome back','After a week away, the keeper should find a warm room, healthy plants and a guest who is happy to see them.',
    'Today, daily tasks return on the next local day. There is no streak to lose, and spending never reduces the room count.',
    'For future systems, keep friendships intact, never wilt plants during an absence and let missed events return. No catch-up chores or guilt messages.']
 ];
-const futureIdeas={friends:'Friends',decor:'Decor',collect:'Collections',seasons:'Seasons',leisure:'Free play',rest:'Time away'};
+const outings={friends:'Friends',decor:'Decor',collect:'Collections',gallery:'Gallery',leisure:'Islands',seasons:'Seasons',rest:'Time away'};
 const groups=[
-  futureIdeas,
+  outings,
   {toy:'Art target',phone:'Day one',grounds:'5 tasks',restored:'20 tasks'},
   {gold:'Acorn',berry:'Strawberry'},
   {fable:'Fable',lobby:'Lobby',attic:'Attic',star:'Read the book'},
@@ -876,8 +880,11 @@ all('.artwork[data-id]').forEach(b=>{
   if(!sources.has(b.dataset.id))sources.set(b.dataset.id,img);
 });
 all('[data-src]').forEach(img=>sources.set(img.dataset.src,img));
-for(const [id,source] of Object.entries({buildnotes:'restored',testphone:'phone',guest:'bakery',motivation:'cocoa',friends:'desk',decor:'room',collect:'tea',seasons:'snow',leisure:'restored',rest:'home'})){
+for(const [id,source] of Object.entries({buildnotes:'restored',testphone:'phone',guest:'bakery',motivation:'cocoa',seasons:'snow',rest:'home'})){
   sources.set(id,sources.get(source));
+}
+for(const [id,shot] of Object.entries({friends:'butterfly',decor:'pebble',collect:'album',gallery:'gallery',leisure:'isle'})){
+  sources.set(id,$('[data-play="'+shot+'"] img'));
 }
 for(const button of all('.ideas button')){
   const picture=sources.get(button.dataset.id).cloneNode();
@@ -898,11 +905,11 @@ function showNote(index){
   const [id,category,title,text,...facts]=notes[current],img=sources.get(id),plate=$('#plate');
   $('#category').textContent=category;
   $('#counter').textContent=' · '+(current+1)+' / '+notes.length;
-  const future=Object.hasOwn(futureIdeas,id);
+  const future=id==='seasons'||id==='rest';
   const proposal=future||['testphone','polish','guest'].includes(id);
   const reference=['inn','cat','keeper','fable'].includes(id);
   const status=$('#status');
-  status.textContent=future?'Proposed · reference art':proposal?'Proposed':id==='toy'?'Art target':reference?'Reference':
+  status.textContent=future?'Proposed · reference art':Object.hasOwn(outings,id)?'Playable':proposal?'Proposed':id==='toy'?'Art target':reference?'Reference':
     ['desk','room','rose','cocoa','star','friend','home'].includes(id)?'Story art':'Design snapshot';
   status.classList.toggle('live',!proposal&&!reference&&id!=='toy');
   plate.src=img.src;plate.alt=img.alt||title;

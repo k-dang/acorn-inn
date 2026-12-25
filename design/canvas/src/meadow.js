@@ -1,15 +1,19 @@
 {
   const board = $('#board'), page = $('#meadowPage'), viewer = $('#meadowViewer');
   const boardTitle = document.title;
+  const play = $('#playPage');
   function showPage() {
     const meadow = location.hash === '#strawberry-meadow';
-    if (board.hidden === meadow) return;
+    const playing = location.hash === '#gameplay';
+    if (page.hidden === !meadow && play.hidden === !playing) return;
     $('#worldList').hidePopover();
     for (const dialog of all('dialog[open]')) dialog.close();
-    board.hidden = meadow;
+    board.hidden = meadow || playing;
+    play.hidden = !playing;
     page.hidden = !meadow;
-    document.title = meadow ? 'Strawberry Meadow · The Little Acorn Inn' : boardTitle;
-    (meadow ? $('#meadowTitle') : $('#worlds')).focus({ preventScroll: true });
+    const title = playing ? $('#playTitle') : meadow ? $('#meadowTitle') : null;
+    document.title = title ? title.textContent + ' · The Little Acorn Inn' : boardTitle;
+    (title || $('#worlds')).focus({ preventScroll: true });
     if (meadow) highlightChapter();
   }
 
@@ -18,7 +22,7 @@
     const title = section.querySelector('h2').textContent;
     const chapter = document.createElement('button');
     const number = document.createElement('span');
-    number.textContent = index > 0 && index <= 7 ? '0' + index : '✦';
+    number.textContent = String(index + 1).padStart(2, '0');
     chapter.append(number, title);
     chapter.onclick = () => section.scrollIntoView();
     menu.append(chapter);
@@ -37,10 +41,11 @@
   page.addEventListener('scroll', highlightChapter);
   new ResizeObserver(highlightChapter).observe($('.story'));
 
-  const pictures = all('.story button'), photo = viewer.querySelector('img');
+  const story = all('.story button'), gameplay = all('[data-play]'), photo = viewer.querySelector('img');
   const frame = viewer.querySelector('figure'), size = frame.querySelector('button');
   let current = 0;
   function showPhoto(index) {
+    const pictures = play.hidden ? story : gameplay;
     current = (index + pictures.length) % pictures.length;
     const item = pictures[current];
     size.setAttribute('aria-pressed', 'false');
@@ -50,15 +55,15 @@
     $('#photoTitle').textContent = item.textContent;
     if (!viewer.open) viewer.showModal();
   }
-  pictures.forEach((item, index) => {
+  for (const pictures of [story, gameplay]) pictures.forEach((item, index) => {
     item.setAttribute('aria-haspopup', 'dialog');
     item.onclick = () => showPhoto(index);
   });
-  for (const cover of all('.comparison button')) {
+  for (const cover of all('#meadowPage [data-photo]')) {
     const item = document.getElementById(cover.dataset.photo);
     cover.querySelector('img').src = item.querySelector('img').src;
     cover.setAttribute('aria-haspopup', 'dialog');
-    cover.onclick = () => showPhoto(pictures.indexOf(item));
+    cover.onclick = () => showPhoto(story.indexOf(item));
   }
   const [close, previous, next] = viewer.querySelectorAll('.round');
   close.onclick = () => viewer.close();

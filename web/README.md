@@ -1,6 +1,6 @@
 # The Little Acorn Inn
 
-Run `bun run dev` from the repository root and open http://127.0.0.1:3000 in a WebGL 2 browser with hardware acceleration. Explore the grounds, the bakery across the bridge, the inn with its lobby and six rooms, and Strawberry Meadow.
+Run `bun run dev` from the repository root and open http://127.0.0.1:3000 in a WebGL 2 browser with hardware acceleration. Explore the grounds, the bakery across the bridge, the inn and its guest room, Strawberry Meadow, Seashell Bay and Moonmilk Isle.
 
 ## First visit
 
@@ -12,9 +12,9 @@ Read Fable’s letter, then pick a real-life task or write your own. **Set my qu
 - On a keyboard, press **?** for controls and **L** to toggle labels. Walk with WASD or the arrow keys, interact with E and close menus with Escape. Use + and − to zoom and 0 to reset. Turn off single-character shortcuts in **Controls** for the current session if they conflict with assistive technology.
 - Open **Quests** to add, edit or prioritize a real task. A daily task comes back on the next local calendar day. Every checkmark earns an acorn.
 - Your first completed task brings Fable and his suitcase to the inn. Your second lights his window, opens the attic and unlocks his storybook *Two Little Lights*. Read with Fable at the picnic lawn or change his lamp for free in the attic.
-- Use the lobby stairs or **Inn → Hotel directory** to visit rooms. Walk to the carpet arrows or tap them, then confirm with the prompt or E. Escape uses the same exit from anywhere in the room. The bakery and inn lobby each lead outside their own front door. Other rooms lead to the lobby.
+- Enter Acorn Inn and use the stairs on the left of the lobby to visit rooms. The directory elsewhere gives directions. Walk to the carpet arrows or tap them, then confirm with the prompt or E. Escape walks you to the exit. Map routes and outdoor activities also take you through the exits. Steer to interrupt the walk. The bakery and inn lobby each lead outside their own front door. Other rooms lead to the lobby.
 - Five completed tasks open Strawberry Bakery. Every three more tasks restore another room, up to the observatory at twenty. Each room has a resident cat who changes the grounds and unlocks a souvenir hat. Choose the cat to chat and preview their hat, or find it in **Outfits**. Spending acorns never slows restoration.
-- Look for a visitor by the picnic path. Newly unlocked residents visit first, then take turns each time you return outside.
+- Look for a resident on a walk near their favourite discovery. Newly unlocked residents visit first, then take turns each time you return outside.
 - **Outfits** offers six shop sets at 2, 4, 7, 10, 13 and 18 completed tasks. Each shop set or souvenir hat costs two acorns. Wear one look at a time and switch between purchases for free.
 
 ## Strawberry Meadow
@@ -23,15 +23,52 @@ At 25 completed tasks, take the path east of Strawberry Bakery or choose **Map �
 
 - At 28 tasks, untie the windmill sails to mill flour for Maple.
 - At 31, fetch water from Lily Pond and water the patch.
-- At 35, pick three ripe strawberries and bring them back to Maple at the bakery. Bake paw buns to earn the **Berry picker** outfit and Maple’s recipe book. Look for the buns on the picnic lawn.
+- At 35, pick three ripe strawberries. Carry them to Maple in the bakery and share your first batch to earn the **Berry picker** outfit and recipe book.
 
-Task totals are cumulative. You can explore at your own pace, and every completed story step saves automatically. The outfit is a gift and costs no acorns. Read the recipes again from your profile, Maple or the picnic lawn. Use the inn sign, **Map → Inn grounds** or Escape to return to the bakery path.
+Steer through the row with WASD, arrows or a continuous drag. Move left to water the seedlings and right to harvest. Carry the basket up and left to the bakery sign. Walk to the jam pot or the paw buns. Stir in circles or press ↑ → ↓ ← twice for jam. Knead the buns by alternating left and right three times.
+
+Walk down the carpet to leave, follow the rings across the bridge, then carry the treat to Pip or Fable. The keeper sits down on the blanket, and your friend gets the first bite. Each pairing adds a different picnic memory. Visit the restored patch to grow another batch for free. Escape or **×** ends the current action. Completed story steps and picnic memories stay saved.
+
+## Field notes and friends
+
+Watch for a glint on the grounds. Walk close and use **E** or the nearby action. Tap **Scrapbook** in the bottom toolbar to see the six illustrated clues. Pick a clue for a trail to follow on foot. All six finds are available from the first morning.
+
+Take the **lobby stairs → Nature Gallery**. The gallery card in your Scrapbook shows progress and directions. Walk up to a station and press **E** or use the nearby action. Each first find adds a permanent exhibit. All six earn a golden acorn above the stove.
+
+- Bake a pie with one apple or cook the season’s soup with one mushroom. Each completed Meadow picnic also packs one extra jar of jam or portion of paw buns. Visit a checked-in traveller at the guest room bell to share a treat.
+- Pair a shell with sea glass from a message bottle at the aquarium. Hang up to three ornaments on the cabinet.
+- Repeated fish and butterfly encounters fill the aquarium and garden, up to five of each. Earlier saves receive credit for one of each recorded find.
+
+| Find | How to collect it | Join a resident |
+| --- | --- | --- |
+| Honeycrisp apple | Shake left and right twice and walk to the fallen fruit | Maple at 5 tasks |
+| Sunrise scallop | Follow the shore west of Shell pier | Pearl at 8 |
+| Spotted parasol | Look in the shade beyond the lanterns | Moss at 11 |
+| Apricot skipper | Ready the net and follow the moving ring | Mallow at 14 |
+| Ribbonfin | At the end of Shell pier, push down to cast and pull up after a bite | Fig at 17 |
+| Sea-glass letter | Follow the shore east of Shell pier | Nova at 20 |
+
+Join a resident on the grounds, in their room or from **Scrapbook → Friends**. Your answer at the end of the first walk becomes a shared memory. It changes what your friend says next time. Repeat walks are free and keep your original choice.
+
+## Island ferry
+
+A walk with Pearl earns the chart for **Seashell Bay**. A walk with Nova earns the chart for **Moonmilk Isle**. Head to the shore end of Shell pier or choose **Map → Island ferry**. Choose a sailing at the pier.
+
+- At the bay, start by the shell spring. Walk onto each stone and press **E** or **Turn channel** to guide water to the flowers.
+- On the isle, step onto the brightest star and follow the cat’s outline. The lit stars stay connected if you miss one.
+- Walk down the dock, press Escape or use **×** to sail back. Completed puzzles stay solved. Leaving a puzzle partway through resets the unfinished route.
+
+## Guest room
+
+Clover writes from the bottle on the beach. Pebble writes when the tide garden blooms. Dusk writes when the sleeping cat lights up. Find each request in **Inn → Guestbook**.
+
+Choose **Prepare the room** to select your visitor. Take the lobby stairs to the guest room, walk up to the quilt, lamp or table, and press **E** or the nearby action to cycle through three styles. Each change saves immediately. When the two requests match, ring the bell and welcome the guest. Visitors stay until you speak to them and see them off. Their thank-you notes stay in the guestbook, and you can welcome them back anytime.
 
 ## Saving progress
 
 The paw in the upper left opens the keeper profile. Toggle chimes and check whether the browser can save progress here.
 
-The game saves automatically in this browser under `acorn-inn/grounds-v1`. A different browser, a new location for the HTML file, a home screen app or clearing browsing data can leave you with a fresh game. In temporary mode, changes are lost when you reload or close the tab.
+Older saves start with an empty field collection and keep their original tasks, outfit purchases, meadow progress and picnic memories. The game saves automatically in this browser under `acorn-inn/grounds-v1`. A different browser, a new location for the HTML file, a home screen app or clearing browsing data can leave you with a fresh game. In temporary mode, changes are lost when you reload or close the tab.
 
 ## Hosting and phone installation
 
@@ -60,7 +97,9 @@ Run `bun run dev` and open **Dev** below the profile. **Play fully unlocked** op
 
 Choose **Dev → Play Strawberry Meadow** or open [the meadow playtest](http://127.0.0.1:3000/?play=meadow) with the dev server running. The preview starts at 35 tasks with all seven story steps still to play. **Grounds → Meadow trail** starts at the 25-task entrance and **Grounds → Harvest day** shows the restored meadow.
 
-Preview changes are temporary. **×** on the preview bar or **Escape** outside a dialog returns to your game. Reloading also discards the preview. The production build omits the menu.
+Choose **Grounds → Island ferry** to try either island from Shell pier with both charts. **Rooms → Guest room** starts with all three invitation letters. Choose a guest to see what to put in the room.
+
+Preview changes are temporary. During an outing **Escape** ends the outing. Use **×** on the preview bar or press **Escape** outside a dialog or outing to return to your saved game. The production build omits the menu.
 
 Choose **Dev → Restart progress** and confirm to replay the introduction. This permanently resets the saved quests, rewards and settings for this site in this browser, even if a preview is open.
 
@@ -72,6 +111,10 @@ Choose **Dev → Restart progress** and confirm to replay the introduction. This
 | Controls, movement and camera | `web/src/world/world.ts`, `web/src/world/navigation.ts`, `web/src/world/layout.ts`, `web/src/world/scene.ts` |
 | Grounds and lighting | `web/src/world/terrain.ts`, `web/src/world/river.ts`, `web/src/world/garden.ts`, `web/src/world/landmarks.ts`, `web/src/world/light.ts` |
 | Strawberry Meadow | `web/src/game/meadow.ts`, `web/src/world/meadow-layout.ts`, `web/src/world/meadow-landmarks.ts`, `web/src/world/meadow.ts`, `web/src/ui/meadow.ts` |
+| Meadow harvest and picnic | `web/src/picnic.ts`, `web/src/ui/picnic.css`, `web/src/game/progress.ts` |
+| Discoveries and friendships | `web/src/game/album.ts`, `web/src/forage.ts`, `web/src/world/treasures.ts`, `web/src/ui/album.ts` |
+| Decorating and guest stays | `web/src/adventures.ts`, `web/src/world/guest-room.ts`, `web/src/world/hotel.ts` |
+| Island travel and puzzles | `web/src/voyage.ts`, `web/src/world/island-layout.ts`, `web/src/world/islands.ts`, `web/src/world/puzzles.ts` |
 | Room models, lights and interactions | `web/src/world/interior.ts`, `web/src/world/suites.ts`, `web/src/world/hotel.ts` |
 | Cat and accessories | `blender/models/Silver-Meadow.blend`, `blender/scripts/keeper_face.py`, `web/src/characters/keeper.ts`, `web/src/characters/wardrobe.ts`, `web/data/outfits.json` |
 | Room residents | `blender/scripts/residents.py`, `web/src/characters/residents.ts`, `web/data/wings.json` |

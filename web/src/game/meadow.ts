@@ -21,9 +21,9 @@ export const meadowSteps = [
   { id: 'pick', at: harvestAt, place: 'patch', name: 'Pick ripe strawberries', action: 'Pick the berries',
     line: 'There’s a sweet smell in the air. The biggest strawberries are hiding under the leaves.',
     notice: 'Basket packed! Take it to Maple at the bakery.' },
-  { id: 'bake', at: harvestAt, place: 'bakery', name: 'Bake with Maple', action: 'Bake paw buns',
-    line: '“Pip’s berries! We used to press our paws into every bun before they went in the oven. That way we could tell whose was whose. Shall we?”',
-    notice: 'Paw buns for everyone!' },
+  { id: 'bake', at: harvestAt, place: 'bakery', name: 'Cook with Maple and share the harvest', action: 'Cook with Maple',
+    line: '“Pip’s berries! Shall we stir up some jam or shape a batch of paw buns? Our friends are waiting on the picnic lawn.”',
+    notice: 'The first harvest is shared!' },
 ] as const
 
 type Step = typeof meadowSteps[number]

@@ -8,10 +8,18 @@ type HudState = {
   task: Task | undefined
   near: string
   guide: string
+  guideIcon: string
   room: string
 }
 
-const tabs = ['Labels', 'Quests', 'Inn', 'Outfits', 'Map']
+const tabs = [
+  ['Labels', 'labels'],
+  ['Quests', 'quests'],
+  ['Inn', 'inn', 'key'],
+  ['Outfits', 'outfits'],
+  ['Scrapbook', 'album'],
+  ['Map', 'map'],
+]
 
 export function controls(shortcuts: boolean) {
   const guide = [
@@ -47,7 +55,7 @@ export function makeHud(host: HTMLElement, act: (name: string) => void) {
     <div class="visually-hidden" role="status" id="location"></div>
     <div class="dock">
       <button data-act="interact" class="biscuit" hidden>${icon('paw')}<span></span></button>
-      <button data-act="guide" class="biscuit" hidden>${icon('berry')}<span></span></button>
+      <button data-act="guide" class="biscuit" hidden><span></span></button>
       <div class="quest-strip biscuit">
         <button data-act="quests">
           <span class="quest-art"></span>
@@ -57,10 +65,8 @@ export function makeHud(host: HTMLElement, act: (name: string) => void) {
       </div>
       <nav aria-label="Main actions">
         ${tabs
-          .map((label) => {
-            const key = label.toLowerCase()
-            return `<button class="biscuit" data-act="${key}">${icon(key === 'inn' ? 'key' : key)}${label}</button>`
-          })
+          .map(([label, action, art = action]) =>
+            `<button class="biscuit" data-act="${action}">${icon(art)}${label}</button>`)
           .join('')}
       </nav>
     </div>`
@@ -85,7 +91,7 @@ export function makeHud(host: HTMLElement, act: (name: string) => void) {
 
   let timeout: number
   return {
-    set({ level, acorns, task, near, guide: hint, room, shortcuts }: HudState) {
+    set({ level, acorns, task, near, guide: hint, guideIcon, room, shortcuts }: HudState) {
       help.title = shortcuts ? 'Controls (?)' : 'Controls'
       labels.title = shortcuts ? 'Show or hide labels (L)' : 'Show or hide labels'
       if (shortcuts) {
@@ -102,6 +108,10 @@ export function makeHud(host: HTMLElement, act: (name: string) => void) {
       wallet.setAttribute('aria-label', 'Outfits, ' + acorns + (acorns === 1 ? ' acorn' : ' acorns'))
       interact.hidden = !near
       guide.hidden = !!near || !hint
+      if (hint && guide.dataset.icon !== guideIcon) {
+        guide.dataset.icon = guideIcon
+        guide.innerHTML = icon(guideIcon) + '<span></span>'
+      }
       guide.querySelector('span')!.textContent = hint
       interact.querySelector('span')!.textContent = near
       const description = (room || 'Inn grounds') + (near ? '. Nearby · ' + near : '') +

@@ -26,9 +26,11 @@ export function makeResident(id: string) {
   const height = head.position.y
   return {
     root,
-    update(t: number) {
+    update(t: number, excitement = 0) {
       const breath = Math.sin(t * 2)
       const lift = (1 + Math.sin(t * 1.35)) / 2
+      arms.rotation.x = 0
+      arms.rotation.z = 0
       head.position.y = height + breath * 0.014
       head.rotation.x = -0.32
       head.rotation.y = Math.sin(t * 0.86) * 0.11
@@ -62,6 +64,10 @@ export function makeResident(id: string) {
           arms.rotation.z = lift * 0.18
           break
       }
+      head.rotation.x -= 0.24 * excitement
+      head.position.y += 0.051 * excitement
+      arms.rotation.x -= 0.95 * excitement
+      arms.rotation.z += 0.16 * excitement * Math.sin(14 * t)
     },
   }
 }

@@ -1,6 +1,8 @@
+import { collect } from '../game/album'
 import { game } from '../main'
 import { saveKey, startingGame, wardrobe, wings, type Save } from '../game/progress'
 import { harvestAt, meadowOpens, meadowSteps } from '../game/meadow'
+import { jetty } from '../world/treasures'
 import { bridge, point, start, stops, type Point } from '../world/layout'
 import { art, portrait, row, sheet, show } from './dialog'
 import { icon } from './icons'
@@ -21,6 +23,20 @@ if (player) {
   const meadowTrip: Preview = {
     name: 'Strawberry Meadow', detail: 'Play the whole story', image: art.pip,
     run: () => player.explore({ ...startingGame(), total: harvestAt }, 'meadow'),
+  }
+  const harvest: Preview = {
+    name: 'Harvest day', detail: 'Restored meadow', image: portrait('berry'),
+    run: () => player.explore({ ...all(), wearing: 'berry' }, 'meadow'),
+  }
+  const islandTrip = (place: 'guest' | 'pier') => {
+    const sample = all()
+    collect(sample.album, 'shell')
+    collect(sample.album, 'bottle')
+    sample.album.friends = { shell: 1, bottle: 0 }
+    if (place === 'guest') {
+      sample.album.solved.push('bay', 'isle')
+      player.explore(sample, 'guest')
+    } else player.explore(sample, '', jetty)
   }
   const visit = (room: string, total: number, lamp: Save['lamp'] = 'gold') =>
     () => player.explore({ ...startingGame(), total, lamp }, room)
@@ -46,6 +62,7 @@ if (player) {
   const groups: Record<string, Preview[]> = {
     Rooms: [
       { name: 'First morning', detail: '0 tasks', image: art.lobby, run: visit('lobby', 0) },
+      { name: 'Guest room', detail: 'Three letters', image: art.lobby, run: () => islandTrip('guest') },
       { name: 'Fable arrives', detail: '1 task', image: art.fable, run: visit('lobby', 1) },
       { name: 'Fable’s attic', detail: '2 tasks', image: art.cocoa, run: visit('attic', 2) },
       ...wings.map(w => ({
@@ -54,9 +71,9 @@ if (player) {
     ],
     Grounds: [
       meadowTrip,
+      { name: 'Island ferry', detail: 'Both charts', image: art.baths, run: () => islandTrip('pier') },
       outside('Meadow trail', art.pip, meadowOpens, stops.meadow),
-      { name: 'Harvest day', detail: 'Restored meadow', image: portrait('berry'),
-        run: () => player.explore({ ...all(), wearing: 'berry' }, 'meadow') },
+      harvest,
       outside('First morning', art.lobby, 0, start),
       outside('Picnic with Fable', art.fable, 2, stops.picnic),
       ...wings.map(w => {
@@ -171,7 +188,7 @@ if (player) {
     launch.focus()
   }
   window.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || bar.hidden || sheet.open) return
+    if (event.key !== 'Escape' || bar.hidden || sheet.open || player.onActivity) return
     event.stopImmediatePropagation()
     close.click()
   }, true)

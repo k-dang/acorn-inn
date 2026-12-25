@@ -89,8 +89,8 @@ export const trees = [
   [-8.84, -3.91, 0.97, 1],
   [-9.55, -7.47, 1.15, 0],
   [-1.45, -7.86, 0.85, 0],
+  [-10.33, 4.75, 1.02, 2],
   [-11.18, -0.46, 0.98, 2],
-  [-10.33, 4.75, 1.02, 0],
   [-7.78, 5.62, 0.82, 2],
   [-8.4, 8.23, 0.79, 0],
   [-4.03, 8.74, 0.7, 3],
@@ -112,6 +112,9 @@ export const trees = [
   [-13.6, -7.89, 1.3, 3],
   [12.7, -8.26, 0.89, 1],
 ]
+export const orchard = trees.filter(t => t[3] === 2).map(([x, z, size]) => ({
+  x, z, size, at: point(x + 1.15, z - 0.29), landing: point(x + 0.69, z + 2.09 * size),
+}))
 export const fence = [
   [
     point(-10, -6.4),
@@ -132,9 +135,8 @@ export const fence = [
 ]
 export const snowBase = point(9.46, -2.72)
 export const scopeBase = point(4.15, 8.38)
-export const visitorBase = point(-4.78, 3.28)
-export const lanternBases = [point(-3.15, 4.8), point(-2.9, 7.46), point(0.03, 6.83), point(1.92, 7.94)]
-export const pedestals = [snowBase, scopeBase, visitorBase, ...lanternBases]
+export const lanternBases = [point(-3.15, 4.8), point(-2.9, 7.46), point(-2.26, 9.47), point(1.91, 9.28)]
+export const pedestals = [snowBase, scopeBase, ...lanternBases]
 export const stones = [
   [-5.7, 4.61, 0.58],
   [-4.93, 4.95, 0.38],

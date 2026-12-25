@@ -1,3 +1,4 @@
+import { collect, findIds, newAlbum, validAlbum, type Album } from './album'
 import wings from '../../data/wings.json'
 import sets from '../../data/outfits.json'
 import { meadowOpens, meadowSteps, meadowRestored } from './meadow'
@@ -9,10 +10,19 @@ export const souvenirs = wings.map(({ id, hat, at, host }) => ({ id, name: hat, 
 export { sets }
 export const wardrobe: Outfit[] = [...sets, ...souvenirs]
 export type Task = { title: string; daily: boolean; done?: string }
+export const picnicMemories = {
+  'pip-jam': ['Pip', 'First-pick jam', 'I can taste the sunshine from our patch!'],
+  'pip-buns': ['Pip', 'Paw buns', 'Look, the toes fit my paw!'],
+  'fable-jam': ['Fable', 'First-pick jam', 'A jam stain on page seven. Now I’ll always find my place!'],
+  'fable-buns': ['Fable', 'Paw buns', 'A crumb for my bookmark!'],
+} as const
+export type PicnicMemory = keyof typeof picnicMemories
 export type Save = {
+  album: Album
   tasks: Task[]
   total: number
   meadow: number
+  picnics: PicnicMemory[]
   owned: string[]
   wearing: string
   lamp: 'gold' | 'rose'
@@ -20,9 +30,11 @@ export type Save = {
 }
 export const saveKey = 'acorn-inn/grounds-v1'
 export const startingGame = (): Save => ({
+  album: newAlbum(),
   tasks: [{ title: 'Water the plants', daily: false }],
   total: 0,
   meadow: 0,
+  picnics: [],
   owned: [],
   wearing: '',
   lamp: 'gold',
@@ -71,10 +83,14 @@ export function validSave(data: unknown): data is Save {
   const s = data as Save
   return (
     Number.isSafeInteger(s.total) &&
-    s.total >= 0 &&
+    s.total >= 0 && validAlbum(s.album, s.total) &&
     Number.isInteger(s.meadow) &&
     s.meadow >= 0 && s.meadow <= meadowSteps.length &&
     (!s.meadow || s.total >= meadowSteps[s.meadow - 1].at) &&
+    Array.isArray(s.picnics) &&
+    (!s.picnics.length || meadowRestored(s)) &&
+    s.picnics.every(key => typeof key === 'string' && Object.hasOwn(picnicMemories, key)) &&
+    new Set(s.picnics).size === s.picnics.length &&
     typeof s.sound === 'boolean' &&
     (s.lamp === 'gold' || s.lamp === 'rose') &&
     Array.isArray(s.tasks) &&
@@ -96,10 +112,19 @@ export function validSave(data: unknown): data is Save {
   )
 }
 export function parseSave(data: unknown): Save | undefined {
-  if (data && typeof data === 'object' && !('meadow' in data)) data = { ...data, meadow: 0 }
+  if (data && typeof data === 'object') data = { album: newAlbum(), meadow: 0, picnics: [], ...data }
+  // Older scrapbooks recorded each discovery once, without quantities.
+  if (data && typeof data === 'object' && 'album' in data) {
+    const a = data.album as Partial<Album>
+    if (a && typeof a === 'object' && !('collection' in a) && Array.isArray(a.found)) {
+      const migrated = newAlbum()
+      for (const id of findIds) if (a.found.includes(id)) collect(migrated, id)
+      data = { ...data, album: { ...a, collection: migrated.collection } }
+    }
+  }
   if (!validSave(data)) return
-  const { tasks, total, meadow, owned, wearing, lamp, sound } = data
-  return { tasks, total, meadow, owned, wearing, lamp, sound }
+  const { album, tasks, total, meadow, picnics, owned, wearing, lamp, sound } = data
+  return { album, tasks, total, meadow, picnics, owned, wearing, lamp, sound }
 }
 export function readGame() {
   try {

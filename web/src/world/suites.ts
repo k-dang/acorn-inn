@@ -4,6 +4,8 @@ import { fireplace, lantern, lightFixtures as light } from './interior'
 import { point, randomSequence } from './layout'
 import { makeResident } from '../characters/residents'
 import { Shapes } from './shapes'
+import { makeGallery } from './gallery'
+import { makeGuestRoom } from './guest-room'
 
 const { sin, cos, PI } = Math
 const tau = 2 * PI,
@@ -599,6 +601,20 @@ export function makeSuite(id: string) {
   let update = (_seconds: number) => {}
   let setLamp = (_lamp: string) => {}
 
+  const gallery = id === 'gallery' ? makeGallery() : undefined
+  if (gallery) {
+    root.add(gallery.root)
+    porthole(s, lit, 0, 1.04, 'sun')
+    update = gallery.update
+  }
+  const guestRoom = id === 'guest' ? makeGuestRoom() : undefined
+  if (guestRoom) {
+    root.add(guestRoom.root)
+    porthole(s, lit, -2.96, 0.981, 'cloud')
+    porthole(s, lit, 2.98, 1.03, 'sun')
+    pot(s, 0.97, 0, -2.69, 0.654)
+    update = guestRoom.update
+  }
   if (id === 'attic') {
     attic(s, lit)
     porthole(s, lit, -0.708, 1.148)
@@ -664,7 +680,7 @@ export function makeSuite(id: string) {
     update = (t) => (scope.rotation.z = 0.433 + 0.066 * sin(0.873 * t))
   }
   root.add(s.build(), light(lit))
-  const resident = id === 'attic' ? undefined : makeResident(id)
+  const resident = id === 'attic' || guestRoom || gallery ? undefined : makeResident(id)
   if (resident) {
     const { x, z } = residentPosition(id)
     resident.root.position.set(x, 0.012, z)
@@ -674,6 +690,8 @@ export function makeSuite(id: string) {
   return {
     root,
     setLamp,
+    guestRoom,
+    gallery,
     update(t: number) {
       update(t)
       resident?.update(t)

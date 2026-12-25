@@ -18,6 +18,8 @@ const html = read('src/vision.html')
   .replace('@@pan@@', () => read('src/pan.js'))
   .replace('@@meadowStyles@@', () => read('src/meadow.css'))
   .replace('@@meadowPage@@', () => read('src/meadow.html'))
+  .replace('@@playPage@@', () => read('src/gameplay.html'))
+  .replace(/@@play:([a-z-]+)@@/g, (_, id) => uri('captures/play/' + id + '.webp', 'image/webp'))
   .replace('@@meadowScript@@', () => read('src/meadow.js'))
   .replace(/@@meadow:([a-z0-9-]+)@@/g, (_, id) => uri('captures/meadow/' + id + '.webp', 'image/webp'))
   .replace('@@wings@@', () => JSON.stringify(rooms.map(room => ({

@@ -17,14 +17,14 @@ export function wateringCan(full: boolean) {
   return b.build(!full)
 }
 
-export function berryBasket() {
+export function berryBasket(count = 3) {
   const b = new Shapes()
   b.add('stem', '#b86531', 0, 0.302, 0, 0.54, 0.526, 0.436, PI)
   for (const y of [0.106, 0.249, 0.392, 0.539]) {
     const r = 0.424 + y * 0.229
     b.add('post', '#efab54', 0, y, 0, r, 0.081, r * 0.84)
   }
-  for (let i = -1; i <= 1; i++) strawberry(b, i * 0.316, 0.64 - 0.05 * i * i, 0.137 * cos(i * 2), 0.18)
+  for (let i = -1; i < count - 1; i++) strawberry(b, i * 0.316, 0.64 - 0.05 * i * i, 0.137 * cos(i * 2), 0.18)
   b.add('ring', wood, 0, 0.55, 0, 0.533, 0.66, 0.355)
   return b.build(false)
 }

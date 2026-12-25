@@ -22,7 +22,7 @@ function shell(b: Shapes, x: number, y: number, z: number, s: number) {
   b.add('leaf', '#ffb496', x, y + 0.06 * s, z + 0.03 * s, 0.2 * s, 0.09 * s, 0.09 * s)
 }
 
-function rowboat() {
+export function rowboat() {
   const boat = new Shapes()
   const wood = '#df9a52'
   for (let i = -6; i <= 6; i++) {

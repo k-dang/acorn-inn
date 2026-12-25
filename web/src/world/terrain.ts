@@ -1,47 +1,13 @@
 import * as T from 'three'
+import type { Island } from '../game/album'
 import { trails, edge, coast, ground, randomSequence, smooth } from './layout'
 
 export type Shade = [x: number, z: number, rx: number, rz: number, strength: number]
 const span = 72
 const size = 2048
-type Landscape = { paths: typeof trails; bank: typeof edge; coastal: boolean }
-function lawn(shades: Shade[], { paths, coastal }: Landscape) {
-  const rng = randomSequence(488)
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
-  const g = canvas.getContext('2d')!
-  g.scale(size / span, size / span)
-  g.translate(span / 2, span / 2)
-  g.fillStyle = coastal ? '#b0ce57' : '#b3cf62'
-  g.fillRect(-36, -36, 72, 72)
-  function blush(x: number, z: number, rx: number, rz: number, color: string) {
-    g.save()
-    g.translate(x, z)
-    g.scale(rx, rz)
-    const gradient = g.createRadialGradient(0, 0, 0, 0, 0, 1)
-    gradient.addColorStop(0, color)
-    gradient.addColorStop(1, color.slice(0, 7) + '00')
-    g.fillStyle = gradient
-    g.fillRect(-1, -1, 2, 2)
-    g.restore()
-  }
-  for (let i = 0; i < 1400; i++) {
-    const r = 0.35 + rng() * 3.6
-    blush((rng() - 0.5) * 53, (rng() - 0.5) * 32, r, r * 0.82, rng() > 0.52 ? '#f4ed684b' : '#639f375c')
-  }
-  if (coastal) {
-    g.beginPath()
-    for (let x = -36; x <= 36; x += 0.09) g.lineTo(x, coast(x) - 2.85 + 0.3 * Math.sin(x * 1.18))
-    g.lineTo(36, 36)
-    g.lineTo(-36, 36)
-    g.closePath()
-    g.save()
-    g.shadowBlur = 8
-    g.shadowColor = '#987e37'
-    g.fillStyle = '#ffe1a5'
-    g.fill()
-    g.restore()
-  }
+type Landscape = { paths: typeof trails; bank: typeof edge; coastal: boolean; island?: Island }
+
+function paintTrails(g: CanvasRenderingContext2D, paths: typeof trails, coastal: boolean) {
   const track = document.createElement('canvas')
   track.width = track.height = size
   const ink = track.getContext('2d')!
@@ -77,6 +43,46 @@ function lawn(shades: Shade[], { paths, coastal }: Landscape) {
   }
   ink.putImageData(mask, 0, 0)
   g.drawImage(track, -36, -36, 72, 72)
+}
+
+function lawn(shades: Shade[], { paths, coastal, island }: Landscape) {
+  const rng = randomSequence(488)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const g = canvas.getContext('2d')!
+  g.scale(size / span, size / span)
+  g.translate(span / 2, span / 2)
+  g.fillStyle = island === 'bay' ? '#ffdf9d' : island === 'isle' ? '#907cc6' : coastal ? '#b0ce57' : '#b3cf62'
+  g.fillRect(-36, -36, 72, 72)
+  function blush(x: number, z: number, rx: number, rz: number, color: string) {
+    g.save()
+    g.translate(x, z)
+    g.scale(rx, rz)
+    const gradient = g.createRadialGradient(0, 0, 0, 0, 0, 1)
+    gradient.addColorStop(0, color)
+    gradient.addColorStop(1, color.slice(0, 7) + '00')
+    g.fillStyle = gradient
+    g.fillRect(-1, -1, 2, 2)
+    g.restore()
+  }
+  if (!island) for (let i = 0; i < 1400; i++) {
+    const r = 0.35 + rng() * 3.6
+    blush((rng() - 0.5) * 53, (rng() - 0.5) * 32, r, r * 0.82, rng() > 0.52 ? '#f4ed684b' : '#639f375c')
+  }
+  if (coastal) {
+    g.beginPath()
+    for (let x = -36; x <= 36; x += 0.09) g.lineTo(x, coast(x) - 2.85 + 0.3 * Math.sin(x * 1.18))
+    g.lineTo(36, 36)
+    g.lineTo(-36, 36)
+    g.closePath()
+    g.save()
+    g.shadowBlur = 8
+    g.shadowColor = '#987e37'
+    g.fillStyle = '#ffe1a5'
+    g.fill()
+    g.restore()
+  }
+  if (paths.length) paintTrails(g, paths, coastal)
   if (coastal) blush(2.38, 10.65, 1.91, 1.35, '#ffda93')
   for (const color of ['#6843011f', '#fffbba59', '#ffffdf66']) {
     g.fillStyle = color
@@ -192,6 +198,7 @@ export function makeTerrain(scene: T.Scene, shades: Shade[], landscape: Landscap
   const clock = { value: 0 },
     pattern = { value: ripples() }
   const material = new T.MeshLambertMaterial()
+  if (landscape.island === 'isle') material.color.set('#986bff')
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = clock
     shader.uniforms.uWeb = pattern
@@ -231,7 +238,7 @@ export function makeTerrain(scene: T.Scene, shades: Shade[], landscape: Landscap
       sea+=vec3(.45,.6,.55)*(a*.31+b*.16+a*b*.43)*(1.-smoothstep(5.,14.,d)*.78);
       sea+=vec3(.87,1.,.94)*smoothstep(.49,.88,a*b);
       foam=max(foam,(.48+.41*a)*(1.-smoothstep(.0,.39,d+.043*pulse)));
-      diffuseColor.rgb=mix(sea,vec3(.94,1.,.89),foam*.92);
+      diffuseColor.rgb*=mix(sea,vec3(.94,1.,.89),foam*.92);
     `,
       )
   }

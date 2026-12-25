@@ -1,3 +1,6 @@
+import { makeTreasures } from './treasures'
+import { makeIsland } from './islands'
+import { islandIds, type Island } from '../game/album'
 import * as T from 'three'
 import { softLight } from './light'
 import { waterfall } from './spring'
@@ -19,7 +22,7 @@ import { riverbank } from './river'
 import { makeTerrain, Shade } from './terrain'
 import { makeSuitcase } from './interior'
 import { blanket, softShadow } from './props'
-import { clamp, inn, bakery, start, roomExit, Point, ground, point, smooth, visitorBase, meadowGate, picnic } from './layout'
+import { clamp, inn, bakery, start, roomExit, Point, ground, point, smooth, meadowGate, picnic } from './layout'
 
 const angle = T.MathUtils.degToRad(37)
 const normal = new T.Vector3(0, Math.sin(angle), Math.cos(angle))
@@ -73,7 +76,8 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
   shop.root.position.set(bakery.x, 0, bakery.z)
   shop.root.rotation.y = -0.12
   const water = riverbank(shades)
-  const plantings = garden(shades)
+  const { trees: plantings, fruitTrees } = garden(shades)
+  const treasures = makeTreasures(fruitTrees)
   const buns = picnicBuns()
   buns.position.set(picnic.x + 1.06, 0.024, picnic.z + 0.78)
   scene.add(
@@ -87,23 +91,25 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
   )
   // Remove foreground leaves and roof sections between the camera and the keeper.
   const focus = new T.Vector3()
+  const clearing = { value: 0 }
   function cutaway(root: T.Object3D) {
     root.traverse((obj) => {
       if (!(obj instanceof T.Mesh)) return
       const material: T.Material = obj.material
       material.onBeforeCompile = (shader) => {
         shader.uniforms.focus = { value: focus }
+        shader.uniforms.clearing = clearing
         shader.fragmentShader =
-          'uniform vec3 focus;\n' +
+          'uniform vec3 focus; uniform float clearing;\n' +
           shader.fragmentShader.replace(
             '#include <clipping_planes_fragment>',
             `
           #include <clipping_planes_fragment>
           vec3 offset=focus-vViewPosition;
-          if(dot(offset.yz,vec2(-.6018,.7986))>.68 && dot(offset.yz,vec2(.7986,.6018))>-.48){
-            float radius=length(offset.xy*vec2(1.,.91));
+          if((dot(offset.yz,vec2(-.6018,.7986))>.68 || (clearing>0. && offset.z>-.04)) && dot(offset.yz,vec2(.7986,.6018))>-.48){
+            float radius=length(offset.xy*vec2(clearing > 0.0 ? 0.78 : 1.0, 0.91));
             float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
-            if(radius<1.31+.65*noise)discard;
+            if(radius<1.31+clearing+.65*noise)discard;
           }
         `,
           )
@@ -111,6 +117,8 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     })
   }
   cutaway(scene)
+  fruitTrees.forEach(cutaway)
+  scene.add(treasures.group)
   const current = makeTerrain(scene, shades)
   const falls = waterfall()
   scene.add(...falls.pieces)
@@ -137,7 +145,6 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
   const visitors = wings.map((wing) => {
     const cat = makeResident(wing.id)
     cat.root.traverse(exclude)
-    cat.root.position.set(visitorBase.x, 0.119, visitorBase.z)
     cat.root.rotation.y = 0.42
     cat.root.visible = false
     scene.add(cat.root)
@@ -153,11 +160,35 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     framing = 1
   let hotel: ReturnType<typeof makeHotel> | undefined
   let meadow: ReturnType<typeof makeMeadow> | undefined
+  const islands = new Map<Island, ReturnType<typeof makeIsland>>()
+  let island: ReturnType<typeof makeIsland> | undefined
   let jug: T.Group | undefined, basket: T.Group | undefined
   let room = ''
   function enter(id: string, state: Save) {
     room = id
-    if (room === 'meadow') {
+    const trip = islandIds.find(key => key === room)
+    island = undefined
+    if (trip) {
+      island = islands.get(trip)
+      if (!island) {
+        island = makeIsland(trip)
+        const moon = trip === 'isle'
+        const light = sun.clone(), ambient = sky.clone(), edge = rim.clone()
+        if (moon) {
+          light.color.set('#9dbeff')
+          light.intensity = 1.44
+          ambient.color.set('#d3caff')
+          ambient.groundColor.set('#946ca9')
+          ambient.intensity = 1.36
+          edge.color.set('#ffd3ed')
+        }
+        island.scene.add(ambient, light, edge)
+        islands.set(trip, island)
+      }
+      island.puzzle.restore(state.album.solved.includes(trip))
+      island.scene.add(player.root)
+      player.carry()
+    } else if (room === 'meadow') {
       if (!meadow) {
         meadow = makeMeadow()
         meadow.scene.add(sky.clone(), sun.clone(), rim.clone())
@@ -178,13 +209,18 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     const ratio = canvas.clientWidth / canvas.clientHeight
     const portrait = smooth(1.15, 0.68, ratio)
     framing += ((bakeryReveal ? 1.45 : zoom) - framing) * k
-    const baseWidth = room === 'meadow'
+    const baseWidth = island ? clamp(14.68 * ratio, 15.69, 36) : room === 'meadow'
       ? clamp(18.5 * ratio, 17.7, 38)
       : room ? clamp(10.55 * ratio, 8.67, 30) : clamp(18.6 * ratio, 19.34, 42)
     width = baseWidth / framing
     height = width / ratio
     let x: number, z: number
-    if (room === 'meadow') {
+    if (island) {
+      const follow = smooth(21, 8, width)
+      x = target.x * follow * 0.73
+      z = -1.28 + target.z * Math.max(0.24, follow)
+      player.root.scale.setScalar(1.04 + portrait * 0.21)
+    } else if (room === 'meadow') {
       const follow = smooth(29, 10, width)
       x = target.x * (0.42 + follow * 0.58)
       z = clamp(target.z - (4.15 - portrait * 2.67) / framing, -8, 9) * (0.58 + follow * 0.42)
@@ -200,7 +236,7 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     } else {
       const centerBias = (1 - smooth(0, 6, Math.abs(target.x - start.x))) * (1 - smooth(1, 1.6, framing))
       x = clamp(target.x - (start.x - 0.18) * centerBias - 0.04 * target.x, -13, 13)
-      const offset = portrait * 3.59 - (1 - portrait) * 2.9
+      const offset = treasures.active === 'fish' ? 0.72 + 1.1 * portrait : portrait * 3.59 - (1 - portrait) * 2.9
       const margin = portrait * clamp((height - 17) * 0.26, 0, 6.1)
       z = clamp(target.z + (bakeryReveal ? -1.6 : offset) / framing, -8.3 + margin, 15.8 - margin)
       player.root.scale.setScalar(clamp(0.86 + (baseWidth / ratio) * 0.014, 1.09, 1.53))
@@ -257,8 +293,13 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
     player.root.position.set(p.x, y, p.z)
   }
   function render(t: number) {
+    if (island) {
+      island.update(t)
+      draw(island.scene, camera)
+      return
+    }
     if (room === 'meadow' && meadow) {
-      meadow.update(t, camera, renderer.shadowMap.needsUpdate)
+      meadow.update(t, camera, renderer.shadowMap.needsUpdate, player.showing)
       draw(meadow.scene, camera)
       return
     }
@@ -267,11 +308,13 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
       draw(hotel.scene, camera)
       return
     }
+    clearing.value = treasures.active ? 0.62 : 0
     current(t)
     water.update(t)
     falls.update(t)
-    fable.update(t)
-    visitor?.update(t)
+    fable.update(t, player.seated)
+    visitor?.update(t, player.showing)
+    treasures.update(t)
     air.update(t)
     if (shop.update(t)) renderer.shadowMap.needsUpdate = true
     if (shop.baker.visible && maple.root.visible) maple.update(t)
@@ -295,9 +338,11 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
       return room
     },
     get indoors() {
-      return !!room && room !== 'meadow'
+      return !!room && !island && room !== 'meadow'
     },
-    furnish: (state: Save) => {
+    get island() { return island },
+    furnish: (state: Save, picnic = false) => {
+      if (island) return
       const step = meadowStep(state)?.id
       if (step === 'water') player.carry(jug ??= wateringCan(true))
       else if (step === 'bake') player.carry(basket ??= berryBasket())
@@ -308,14 +353,21 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
       suitcase.visible = arriving
       windowLight.group.visible = fableSettled(state)
       windowLight.light.emissive.set(state.lamp === 'rose' ? 0xff9179 : 0xffdf84)
-      buns.visible = meadowRestored(state)
+      buns.visible = !picnic && meadowRestored(state)
       if (room === 'meadow') {
-        if (meadow?.restore(state)) renderer.shadowMap.needsUpdate = true
+        if (meadow?.restore(state, picnic)) renderer.shadowMap.needsUpdate = true
       } else if (room && hotel?.refresh(state)) renderer.shadowMap.needsUpdate = true
     },
     player,
+    treasures,
     shop,
     fable,
+    moveVisitor(at: Point, heading: number, bounce: number) {
+      if (!visitor) return
+      visitor.root.position.set(at.x, ground(at.x, at.z) + 0.02 + bounce, at.z)
+      visitor.root.rotation.y = heading
+      visitor.root.rotation.z = bounce * 0.83
+    },
     showVisitor(wing?: Wing) {
       maple.root.visible = wing?.id !== 'bakery'
       if (visitor) visitor.root.visible = false

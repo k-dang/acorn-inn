@@ -16,6 +16,8 @@ const cream = '#ffe2a0',
 const sides = [-1, 1]
 const textiles: Record<string, [string, string]> = {
   lobby: ['#b55335', green],
+  gallery: ['#377d74', '#d09543'],
+  guest: ['#397f77', '#37665b'],
   attic: ['#397d78', '#315a58'],
   bakery: ['#c74736', '#7f3630'],
   baths: ['#2799a2', '#34797f'],

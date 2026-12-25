@@ -1,3 +1,5 @@
+import { galleryCard } from './album'
+import { finds, routineFor, islandIds, islands } from '../game/album'
 import { art, button, card, list, photo, portrait, row, show } from './dialog'
 import { icon } from './icons'
 import { meter } from './quests'
@@ -43,6 +45,8 @@ export function foyer(s: Save) {
     photo('lobby', 'The inn’s sunny oak front desk') +
       meter(s, hotelRooms) +
       list([
+        galleryCard(s.album),
+        card('guests', icon('bag'), 'Guestbook', 'Decorate a room and welcome travellers'),
         card('stay', `<img src="${art.fable}" alt="">`, 'Fable’s first stay', hint),
         card(
           'rooms',
@@ -53,32 +57,34 @@ export function foyer(s: Save) {
       ]),
   )
 }
-export function rooms(s: Save) {
+export function rooms(s: Save, atStairs: boolean) {
+  const action = atStairs ? 'enter:' : 'directions:'
   show(
     'rooms',
-    'Front desk · ' + s.total + ' tasks',
+    atStairs ? 'Lobby stairs · Choose a room' : 'Take the stairs on the left in the lobby',
     'Hotel directory',
     meter(s, hotelRooms) +
       list([
         card(
-          fableSettled(s) ? 'visit:attic' : 'stay',
+          fableSettled(s) ? action + 'attic' : 'stay',
           `<img src="${art.fable}" alt="">`,
           'Fable’s attic',
           fableSettled(s) ? 'Visit the little author' : 'Opens at 2 tasks',
         ),
+        card(action + 'gallery', icon('butterfly'), 'Nature Gallery', 'Garden, kitchen and aquarium'),
+        card(action + 'guest', icon('key'), 'Guest room', 'Arrange the quilt, lamp and table'),
         ...hotelWings.map((w) =>
           card(
-            (s.total >= w.at ? 'visit:' : 'room:') + w.id,
+            (s.total >= w.at ? action : 'room:') + w.id,
             `<img src="${art[w.id]}" alt="">`,
             w.name,
-            s.total >= w.at ? 'Visit · ' + w.host : 'Opens at ' + w.at + ' tasks',
+            s.total >= w.at ? w.host : 'Opens at ' + w.at + ' tasks',
           ),
         ),
-      ]) +
-      button('visit:lobby', 'Go to the lobby', 'secondary wide'),
+      ]),
   )
 }
-export function stay(s: Save) {
+export function stay(s: Save, inAttic: boolean) {
   if (!fableSettled(s)) {
     show(
       'stay',
@@ -99,17 +105,24 @@ export function stay(s: Save) {
     'Two Little Lights',
     photo(rose ? 'berrycocoa' : 'cocoa', 'A firefly by Fable’s cup') +
       button('book:0', 'Read Two Little Lights') +
-      button(rose ? 'lamp:gold' : 'lamp:rose', rose ? 'Use the acorn lamp' : 'Use the strawberry lamp', 'secondary wide'),
+      (inAttic ? button(rose ? 'lamp:gold' : 'lamp:rose', rose ? 'Use the acorn lamp' : 'Use the strawberry lamp', 'secondary wide')
+        : button('directions:attic', 'Find Fable’s lamp in the attic', 'secondary wide')),
   )
 }
 export function meet(w: Wing, s: Save) {
   const maple = w.id === 'bakery'
-  const line = maple && meadowRestored(s) ? 'Pip left a floury paw print in my recipe book. I think I’ll keep it there.' : w.greeting
+  const id = routineFor(w.id)!
+  const choice = s.album.friends[id]
+  const trip = islandIds.find(key => islands[key].friend === id)
+  const line = choice !== undefined ? finds[id].replies[choice] : maple && meadowRestored(s) ? 'Pip left a floury paw print in my recipe book. I think I’ll keep it there.' : w.greeting
   show(
     'resident',
-    w.name,
+    w.name + (choice === undefined ? '' : ' · Close friends'),
     w.host,
-    `<p class="lettering">“${line}”</p>` + button('look:' + w.id, 'See the ' + w.hat.toLowerCase()) +
+    `<p class="lettering">“${line}”</p>` +
+    button('join:' + id, finds[id].routine + ' with ' + w.host) +
+    (trip && choice !== undefined ? button('ferry', 'Sail to ' + islands[trip].name, 'secondary wide') : '') +
+    button('look:' + w.id, 'See the ' + w.hat.toLowerCase(), 'secondary wide') +
     (maple ? button('guide', trailHint(s), 'secondary wide') : ''),
   )
 }

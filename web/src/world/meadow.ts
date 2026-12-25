@@ -173,7 +173,6 @@ export function makeMeadow() {
   place(can, pool.jug)
   scene.add(pool.frog)
   const cat = makeResident('pip')
-  cat.root.position.set(pip.x, 0, pip.z)
   cat.root.rotation.y = -0.24
   cat.root.scale.setScalar(1.047)
   const breeze = gardenBreeze()
@@ -182,10 +181,12 @@ export function makeMeadow() {
   const fit = cullScenery(trees)
   let rotation = 0.57, last = 0
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  function restore(state: Save) {
+  function restore(state: Save, picnic = false) {
+    const place = picnic ? point(patch.x + 3.58, 2.07) : pip
+    cat.root.position.set(place.x, 0, place.z)
     const fixed = hasDone(state, 'mend'), running = hasDone(state, 'mill')
     const watered = hasDone(state, 'water')
-    const ripe = watered && state.total >= harvestAt
+    const ripe = !picnic && watered && state.total >= harvestAt
     const filled = hasDone(state, 'fill')
     const changed = house.fixed.visible !== fixed || mill.flour.visible !== running ||
       beds.fruit.visible !== ripe || beds.blooms.visible !== watered || pool.frog.visible !== filled
@@ -200,13 +201,13 @@ export function makeMeadow() {
     pool.frog.visible = filled
     return changed
   }
-  function update(t: number, camera: T.OrthographicCamera, shadows: boolean) {
+  function update(t: number, camera: T.OrthographicCamera, shadows: boolean, cheering: number) {
     if (mill.flour.visible && !reduced.matches) rotation -= Math.min(0.1, t - last) * 0.41
     last = t
     mill.rotor.rotation.z = rotation
     pool.frog.position.set(pond.x, -0.139, pond.z - 1.69)
     pool.frog.scale.y = reduced.matches ? 1 : 1 + 0.058 * sin(t * 3.9)
-    cat.update(t)
+    cat.update(t, cheering)
     water(t)
     if (!reduced.matches) breeze.update(t)
     else breeze.petals.visible = breeze.wings.visible = false

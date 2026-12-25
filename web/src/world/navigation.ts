@@ -16,7 +16,6 @@ import {
   start,
   snowBase,
   scopeBase,
-  visitorBase,
   lanternBases,
   meadowGate,
 } from './layout'
@@ -47,7 +46,7 @@ export function walkable(p: Point) {
   if (distance(p, meadowGate) < 0.8) return false
   if (distance(p, point(picnic.x + 0.99, picnic.z - 0.3)) < 0.66) return false
   if (distance(p, point(picnic.x - 0.7, picnic.z - 0.3)) < 0.53) return false
-  if (distance(p, snowBase) < 0.94 || distance(p, scopeBase) < 0.9 || distance(p, visitorBase) < 1) return false
+  if (distance(p, snowBase) < 0.94 || distance(p, scopeBase) < 0.9) return false
   for (const lamp of lanternBases) if (distance(p, lamp) < 0.55) return false
   for (const [tx, tz, s] of trees) if (Math.hypot(x - tx, z - tz) < 0.44 + s * 0.39) return false
   for (const [sx, sz, r] of stones) if (Math.hypot(x - sx, z - sz) < 0.3 + r) return false
@@ -132,6 +131,32 @@ export function makeNavigation(canWalk = walkable, entry = start) {
     }
     return path
   }
+}
+
+export function followPath(pos: Point, path: Point[], left: number) {
+  while (left > 0 && path.length) {
+    const to = path[0], d = distance(pos, to)
+    if (d > left) return point(pos.x + (to.x - pos.x) * left / d, pos.z + (to.z - pos.z) * left / d)
+    pos = path.shift()!
+    left -= d
+  }
+  return pos
+}
+
+// Paths for automatic walking skim obstacles. A person following an arrow
+// with eight directions needs space on the outside of the first turn.
+export function guidePoint(from: Point, path: Point[]) {
+  const [corner, next] = path
+  if (!next) return corner
+  const a = Math.max(0.01, distance(from, corner))
+  const b = distance(corner, next)
+  const x = (corner.x - from.x) / a - (next.x - corner.x) / b
+  const z = (corner.z - from.z) / a - (next.z - corner.z) / b
+  for (const margin of [0.82, 0.42, 0.2]) {
+    const wide = point(corner.x + x * margin, corner.z + z * margin)
+    if (clearLine(from, wide)) return wide
+  }
+  return corner
 }
 
 export function moveBy(p: Point, dx: number, dz: number, canWalk = walkable) {

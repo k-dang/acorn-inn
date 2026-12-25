@@ -1,0 +1,61 @@
+#hud:has(.outing) > :not(.outing),
+body:has(.outing) #markers .place { display: none }
+body:has(.outing) canvas { cursor: grab }
+body:has(.outing) canvas:active { cursor: grabbing }
+.outing-top, .outing-guide {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.outing-top {
+  top: var(--top-gap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+#hud .outing-top button {
+  pointer-events: auto;
+  color: var(--rust);
+  font-size: 22px;
+  text-decoration: none;
+  min-width: 36px;
+}
+.outing-guide {
+  bottom: var(--bottom-gap);
+  padding: 12px 18px;
+  width: min(94%, 460px);
+}
+.outing-guide strong {
+  display: block;
+  font: 750 clamp(18px, 4.5vw, 23px)/1.16 Fraunces, serif;
+  margin-bottom: 4px;
+}
+.outing-guide span { font-size: 14px }
+#hud .channel-turn {
+  pointer-events: auto;
+  display: block;
+  background: var(--leaf);
+  color: #fffeef;
+  margin: 9px auto 0;
+  border-radius: 20px;
+  min-height: 42px;
+  padding: 6px 20px;
+}
+.outing-guide progress {
+  display: block;
+  width: 82%;
+  height: 10px;
+  margin: 7px auto 1px;
+  accent-color: var(--leaf);
+}
+.outing-direction {
+  position: absolute;
+  color: #fff4a3;
+  font-size: 29px;
+  text-shadow: 0 2px 3px #673109;
+  -webkit-text-stroke: 1.5px #954f1d;
+}

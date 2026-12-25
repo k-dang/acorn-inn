@@ -1,13 +1,20 @@
 import { test, expect } from 'bun:test'
 import { makeNavigation, walkable } from '../src/world/navigation'
-import { point, stops, start, distance, onBridge } from '../src/world/layout'
+import { point, stops, start, distance, onBridge, orchard } from '../src/world/layout'
 import { meadowEntry, meadowPlaces, meadowWalkable, pond, pondEdge } from '../src/world/meadow-layout'
 import { advanceMeadow, meadowRestored, meadowStep } from '../src/game/meadow'
+import { collect, findIds, habitatSize, prepareRecipe, seasonalSoup, serve, canSail, checkIn, checkOut, invited, newAlbum } from '../src/game/album'
+import { channels, dryGarden, islandWalkable, stars, wateredGarden, waterThrough } from '../src/world/island-layout'
+import { approaches, jetty } from '../src/world/treasures'
 import { startingGame, complete, acorns, validSave, parseSave, fableArrived, fableSettled, nextMilestone, wardrobe, wings, dress, pending } from '../src/game/progress'
 
 test('Every destination is reachable over dry land, bridge or pier', () => {
   const nav = makeNavigation()
-  const locations = [start, ...Object.values(stops)]
+  const locations = [start, ...new Set([...Object.values(stops), ...Object.values(approaches), jetty])]
+  for (const { at, landing } of orchard) {
+    expect(nav(start, at).at(-1)).toEqual(at)
+    expect(nav(at, landing)).toEqual([landing])
+  }
   for (const a of locations)
     for (const b of locations) {
       if (a === b) continue
@@ -26,6 +33,84 @@ test('Every destination is reachable over dry land, bridge or pier', () => {
       }
       if (a === start && b === stops.bakery) expect(crossed).toBe(true)
     }
+})
+
+test('A spring only feeds the garden through six connected turns', () => {
+  for (const at of [...channels, ...stars]) expect(islandWalkable(at)).toBe(true)
+  expect(waterThrough(dryGarden)).toBeLessThan(1)
+  expect(waterThrough(wateredGarden)).toBe(6)
+  for (let i = 0; i < channels.length; i++) {
+    const broken = [...wateredGarden]
+    broken[i]++
+    expect(Math.floor(waterThrough(broken))).toBe(i)
+  }
+})
+
+test('Gallery exhibits survive crafting, cooking and gifting on an older save', () => {
+  const old = startingGame()
+  delete old.album.collection
+  old.album.found = [...findIds]
+  const save = parseSave(old)
+  const a = save.album
+  const c = a.collection
+  for (const id of findIds) expect(c[id]).toBe(1)
+  collect(a, 'apple')
+  expect(prepareRecipe(a, 'pie')).toBe(true)
+  expect(c.apple).toBe(1)
+  expect(prepareRecipe(a, 'soup')).toBe(true)
+  expect(prepareRecipe(a, 'soup')).toBe(false)
+  expect(prepareRecipe(a, 'strands')).toBe(true)
+  collect(a, 'shell')
+  expect(prepareRecipe(a, 'strands')).toBe(false)
+  expect(c.shell).toBe(1)
+  expect(serve(a, 'pie')).toBe(false)
+  a.decor = { quilt: 0, lamp: 1, table: 2 }
+  expect(checkIn(a, 'clover')).toBe(true)
+  expect(serve(a, 'pie')).toBe(true)
+  expect(serve(a, 'pie')).toBe(false)
+  expect(c.soup).toBe(1)
+  for (let i = 0; i < 7; i++) collect(a, 'fish')
+  expect(c.fish).toBe(habitatSize)
+  expect(a.found).toEqual(findIds)
+  expect(parseSave(JSON.parse(JSON.stringify(save)))).toEqual(save)
+  for (const change of [{ pie: -1 }, { strands: 4 }, { apple: 0.2 }, { fish: 6 }]) {
+    expect(parseSave({ ...save, album: { ...a, collection: { ...c, ...change } } })).toBeUndefined()
+  }
+  expect(new Set([11, 0, 2, 5, 8].map(seasonalSoup)).size).toBe(4)
+})
+
+test('An older keeper keeps their story and earns invitations from discoveries and island trips', () => {
+  const { album, ...older } = startingGame()
+  older.total = 8
+  older.lamp = 'rose'
+  const save = parseSave(older)
+  expect(save).toEqual({ ...older, album })
+  const a = save.album
+  a.decor = { quilt: 0, lamp: 1, table: 2 }
+  expect(checkIn(a, 'clover')).toBe(false)
+  a.found.push('bottle', 'shell')
+  expect(checkIn(a, 'clover')).toBe(true)
+  expect(checkIn(a, 'clover')).toBe(false)
+  expect(parseSave(JSON.parse(JSON.stringify(save)))).toEqual(save)
+  expect(checkOut(a)).toBe('clover')
+  expect(checkIn(a, 'clover')).toBe(true)
+  checkOut(a)
+  expect(a.stays).toEqual(['clover'])
+  expect(canSail(a, 'bay')).toBe(false)
+  a.friends.shell = 0
+  expect(canSail(a, 'bay')).toBe(true)
+  expect(invited(a, 'pebble')).toBe(false)
+  a.solved.push('bay')
+  expect(checkIn(a, 'pebble')).toBe(false)
+  a.decor.table = 1
+  expect(checkIn(a, 'pebble')).toBe(true)
+  expect(validSave(save)).toBe(true)
+  expect(validSave({ ...save, total: 7 })).toBe(false)
+  for (const change of [{ found: ['shell'] }, { found: ['bottle', 'bottle'] }, { friends: { bottle: 1 } },
+    { friends: { shell: 2 } }, { solved: ['isle'] }, { guest: 'dusk' }, { decor: { ...a.decor, lamp: 5 } }]) {
+    expect(parseSave({ ...save, album: { ...a, ...change } })).toBeUndefined()
+  }
+  expect(newAlbum()).toEqual(album)
 })
 
 test('Outfits and souvenirs share a balance and survive a save round trip', () => {
@@ -69,7 +154,10 @@ test('Meadow paths reach every stop and cross Lily Pond on the stepping stones',
 test('Older saves can restore the meadow in order and receive one free outfit', () => {
   const old = { ...startingGame(), total: 24, owned: ['rain'], wearing: 'rain' }
   delete old.meadow
+  delete old.picnics
   const save = parseSave(old)
+  expect(save.picnics).toEqual([])
+  expect(validSave({ ...save, picnics: ['pip-jam'] })).toBe(false)
   expect(meadowStep(save).id).toBe('meet')
   expect(advanceMeadow(save, 'meet')).toBe(false)
   expect(parseSave({ ...save, meadow: 1 })).toBeUndefined()
@@ -86,6 +174,10 @@ test('Older saves can restore the meadow in order and receive one free outfit', 
     }
   }
   expect(meadowRestored(save)).toBe(true)
+  const { picnics, ...previous } = save
+  expect(parseSave(previous)).toEqual(save)
+  expect(validSave({ ...save, picnics: ['pip-jam', 'pip-jam'] })).toBe(false)
+  expect(validSave({ ...save, picnics: ['unknown'] })).toBe(false)
   expect(save.owned).toEqual(['rain', 'berry'])
   expect(dress(save, gift)).toBe(true)
   expect(acorns(save)).toBe(33)

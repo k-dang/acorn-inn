@@ -174,17 +174,17 @@ export function makeFable() {
   return {
     root,
     pages,
-    update(t: number) {
+    update(t: number, sharing = 0) {
       if (!root.visible) return
       const reading = pages.visible
       tail.scale.x = reading ? 1 : -1
       face.position.y = 1.425 + 0.016 * Math.sin(t * 2.3)
-      const nod = reading ? 0.14 * (1 + Math.sin(t * 0.98)) : 0
+      const nod = reading ? 0.14 * (1 + Math.sin(t * 0.98)) : sharing * (0.18 + 0.14 * Math.sin(t * 6))
       face.rotation.set(-0.49 + nod, 0.11 * Math.cos(t * 1.14), 0.06 * Math.sin(t * 1.07))
       tail.rotation.z = 0.066 * Math.sin(t * 1.8)
       pages.rotation.x = 0.045 * Math.sin(t * 1.57)
       arms.forEach((arm, i) => {
-        arm.rotation.set(reading ? -1.19 : -0.08, 0, (i ? 1 : -1) * (reading ? -0.087 : 0.205))
+        arm.rotation.set(reading ? -1.19 : -0.08 - sharing, 0, (i ? 1 : -1) * (reading ? -0.087 : 0.205))
       })
     },
   }

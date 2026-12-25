@@ -8,6 +8,12 @@ Play as a silver cat who runs a woodland inn. It starts with a letter from Fable
 | :---: | :---: | :---: |
 | <img src="screenshots/grounds.jpg" alt="The garden with the daily quest below" width="260"> | <img src="screenshots/quests.jpg" alt="The quest book with two tasks" width="260"> | <img src="screenshots/outfits.jpg" alt="Six outfit sets for the keeper" width="260"> |
 
+## Explore between tasks
+
+Look for glints along the paths, under trees and by Shell pier. Use **WASD**, arrows or a continuous drag to walk. Press **E** or use the nearby action. **Map → Scrapbook** has six illustrated clues, your friends and the letters guests leave behind.
+
+Find the bottle east of the pier to meet Clover and decorate the guest room. Comb the beach with Pearl to sail to Seashell Bay, or look for letters with Nova to visit Moonmilk Isle. Each island has a puzzle and a traveller who would love to stay at the inn. See the [game guide](web/README.md) for controls and unlocks.
+
 ## What your tasks unlock
 
 ```mermaid
@@ -17,6 +23,7 @@ flowchart LR
   C --> D["8 to 20 tasks<br>A new room every 3"]
   D --> E["25 tasks<br>Strawberry Meadow"]
   E --> F["35 tasks<br>Berry harvest"]
+  F --> G["Cook with Maple<br>Share with Pip or Fable"]
 ```
 
 ## Play locally
@@ -31,6 +38,10 @@ bun run dev
 Open http://127.0.0.1:3000 in a WebGL 2 browser. Bun serves the game directly from source. CSS edits update in place and TypeScript edits reload the page. Development loads assets by URL and skips the offline service worker.
 
 [Play Strawberry Meadow](http://127.0.0.1:3000/?play=meadow) starts a temporary preview with all task thresholds met. Meet Pip to begin. Use **×** on the preview bar to return to your saved game.
+
+Finish Strawberry Meadow by watering the patch, harvesting berries, cooking with Maple and sharing a treat on the picnic lawn. Grow another batch at the patch to collect all four memories.
+
+Use **Dev → Grounds → Island ferry** to start at the pier with both charts, or **Dev → Rooms → Guest room** to decorate for any of the three visitors. These previews also leave your save untouched.
 
 ## Build and verify
 

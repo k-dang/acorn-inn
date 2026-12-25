@@ -285,7 +285,8 @@
 }
 #hud nav {
   display: grid;
-  grid-template-columns: 1.04fr 1fr 1fr 1fr 1fr;
+  container-type: inline-size;
+  grid-template-columns: 1fr 1fr .82fr 1fr 1.42fr .82fr;
   gap: clamp(3px, 0.85vw, 6px);
 }
 #hud nav button {
@@ -296,7 +297,7 @@
   justify-content: center;
   flex-direction: column;
   gap: 0.08em;
-  font-size: clamp(12px, 3.35vw, 16px);
+  font-size: clamp(10px, 3.35cqw, 16px);
   font-weight: 900;
   line-height: 1.04;
   letter-spacing: -0.025em;
@@ -338,7 +339,7 @@
     font-size: 15px;
   }
   #hud nav button {
-    font-size: 12px;
+    font-size: min(12px, 3.4cqw);
   }
   #hud [data-act='finish'] {
     width: 35px;
@@ -352,7 +353,7 @@
 @media (orientation: landscape) and (max-height: 640px) and (min-width: 480px) {
   #hud .dock {
     width: min(744px, 100% - 2 * var(--side-gap));
-    grid-template-columns: minmax(0, 1fr) minmax(276px, 53%);
+    grid-template-columns: minmax(0, 1fr) minmax(296px, 53%);
     align-items: stretch;
   }
   #hud :is([data-act='interact'], [data-act='guide']) {
