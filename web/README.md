@@ -31,7 +31,7 @@ Walk down the carpet to leave, follow the rings across the bridge, then carry th
 
 ## Field notes and friends
 
-Watch for a glint on the grounds. Walk close and use **E** or the nearby action. Tap **Scrapbook** in the bottom toolbar to see the six illustrated clues. Pick a clue for a trail to follow on foot. All six finds are available from the first morning.
+Watch for a gold star on the grounds. Walk close and use **E** or the nearby action. Tap **Scrapbook** in the bottom toolbar to see the six illustrated clues. Pick a clue for a trail to follow on foot. All six finds are available from the first morning.
 
 Take the **lobby stairs → Nature Gallery**. The gallery card in your Scrapbook shows progress and directions. Walk up to a station and press **E** or use the nearby action. Each first find adds a permanent exhibit. All six earn a golden acorn above the stove.
 

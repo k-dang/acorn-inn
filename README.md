@@ -10,7 +10,7 @@ Play as a silver cat who runs a woodland inn. It starts with a letter from Fable
 
 ## Explore between tasks
 
-Look for glints along the paths, under trees and by Shell pier. Use **WASD**, arrows or a continuous drag to walk. Press **E** or use the nearby action. **Map → Scrapbook** has six illustrated clues, your friends and the letters guests leave behind.
+Look for gold stars along the paths, under trees and by Shell pier. Use **WASD**, arrows or a continuous drag to walk. Press **E** or use the nearby action. **Map → Scrapbook** has six illustrated clues, your friends and the letters guests leave behind.
 
 Find the bottle east of the pier to meet Clover and decorate the guest room. Comb the beach with Pearl to sail to Seashell Bay, or look for letters with Nova to visit Moonmilk Isle. Each island has a puzzle and a traveller who would love to stay at the inn. See the [game guide](web/README.md) for controls and unlocks.
 

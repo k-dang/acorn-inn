@@ -77,7 +77,7 @@ export async function makeScene(canvas: HTMLCanvasElement, model: string, reside
   shop.root.rotation.y = -0.12
   const water = riverbank(shades)
   const { trees: plantings, fruitTrees } = garden(shades)
-  const treasures = makeTreasures(fruitTrees)
+  const treasures = makeTreasures(fruitTrees, normal)
   const buns = picnicBuns()
   buns.position.set(picnic.x + 1.06, 0.024, picnic.z + 0.78)
   scene.add(

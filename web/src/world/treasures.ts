@@ -101,7 +101,31 @@ function fishingKit() {
   return { gear, cast, bobber }
 }
 
-export function makeTreasures(models: T.Group[]) {
+// Unlit gold on a dark rim stays readable over leaves, sand and flowers.
+function starMarker() {
+  const corners = Array.from({ length: 10 }, (_, i) => {
+    const a = i * Math.PI / 5, r = i % 2 ? 0.2 : 0.38
+    return new T.Vector2(r * Math.sin(a), r * Math.cos(a))
+  })
+  const shape = new T.Shape()
+  corners.forEach((corner, i) => {
+    const before = corner.clone().lerp(corners[(i + 9) % 10], 0.3)
+    const after = corner.clone().lerp(corners[(i + 1) % 10], 0.3)
+    if (i) shape.lineTo(before.x, before.y)
+    else shape.moveTo(before.x, before.y)
+    shape.quadraticCurveTo(corner.x, corner.y, after.x, after.y)
+  })
+  shape.closePath()
+  const rim = new T.Mesh(
+    new T.ExtrudeGeometry(shape, { depth: 0.01, bevelSize: 0.065, bevelThickness: 0.01, bevelSegments: 1, curveSegments: 5 }),
+    new T.MeshBasicMaterial({ color: '#7a3d1a' }),
+  )
+  const face = new T.Mesh(new T.ShapeGeometry(shape, 5), new T.MeshBasicMaterial({ color: '#ffd02e' }))
+  face.position.z = 0.05
+  return new T.Group().add(rim, face)
+}
+
+export function makeTreasures(models: T.Group[], view: T.Vector3) {
   const group = new T.Group()
   const trees = orchard.map((site, i) => {
     const { x, z, size, landing } = site
@@ -141,13 +165,12 @@ export function makeTreasures(models: T.Group[]) {
     shell: treasure('shell'), mushroom: treasure('mushroom'),
     bottle: treasure('bottle'), butterfly: treasure('butterfly'), fish: treasure('fish'),
   }
-  const sparkle = new Shapes()
-  for (let i = 0; i < 2; i++)
-    sparkle.add('leaf', '#fff5a0', 0, 0, 0, 0.056, 0.238, 0.056, 0, 0, i * Math.PI / 2)
-  const glints = [...Object.values(items), ...trees.map(t => t.fruit)].map(item => {
-    const star = sparkle.build(false)
-    group.add(star)
-    return { item, star }
+  const badge = starMarker()
+  badge.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), view)
+  const markers = [...Object.values(items), ...trees.map(t => t.fruit)].map(item => {
+    const marker = badge.clone()
+    group.add(marker)
+    return { item, marker }
   })
   group.add(kit.gear)
   let active: Find | undefined
@@ -180,15 +203,14 @@ export function makeTreasures(models: T.Group[]) {
       items.fish.position.x = 3.48 + Math.sin(t) * 0.87
       items.fish.rotation.y = Math.cos(t) < 0 ? Math.PI : 0
     }
-    for (const [i, { item, star }] of glints.entries()) {
-      star.visible = !active
+    for (const [i, { item, marker }] of markers.entries()) {
+      marker.visible = !active
       if (active) continue
-      const twinkle = Math.sin(t * 3 + i * 3)
-      star.scale.setScalar(0.67 + 0.56 * twinkle)
-      star.rotation.z = t
-      item.getWorldPosition(star.position)
-      star.position.y += 0.72
-      star.position.x += 0.17
+      const pulse = Math.sin(t * 3 + i * 3)
+      marker.scale.setScalar(1 + 0.1 * pulse)
+      // Moving along the view direction clears nearby leaves without shifting the star on screen.
+      item.getWorldPosition(marker.position).addScaledVector(view, 0.6)
+      marker.position.y += 0.85 + 0.06 * pulse
     }
   }
   const ring = new T.Mesh(new T.RingGeometry(0.57, 0.66, 48), new T.MeshBasicMaterial({ color: 0xffeca4 }))
