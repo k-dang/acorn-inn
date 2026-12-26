@@ -37,7 +37,8 @@ export function roomSpots(id: string, state: Save): Spot[] {
       spot('kitchen', 'Kitchen', 'apple', 0, 2.48),
       spot('aquarium', 'Aquarium', 'fish', 3.1, 3.84),
     ]
-    if (state.album.guest) return [spot('bell', travellers[state.album.guest].name, 'paw', 1, 2.78)]
+    const guest = state.album.guest
+    if (guest) return [spot('bell', travellers[guest].name, 'paw', 1, guest === 'clover' ? 3.4 : 2.78)]
     return [
       spot('quilt', 'Quilt', 'outfits', -3.03, 2.26),
       spot('lamp', 'Lamp', 'star', -0.96, 2.27),
@@ -51,7 +52,7 @@ export function roomSpots(id: string, state: Save): Spot[] {
     icon: 'paw',
     at: point(1.21, 0.77),
     prop: point(1.21, -0.65),
-    height: 2.25,
+    height: 2.5,
     width: 0.85,
   }
   if (id === 'lobby')

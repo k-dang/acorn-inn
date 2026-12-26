@@ -259,6 +259,8 @@ try {
   await cmd('directions:attic')
   await cmd('close')
   await enterRoom('attic')
+  await page.locator('[data-place=fable]').waitFor()
+  await capture('03-reading')
   await tap('[data-place=fable]')
   await cmd('lamp:rose')
   assert.equal(await page.locator('#hud [data-act=wallet] span').textContent(), '3')
@@ -585,6 +587,33 @@ try {
   await cmd('checkout')
   assert.deepEqual((await stored()).album.stays, ['dusk'])
   await tap('#sheet .close')
+  // Reuse the guest room for both remaining visitors in the same session.
+  async function furnish(key, ...choices) {
+    for (const choice of choices) {
+      await tap('[data-place=' + key + ']')
+      await page.locator('.hud-notice').filter({ hasText: choice }).waitFor()
+    }
+  }
+  async function visitGuest(name) {
+    const id = name.toLowerCase()
+    await tap('[data-place=bell]')
+    await cmd('mail:' + id)
+    await cmd('welcome:' + id)
+    await page.keyboard.press('Escape')
+    await enterRoom('guest')
+    await page.locator('[data-place=bell][aria-label=' + name + ']').waitFor()
+    await capture('14-' + id)
+    await tap('[data-place=bell]')
+    await cmd('checkout')
+    await cmd('close')
+  }
+  await furnish('quilt', 'Gingham')
+  await furnish('table', 'Daisies', 'Storybooks')
+  await visitGuest('Clover')
+  await furnish('lamp', 'Honey lantern', 'Shell light')
+  await furnish('table', 'Tea for two', 'Daisies')
+  await visitGuest('Pebble')
+  assert.deepEqual((await stored()).album.stays, ['dusk', 'clover', 'pebble'])
   await hud('profile')
   await cmd('album')
   await capture('15-scrapbook')
@@ -593,6 +622,10 @@ try {
   assert.match(await page.locator('#sheet').innerText(), /stairs/)
   await cmd('close')
   assert.match(await page.locator('canvas').getAttribute('aria-label'), /Guest room/)
+  await page.keyboard.press('Escape')
+  await enterRoom('hollow')
+  await page.locator('[data-place=resident][aria-label=Moss]').waitFor()
+  await capture('15-moss')
   await page.keyboard.press('Escape')
   await enterRoom('gallery')
   await tap('[data-place=aquarium]')

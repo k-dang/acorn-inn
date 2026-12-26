@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { makeCharacter } from '../characters/residents'
 import { furniture, type Album, type Furnishing, type Guest } from '../game/album'
 import { flower } from './garden'
 import { lightFixtures } from './interior'
@@ -107,56 +108,16 @@ function table(style: number) {
 }
 
 function traveller(id: Guest) {
-  const bunny = id === 'clover', owl = id === 'dusk'
-  const fur = bunny ? '#ffe6bd' : owl ? '#7c5386' : '#92cfd2'
-  const blush = bunny ? '#ff9d83' : '#f3978c'
-  const s = new Shapes(), face = new Shapes(), eyes = new Shapes()
-  s.add('fruit', fur, 0, 0.58, 0, 0.5, 0.59, 0.41)
-  s.add('fruit', cream, 0, 0.54, 0.16, 0.41, 0.48, 0.31)
-  face.add('fruit', fur, 0, 0, 0, 0.614, 0.575, 0.52)
-  for (const d of sides) {
-    s.add('leaf', fur, d * 0.438, 0.56, 0.086, 0.155, 0.34, 0.18, 0.22, 0, d * 0.39)
-    s.add('fruit', owl ? gold : fur, d * 0.236, 0.12, 0.083, 0.205, 0.12, 0.257)
-    if (bunny) {
-      face.add('fruit', fur, d * 0.282, 0.625, 0, 0.175, 0.55, 0.16, 0.03, 0, -d * 0.28)
-      face.add('leaf', '#fca498', d * 0.288, 0.672, 0.085, 0.107, 0.39, 0.1, 0.03, 0, -d * 0.28)
-    } else if (owl) {
-      face.add('pine', fur, d * 0.37, 0.46, 0, 0.224, 0.45, 0.22, 0, 0, -d * 0.43)
-      face.add('fruit', cream, d * 0.209, 0.035, 0.301, 0.313, 0.338, 0.205)
-      face.add('ring', gold, d * 0.237, 0.02, 0.49, 0.282, 0.282, 0.156)
-    } else {
-      face.add('fruit', cream, d * 0.102, -0.132, 0.474, 0.17, 0.132, 0.086)
-      for (const j of [-1, 0, 1])
-        face.beam(ink, d * 0.16, -0.14 + j * 0.03, 0.552, 0.51 * d, -0.19 + j * 0.102, 0.547, 0.009)
-    }
-    eyes.add('fruit', ink, d * 0.236, 0.016, 0.47, 0.076, owl ? 0.128 : 0.098, 0.054)
-    eyes.add('petal', '#fffdf5', d * 0.236 + 0.018, 0.059, 0.518, 0.021, 0.026, 0.016)
-    face.add('leaf', blush, d * 0.353, -0.102, 0.403, 0.079, 0.043, 0.034, 0, d * 0.49)
-  }
-  face.add(owl ? 'pine' : 'leaf', owl ? gold : bunny ? '#be694f' : ink, 0, -0.079, 0.547,
-    0.073, owl ? 0.19 : 0.052, 0.062, PI)
-  if (bunny) {
-    face.add('fruit', '#49857d', 0, 0.49, 0, 0.446, 0.19, 0.43)
-    face.add('leaf', '#2c625c', 0, 0.395, 0.31, 0.373, 0.052, 0.263)
-    face.add('fruit', gold, 0, 0.498, 0.418, 0.083, 0.082, 0.026)
-    s.beam(oak, -0.298, 0.861, 0.31, 0.32, 0.414, 0.421, 0.053)
-    s.add('timber', '#af5634', 0.28, 0.42, 0.407, 0.43, 0.334, 0.21)
-    s.add('timber', cream, 0.28, 0.457, 0.52, 0.262, 0.174, 0.02)
-    s.add('fruit', '#df4433', 0.28, 0.454, 0.539, 0.04, 0.04, 0.016)
-  } else if (!owl) {
-    shell(face, -0.343, 0.36, 0.27, 0.57)
-  }
-  const root = s.build(false), head = face.build(false), blink = eyes.build(false)
-  head.add(blink)
-  root.add(head)
+  const { root, head, eyes } = makeCharacter(id)
+  const height = head.position.y
   root.position.set(0.99, 0.022, -0.63)
   root.scale.setScalar(1.12)
   return {
     root,
     update(t: number) {
-      head.position.y = 1.24 + 0.032 * sin(t * 2.21)
+      head.position.y = height + 0.032 * sin(t * 2.21)
       head.rotation.set(-0.29, 0.13 * sin(t * 1.2), 0.047 * cos(t * 1.68))
-      blink.scale.y = Math.min(1, Math.abs(t % 4 - 2) * 9)
+      eyes.scale.y = Math.min(1, Math.abs(t % 4 - 2) * 9)
     },
   }
 }

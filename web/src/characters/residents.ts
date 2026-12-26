@@ -2,26 +2,35 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { softShadow } from '../world/props'
 
-let cast: T.Group
+const parts: Record<string, T.Mesh> = {}
 export async function preloadResidents(url: string) {
-  cast = (await new GLTFLoader().loadAsync(url)).scene
+  const { scene } = await new GLTFLoader().loadAsync(url)
   const coat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
-  cast.traverse((part) => {
-    if (part instanceof T.Mesh) part.material = coat
+  scene.traverse((part) => {
+    if (!(part instanceof T.Mesh)) return
+    part.material = coat
+    parts[part.name] = part
   })
 }
 
-export function makeResident(id: string) {
+// Each location gets an independent pose while sharing the exported geometry.
+export function makeCharacter(id: string) {
   const root = new T.Group()
-  const part = (name: string) => cast.getObjectByName(id + name)!.clone()
+  const part = (name: string) => parts[id + name].clone()
   const head = part('Head')
   const eyes = part('Eyes')
-  const arms = part('Arms')
-  const tail = part('Tail')
   const shadow = softShadow()
   shadow.scale.setScalar(0.8)
-  root.add(part('Body'), head, arms, tail, shadow)
+  root.add(part('Body'), head, shadow)
   head.attach(eyes)
+  return { root, head, eyes, part }
+}
+
+export function makeResident(id: string) {
+  const { root, head, eyes, part } = makeCharacter(id)
+  const arms = part('Arms')
+  const tail = part('Tail')
+  root.add(arms, tail)
   root.scale.setScalar(0.833)
   const height = head.position.y
   return {
@@ -66,7 +75,8 @@ export function makeResident(id: string) {
       }
       head.rotation.x -= 0.24 * excitement
       head.position.y += 0.051 * excitement
-      arms.rotation.x -= 0.95 * excitement
+      // Keep the raised basket handle below the chin.
+      arms.rotation.x -= (id === 'pip' || id === 'hollow' ? 0.30 : 0.95) * excitement
       arms.rotation.z += 0.16 * excitement * Math.sin(14 * t)
     },
   }

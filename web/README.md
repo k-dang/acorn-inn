@@ -117,12 +117,12 @@ Choose **Dev → Restart progress** and confirm to replay the introduction. This
 | Island travel and puzzles | `web/src/voyage.ts`, `web/src/world/island-layout.ts`, `web/src/world/islands.ts`, `web/src/world/puzzles.ts` |
 | Room models, lights and interactions | `web/src/world/interior.ts`, `web/src/world/suites.ts`, `web/src/world/hotel.ts` |
 | Cat and accessories | `blender/models/Silver-Meadow.blend`, `blender/scripts/keeper_face.py`, `web/src/characters/keeper.ts`, `web/src/characters/wardrobe.ts`, `web/data/outfits.json` |
-| Room residents | `blender/scripts/residents.py`, `web/src/characters/residents.ts`, `web/data/wings.json` |
+| Residents, Fable and visiting guests | `blender/scripts/residents.py`, `web/src/characters/residents.ts`, `web/src/characters/fable.ts`, `web/src/world/guest-room.ts`, `web/data/wings.json` |
 | Interface | `web/src/main.ts`, `web/src/ui/hud.ts`, `web/src/ui/icons.ts`, `web/src/ui/map.ts` and the CSS files |
 
-After changing the inn or bakery geometry, run `bun web/scripts/bake-landmarks.mjs` to refresh the ambient shading. After changing the cat or outfits, run `bun web/scripts/portraits.mjs` to update portraits and app icons. Rebuild the game after either step.
+After changing the inn or bakery geometry, run `bun web/scripts/bake-landmarks.mjs` to refresh the ambient shading. After changing the keeper or outfits, run `bun web/scripts/portraits.mjs` to update portraits and app icons. Rebuild the game after either step.
 
-Run `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/residents.py` to rebuild both `blender/models/Residents.blend` and `web/assets/models/residents.glb`. Append `-- portraits` to render the seven cats into `dist/residents/`. After changing Pip, convert `dist/residents/Pip.png` to `web/assets/artwork/pip.webp`.
+Run `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/residents.py` to rebuild both `blender/models/Residents.blend` and `web/assets/models/residents.glb`. Append `-- portraits` to render all eleven characters into `dist/residents/`. After changing Pip, convert `dist/residents/Pip.png` to `web/assets/artwork/pip.webp`. For a resident shown in a room, rerender that room with the scene script below.
 
 To re-export the keeper from Blender, run `blender -b --disable-autoexec blender/models/Silver-Meadow.blend --python-exit-code 1 -P blender/scripts/export.py` before regenerating the portraits. The optional Cycles scene script in `blender/scripts/scenes.py` uses OptiX. For example, `blender -b --factory-startup --python-exit-code 1 -P blender/scripts/scenes.py -- lobby final` renders `.temp/inn/lobby.png`. Convert it to `web/assets/artwork/lobby.webp` to update that scene.
 
