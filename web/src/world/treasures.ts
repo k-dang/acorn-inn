@@ -118,9 +118,9 @@ function starMarker() {
   shape.closePath()
   const rim = new T.Mesh(
     new T.ExtrudeGeometry(shape, { depth: 0.01, bevelSize: 0.065, bevelThickness: 0.01, bevelSegments: 1, curveSegments: 5 }),
-    new T.MeshBasicMaterial({ color: '#7a3d1a' }),
+    new T.MeshBasicMaterial({ color: '#a36329' }),
   )
-  const face = new T.Mesh(new T.ShapeGeometry(shape, 5), new T.MeshBasicMaterial({ color: '#ffd02e' }))
+  const face = new T.Mesh(new T.ShapeGeometry(shape, 5), new T.MeshBasicMaterial({ color: '#ffe18a' }))
   face.position.z = 0.05
   return new T.Group().add(rim, face)
 }
@@ -166,6 +166,7 @@ export function makeTreasures(models: T.Group[], view: T.Vector3) {
     bottle: treasure('bottle'), butterfly: treasure('butterfly'), fish: treasure('fish'),
   }
   const badge = starMarker()
+  badge.scale.setScalar(0.5)
   badge.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), view)
   const markers = [...Object.values(items), ...trees.map(t => t.fruit)].map(item => {
     const marker = badge.clone()
@@ -203,14 +204,12 @@ export function makeTreasures(models: T.Group[], view: T.Vector3) {
       items.fish.position.x = 3.48 + Math.sin(t) * 0.87
       items.fish.rotation.y = Math.cos(t) < 0 ? Math.PI : 0
     }
-    for (const [i, { item, marker }] of markers.entries()) {
+    for (const { item, marker } of markers) {
       marker.visible = !active
       if (active) continue
-      const pulse = Math.sin(t * 3 + i * 3)
-      marker.scale.setScalar(1 + 0.1 * pulse)
       // Moving along the view direction clears nearby leaves without shifting the star on screen.
       item.getWorldPosition(marker.position).addScaledVector(view, 0.6)
-      marker.position.y += 0.85 + 0.06 * pulse
+      marker.position.y += 0.72
     }
   }
   const ring = new T.Mesh(new T.RingGeometry(0.57, 0.66, 48), new T.MeshBasicMaterial({ color: 0xffeca4 }))
